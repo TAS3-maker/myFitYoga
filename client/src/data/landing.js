@@ -1,3 +1,30 @@
+export const memberReviews = {
+  title: 'What Our Members Say',
+  subtitle: 'Real experiences from men and couples who joined the program.',
+  readMore: 'Read more',
+  close: 'Close',
+  reviews: [
+    {
+      name: 'Rohan M.',
+      caption: 'Mumbai · Age 34',
+      rating: 5,
+      quote: '“I noticed better control and energy within 3 weeks. The 8 PM batch fits my work schedule perfectly.”',
+    },
+    {
+      name: 'Amit K.',
+      caption: 'Delhi · Age 29',
+      rating: 5,
+      quote: '“Was hesitant at first, but the sessions are completely private and judgement-free. Highly recommend the 3-month plan.”',
+    },
+    {
+      name: 'Varun',
+      caption: 'Bangalore · Age 32',
+      rating: 5,
+      quote: '“Improved control, better stamina, and greater confidence through simple breathing and yoga practices.”',
+    },
+  ],
+}
+
 export const classTimings = {
   title: 'Class Timings',
   subtitle: 'Pick a slot that fits your day. All batches are live, private, and limited to small groups.',

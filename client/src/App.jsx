@@ -7,7 +7,8 @@ import ClassTimings from './components/ClassTimings'
 import Benefits from './components/Benefits'
 import VideoTestimonials from './components/VideoTestimonials'
 import InstagramVideos from './components/InstagramVideos'
-import { announcement, benefits, classTimings, explainer, headerActions, hero, instagramVideos, pricing, startWithoutRisk, videoTestimonials } from './data/landing'
+import MemberReviews from './components/MemberReviews'
+import { announcement, benefits, classTimings, explainer, headerActions, hero, instagramVideos, memberReviews, pricing, startWithoutRisk, videoTestimonials } from './data/landing'
 
 function handleAction() {
   // Contact and enrollment flows will be connected in a later phase.
@@ -30,6 +31,7 @@ export default function App() {
         <Benefits content={benefits} />
         <VideoTestimonials content={videoTestimonials} />
         <InstagramVideos content={instagramVideos} />
+        <MemberReviews content={memberReviews} />
       </main>
       <aside aria-label="Trial offer" className="fixed inset-x-0 bottom-0 z-10 overflow-hidden bg-brand py-3 text-sm font-semibold text-white">
         <span className="sr-only">{hero.trialOffer}</span>
