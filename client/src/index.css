@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@keyframes trial-scroll {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trial-ticker { animation: trial-scroll 60s linear infinite; }
+  .trial-ticker:hover { animation-play-state: paused; }
+}
+
+@theme {
+  /* Logo magenta and recurring landing-page surfaces. */
+  --color-brand: #b90064;
+  --color-section-muted: #f5f3f3;
+  --color-section-warm: #fbf9f7;
+  --color-blush: #ffd9e1;
+  --color-peach: #ffdbba;
+
+  /* Families referenced by GHL; utilities use locally available fonts. */
+  --font-montserrat: "Montserrat", ui-sans-serif, sans-serif;
+  --font-open-sans: "Open Sans", ui-sans-serif, sans-serif;
+  --font-poppins: "Poppins", ui-sans-serif, sans-serif;
+}

@@ -1,0 +1,14 @@
+{
+  "name": "myfityoga",
+  "private": true,
+  "version": "0.0.0",
+  "workspaces": ["client", "server"],
+  "scripts": {
+    "dev": "concurrently --kill-others \"npm run dev -w client\" \"npm run dev -w server\"",
+    "build": "npm run build --workspaces --if-present",
+    "lint": "npm run lint --workspaces"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
