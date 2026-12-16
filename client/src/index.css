@@ -12,15 +12,13 @@
 @theme {
   /* Logo magenta and recurring landing-page surfaces. */
 
-  --font-poppins: "Poppins", sans-serif;
-
   --color-brand: #b90064;
   --color-section-muted: #f5f3f3;
   --color-section-warm: #fbf9f7;
   --color-blush: #ffd9e1;
   --color-peach: #ffdbba;
 
-  /* Families referenced by GHL; utilities use locally available fonts. */
+  /* GHL font families loaded in index.html. */
   --font-montserrat: "Montserrat", ui-sans-serif, sans-serif;
   --font-open-sans: "Open Sans", ui-sans-serif, sans-serif;
   --font-poppins: "Poppins", ui-sans-serif, sans-serif;

@@ -20,7 +20,7 @@ export default function App() {
   if (path !== '/premature-ejaculation') return <div>App</div>
 
   return (
-    <div className="pb-12 font-poppins">
+    <div className="pb-12 font-open-sans">
       <AnnouncementBar {...announcement} />
       <Header actions={headerActions} onAction={handleAction} />
       <main>
