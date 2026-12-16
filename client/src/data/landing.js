@@ -1,3 +1,29 @@
+export const faq = {
+  title: 'Frequently Asked Questions',
+  items: [
+    {
+      question: 'What is MyFitYoga?',
+      answer: 'MyFitYoga is a live, instructor-led program where specially designed yoga techniques with no medicine involved help you naturally build control and confidence.',
+    },
+    {
+      question: 'Does it really make a difference without medicine?',
+      answer: "Yes, our specially designed asanas and breathing techniques strengthen the body's natural systems, helping you naturally develop better control through regular practice.",
+    },
+    {
+      question: 'How long before I see results?',
+      answer: 'Most people notice improvement after 4–6 weeks of consistent practice. Results may vary from person to person.',
+    },
+    {
+      question: 'Are the classes live or recorded?',
+      answer: 'Live with real-time expert guidance, so you learn the correct technique.',
+    },
+    {
+      question: 'Are there any side effects?',
+      answer: 'Yoga is a natural, non-invasive practice. If you have any existing health condition, please consult a doctor before starting.',
+    },
+  ],
+}
+
 export const memberReviews = {
   title: 'What Our Members Say',
   subtitle: 'Real experiences from men and couples who joined the program.',

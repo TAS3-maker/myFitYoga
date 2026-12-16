@@ -11,6 +11,9 @@
 
 @theme {
   /* Logo magenta and recurring landing-page surfaces. */
+
+  --font-poppins: "Poppins", sans-serif;
+
   --color-brand: #b90064;
   --color-section-muted: #f5f3f3;
   --color-section-warm: #fbf9f7;
