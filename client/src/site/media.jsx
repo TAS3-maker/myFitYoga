@@ -1,0 +1,57 @@
+import { useEffect, useRef, useState } from 'react'
+
+export function useNear(margin = '400px') {
+  const ref = useRef(null)
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        setNear(true)
+        observer.disconnect()
+      }
+    }, { rootMargin: margin })
+    observer.observe(ref.current)
+    return () => observer.disconnect()
+  }, [margin])
+  return [ref, near]
+}
+
+/** Nothing is downloaded for a video until the visitor scrolls near it. */
+export function LazyVideo({ video, poster, label, className }) {
+  const [ref, near] = useNear()
+  return (
+    <video ref={ref} aria-label={label} controls playsInline className={className}
+      poster={near && poster ? poster : undefined}
+      preload={near && !poster ? 'metadata' : 'none'}
+      src={near ? video : undefined} />
+  )
+}
+
+/** Muted autoplay once in view, as on the original page. */
+export function ExplainerVideo({ video, videoMobile, poster, label, className }) {
+  const [ref, near] = useNear('0px')
+  const [source, setSource] = useState('')
+  useEffect(() => {
+    if (near) setSource(window.matchMedia('(width < 48rem)').matches ? videoMobile || video : video)
+  }, [near, video, videoMobile])
+  useEffect(() => {
+    if (source && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) ref.current.play().catch(() => {})
+  }, [source, ref])
+  return (
+    <video ref={ref} aria-label={label} controls muted loop playsInline preload="none" className={className}
+      poster={near ? poster : undefined} src={source || undefined} />
+  )
+}
+
+/** Decorative background as a real image, so it can load lazily. */
+export function Backdrop({ src, className = '', eager = false }) {
+  if (!src) return null
+  return (
+    <img src={src} alt="" loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async"
+      className={`pointer-events-none absolute inset-0 -z-10 size-full ${className}`} />
+  )
+}
+
+export function Photo({ src, alt = '', className = '', ...props }) {
+  return src ? <img src={src} alt={alt} loading="lazy" decoding="async" className={className} {...props} /> : null
+}

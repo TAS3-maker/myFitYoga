@@ -1,0 +1,228 @@
+import crypto from 'node:crypto'
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import bcrypt from 'bcryptjs'
+import cookieParser from 'cookie-parser'
+import { Router, json, raw } from 'express'
+import { rateLimit } from 'express-rate-limit'
+import jwt from 'jsonwebtoken'
+import mongoose from 'mongoose'
+import sharp from 'sharp'
+import { jwtSecret, production, uploadsDir } from '../config.js'
+import { defaultPages, defaultSettings } from '../content/index.js'
+import { resolveMedia } from '../media.js'
+import { Admin, Event, Lead, Page, Setting, leadStatuses } from '../models.js'
+import { clearCache, renderPage } from '../render.js'
+import { databaseReady, getPage, getSettings, slugs } from '../store.js'
+import { findProblem } from '../validate.js'
+import { today } from './public.js'
+
+const COOKIE = 'mfy_admin'
+const cookieOptions = { httpOnly: true, sameSite: 'strict', secure: production && process.env.COOKIE_SECURE !== 'false', path: '/api/admin' }
+// Compared against when the email is unknown, so both cases take the same time.
+const decoyHash = bcrypt.hashSync(crypto.randomUUID(), 12)
+
+export const adminApi = Router()
+adminApi.use((_request, response, next) => {
+  response.set('Cache-Control', 'no-store')
+  if (!databaseReady()) return response.status(503).json({ error: 'The database is not connected.' })
+  next()
+})
+adminApi.use(cookieParser(), json({ limit: '1mb' }))
+
+const loginLimit = rateLimit({ windowMs: 15 * 60_000, limit: 10, skipSuccessfulRequests: true, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many attempts. Try again in 15 minutes.' } })
+
+function startSession(response, admin) {
+  const token = jwt.sign({ sub: String(admin._id), v: admin.tokenVersion }, jwtSecret, { expiresIn: '12h', algorithm: 'HS256' })
+  response.cookie(COOKIE, token, { ...cookieOptions, maxAge: 12 * 3_600_000 })
+}
+
+adminApi.post('/login', loginLimit, async (request, response) => {
+  const { email = '', password = '' } = request.body ?? {}
+  const admin = await Admin.findOne({ email: String(email).toLowerCase().trim() })
+  const valid = await bcrypt.compare(String(password), admin?.passwordHash ?? decoyHash)
+  if (!admin || !valid) return response.status(401).json({ error: 'Wrong email or password.' })
+  startSession(response, admin)
+  response.json({ email: admin.email })
+})
+
+adminApi.post('/logout', (_request, response) => {
+  response.clearCookie(COOKIE, cookieOptions)
+  response.json({ ok: true })
+})
+
+adminApi.use(async (request, response, next) => {
+  try {
+    const token = jwt.verify(request.cookies[COOKIE] ?? '', jwtSecret, { algorithms: ['HS256'] })
+    const admin = await Admin.findById(token.sub)
+    if (!admin || admin.tokenVersion !== token.v) throw new Error('expired')
+    request.admin = admin
+    next()
+  } catch {
+    response.status(401).json({ error: 'Please sign in.' })
+  }
+})
+
+adminApi.get('/me', (request, response) => response.json({ email: request.admin.email }))
+
+adminApi.put('/password', async (request, response) => {
+  const { current = '', next = '' } = request.body ?? {}
+  if (!await bcrypt.compare(String(current), request.admin.passwordHash)) return response.status(400).json({ error: 'The current password is wrong.' })
+  if (String(next).length < 10 || Buffer.byteLength(String(next)) > 72) return response.status(400).json({ error: 'Use 10 to 72 characters for the new password.' })
+  request.admin.passwordHash = await bcrypt.hash(String(next), 12)
+  request.admin.tokenVersion += 1
+  await request.admin.save()
+  startSession(response, request.admin)
+  response.json({ ok: true })
+})
+
+adminApi.get('/stats', async (request, response) => {
+  const days = Math.min(90, Math.max(7, Number(request.query.days) || 14))
+  const range = Array.from({ length: days }, (_, index) => today(new Date(Date.now() - (days - 1 - index) * 86_400_000)))
+  const since = new Date(`${range[0]}T00:00:00+05:30`)
+  const [events, leads, newLeads, byStatus] = await Promise.all([
+    Event.find({ day: { $gte: range[0] } }).lean(),
+    Lead.aggregate([
+      { $match: { createdAt: { $gte: since } } },
+      { $group: { _id: { day: { $dateToString: { date: '$createdAt', format: '%Y-%m-%d', timezone: 'Asia/Kolkata' } }, page: '$page' }, count: { $sum: 1 } } },
+    ]),
+    Lead.countDocuments({ status: 'new' }),
+    Lead.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
+  ])
+  const total = type => events.filter(event => event.type === type).reduce((sum, event) => sum + event.count, 0)
+  const sumBy = (rows, test) => rows.filter(test).reduce((sum, row) => sum + row.count, 0)
+  response.json({
+    days: range.map(day => ({
+      day,
+      views: sumBy(events, event => event.day === day && event.type === 'view'),
+      leads: sumBy(leads, row => row._id.day === day),
+    })),
+    pages: defaultPages.map(({ slug, name }) => ({
+      slug, name,
+      views: sumBy(events, event => event.page === slug && event.type === 'view'),
+      pay: sumBy(events, event => event.page === slug && event.type === 'pay'),
+      leads: sumBy(leads, row => row._id.page === slug),
+    })),
+    totals: { views: total('view'), pay: total('pay'), calls: total('call') + total('whatsapp'), leads: leads.reduce((sum, row) => sum + row.count, 0), newLeads },
+    statuses: Object.fromEntries(byStatus.map(row => [row._id, row.count])),
+  })
+})
+
+const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+function leadFilter({ status, page, search }) {
+  const filter = {}
+  if (leadStatuses.includes(status)) filter.status = status
+  if (slugs.includes(page)) filter.page = page
+  if (typeof search === 'string' && search.trim()) {
+    const text = new RegExp(escapeRegex(search.trim().slice(0, 60)), 'i')
+    filter.$or = [{ phone: text }, { city: text }, { notes: text }]
+  }
+  return filter
+}
+
+adminApi.get('/leads', async (request, response) => {
+  const size = 25
+  const page = Math.max(1, Number.parseInt(request.query.p, 10) || 1)
+  const filter = leadFilter(request.query)
+  const [items, total] = await Promise.all([
+    Lead.find(filter).sort({ createdAt: -1 }).skip((page - 1) * size).limit(size).lean(),
+    Lead.countDocuments(filter),
+  ])
+  response.json({ items, total, page, pages: Math.max(1, Math.ceil(total / size)) })
+})
+
+// A leading = + - @ would run as a formula when the file is opened in Excel.
+const csvCell = value => {
+  const text = String(value ?? '')
+  return `"${(/^[=+\-@\t\r]/.test(text) ? `'${text}` : text).replace(/"/g, '""')}"`
+}
+
+adminApi.get('/leads.csv', async (request, response) => {
+  const leads = await Lead.find(leadFilter(request.query)).sort({ createdAt: -1 }).lean()
+  const rows = leads.map(lead => [lead.createdAt.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }), lead.phone, lead.city, lead.page, lead.status, lead.notes])
+  response.type('text/csv').attachment(`myfityoga-leads-${today()}.csv`)
+  response.send(`﻿${[['Date (IST)', 'Phone', 'City', 'Page', 'Status', 'Notes'], ...rows].map(row => row.map(csvCell).join(',')).join('\r\n')}`)
+})
+
+adminApi.param('id', (request, response, next, id) => (
+  mongoose.isValidObjectId(id) ? next() : response.status(404).json({ error: 'Not found.' })
+))
+
+adminApi.patch('/leads/:id', async (request, response) => {
+  const changes = {}
+  const { status, notes } = request.body ?? {}
+  if (leadStatuses.includes(status)) changes.status = status
+  if (typeof notes === 'string') changes.notes = notes.slice(0, 2000)
+  const lead = await Lead.findByIdAndUpdate(request.params.id, changes, { returnDocument: 'after' }).lean()
+  return lead ? response.json(lead) : response.status(404).json({ error: 'Not found.' })
+})
+
+adminApi.delete('/leads/:id', async (request, response) => {
+  await Lead.findByIdAndDelete(request.params.id)
+  response.json({ ok: true })
+})
+
+adminApi.get('/pages', async (_request, response) => {
+  const pages = await Promise.all(slugs.map(getPage))
+  response.json(pages.map(({ slug, name, type, updatedAt }) => ({ slug, name, type, updatedAt })))
+})
+
+adminApi.get('/pages/:slug', async (request, response) => {
+  const page = await getPage(request.params.slug)
+  if (!page) return response.status(404).json({ error: 'Not found.' })
+  const { slug, name, seo, content, updatedAt } = page
+  response.json({ slug, name, seo, content, updatedAt })
+})
+
+adminApi.put('/pages/:slug', async (request, response) => {
+  const template = defaultPages.find(page => page.slug === request.params.slug)
+  if (!template) return response.status(404).json({ error: 'Not found.' })
+  const { seo, content } = request.body ?? {}
+  const problem = findProblem(template.content, content) || findProblem(template.seo, seo, 'SEO')
+  if (problem) return response.status(400).json({ error: problem })
+  const page = { slug: template.slug, type: template.type, name: template.name, seo, content }
+  try {
+    await renderPage(page, await getSettings())
+  } catch {
+    return response.status(400).json({ error: 'The page could not be built with these changes, so nothing was saved.' })
+  }
+  const saved = await Page.findOneAndUpdate({ slug: template.slug }, page, { upsert: true, returnDocument: 'after' }).lean()
+  clearCache()
+  response.json({ updatedAt: saved.updatedAt })
+})
+
+adminApi.get('/pages/:slug/original', (request, response) => {
+  const page = defaultPages.find(item => item.slug === request.params.slug)
+  return page ? response.json({ seo: page.seo, content: page.content }) : response.status(404).json({ error: 'Not found.' })
+})
+
+adminApi.get('/settings', async (_request, response) => response.json(await getSettings()))
+
+adminApi.put('/settings', async (request, response) => {
+  const problem = findProblem(defaultSettings, request.body ?? {}, 'Settings')
+  if (problem) return response.status(400).json({ error: problem })
+  await Setting.findOneAndUpdate({ key: 'site' }, { value: request.body }, { upsert: true })
+  clearCache()
+  response.json({ ok: true })
+})
+
+/** Small preview address for an image field. */
+adminApi.get('/preview', (request, response) => {
+  const url = resolveMedia(String(request.query.url ?? ''), 'icon')
+  if (!/^(https:\/\/|\/(?!\/))/.test(url)) return response.status(400).end()
+  response.redirect(url)
+})
+
+adminApi.post('/media', raw({ type: ['image/png', 'image/jpeg', 'image/webp', 'image/avif'], limit: '12mb' }), async (request, response) => {
+  if (!Buffer.isBuffer(request.body) || !request.body.length) return response.status(400).json({ error: 'Choose a PNG, JPG, WebP or AVIF image.' })
+  try {
+    const output = await sharp(request.body, { limitInputPixels: 50_000_000 }).rotate().resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 80 }).toBuffer()
+    const name = `${crypto.createHash('sha256').update(output).digest('hex').slice(0, 20)}.webp`
+    await fs.mkdir(uploadsDir, { recursive: true })
+    await fs.writeFile(path.join(uploadsDir, name), output)
+    response.status(201).json({ url: `/uploads/${name}`, bytes: output.length })
+  } catch {
+    response.status(400).json({ error: 'That file could not be read as an image.' })
+  }
+})

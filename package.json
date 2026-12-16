@@ -2,13 +2,20 @@
   "name": "myfityoga",
   "private": true,
   "version": "0.0.0",
-  "workspaces": ["client", "server"],
+  "workspaces": [
+    "client",
+    "server"
+  ],
   "scripts": {
-    "dev": "concurrently --kill-others \"npm run dev -w client\" \"npm run dev -w server\"",
-    "build": "npm run build --workspaces --if-present",
-    "lint": "npm run lint --workspaces"
+    "dev": "npm run dev -w server",
+    "build": "npm run build -w client",
+    "start": "npm start -w server",
+    "seed": "npm run seed -w server",
+    "media:sync": "npm run media:sync -w server",
+    "lint": "npm run lint --workspaces",
+    "test": "npm test -w server"
   },
-  "devDependencies": {
-    "concurrently": "^9.2.1"
+  "engines": {
+    "node": ">=20.19"
   }
 }

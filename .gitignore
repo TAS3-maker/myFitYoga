@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# App
+.env
+!.env.example
+dist-server
+server/uploads

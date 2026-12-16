@@ -1,10 +1,18 @@
-import express from 'express'
+import path from 'node:path'
+import { assertConfig, port, production, root } from './config.js'
+import { createApp } from './app.js'
+import { useVite } from './render.js'
+import { connect } from './store.js'
 
-const app = express()
-const port = Number(process.env.PORT ?? 3000)
+assertConfig()
+connect()
 
-app.get('/api/health', (_request, response) => {
-  response.json({ status: 'ok' })
-})
+let vite
+if (!production) {
+  const { createServer } = await import('vite')
+  vite = await createServer({ root: path.join(root, 'client'), server: { middlewareMode: true }, appType: 'custom', configLoader: 'runner' })
+  useVite(vite)
+}
 
-app.listen(port, () => console.log(`API listening on port ${port}`))
+const app = await createApp(vite)
+app.listen(port, () => console.log(`MyFitYoga: http://localhost:${port}  |  Dashboard: http://localhost:${port}/admin`))
