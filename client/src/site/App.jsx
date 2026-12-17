@@ -19,7 +19,7 @@ export default function App({ Page, page, settings }) {
   return (
     <SiteContext value={site}>
       <Page content={page.content} />
-      <Popup content={popup} logo={settings.logo} open={popupOpen} onClose={closePopup} />
+      <Popup content={popup} form={settings.popupForm} logo={settings.logo} open={popupOpen} onClose={closePopup} />
     </SiteContext>
   )
 }
