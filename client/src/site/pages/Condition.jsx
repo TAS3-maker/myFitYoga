@@ -1,3 +1,4 @@
+import Checkout from '../Checkout.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { telLink, useSite } from '../context'
 import Icon from '../Icon'
@@ -126,7 +127,7 @@ function Gallery({ images }) {
   )
 }
 
-function PlanCard({ plan, wide }) {
+function PlanCard({ plan, wide, select }) {
   const { track } = useSite()
   return (
     <article className={`flex flex-col items-start rounded-[20px] bg-white p-5 text-left soft-shadow ${plan.featured ? 'border-[2.7px] border-brand' : ''} ${wide ? 'md:w-[376px]' : ''}`}>
@@ -139,24 +140,26 @@ function PlanCard({ plan, wide }) {
       <ul className="mt-5 pl-2 text-sm leading-7 text-muted">
         {plan.features.map(feature => <li key={feature} className="flex items-center gap-[7px]"><Icon name="tick" className="text-[13px] text-brand" />{feature}</li>)}
       </ul>
-      <a href={plan.paymentUrl} target="_blank" rel="noopener" aria-label={`${plan.button}: ${plan.name}, ₹${rupees.format(plan.price)}`}
-        onClick={() => track('pay', `${plan.name} ₹${plan.price}`)} className={`${solid} mx-auto mt-2.5 w-[200px]`}>{plan.button}</a>
+      <button type="button" aria-label={`${plan.button}: ${plan.name}, ₹${rupees.format(plan.price)}`}
+        onClick={() => { track('pay', `${plan.name} ₹${plan.price}`); select(plan) }} className={`${solid} mx-auto mt-2.5 w-[200px]`}>{plan.button}</button>
     </article>
   )
 }
 
-function Pricing({ content }) {
+function Pricing({ content, batches }) {
+  const [selected, select] = useState(null)
   return (
     <section id="plans" aria-labelledby="plans-title" className="bg-section px-5 pt-[30px] pb-10 text-center">
       <div className="mx-auto max-w-[1170px]">
+        {selected && <Checkout plan={selected} batches={batches} close={() => select(null)} />}
         <h2 id="plans-title" className={title}>{content.title}</h2>
         <p className={subtitle}>{content.subtitle}</p>
-        <div className="mt-[30px] grid gap-5 md:grid-cols-3">{content.plans.map(plan => <PlanCard key={plan.name} plan={plan} />)}</div>
+        <div className="mt-[30px] grid gap-5 md:grid-cols-3">{content.plans.map(plan => <PlanCard select={select} key={plan.planId} plan={plan} />)}</div>
         {content.starterPlans.length > 0 && (
           <>
             <h2 className={`mt-[51px] ${title}`}>{content.starterTitle}</h2>
             <p className={subtitle}>{content.starterSubtitle}</p>
-            <div className="mt-[30px] grid gap-5 md:flex md:justify-center">{content.starterPlans.map(plan => <PlanCard key={plan.name} plan={plan} wide />)}</div>
+            <div className="mt-[30px] grid gap-5 md:flex md:justify-center">{content.starterPlans.map(plan => <PlanCard select={select} key={plan.planId} plan={plan} wide />)}</div>
           </>
         )}
       </div>
@@ -321,7 +324,7 @@ export default function Condition({ content }) {
         <Hero hero={content.hero} />
         <Explainer content={content.explainer} />
         <Gallery images={content.gallery} />
-        <Pricing content={content.pricing} />
+        <Pricing content={content.pricing} batches={content.timings.batches} />
         <Timings content={content.timings} />
         <Benefits content={content.benefits} />
         <Testimonials content={content.testimonials} />

@@ -63,7 +63,7 @@ export default function Overview() {
               <tbody className="divide-y divide-line">{stats.pages.map(page => <tr key={page.slug}><th scope="row" className="px-4 py-2.5 text-left font-normal">{page.name}</th>{[page.views, page.leads, page.pay].map((value, index) => <td key={index} className="px-4 py-2.5 text-right tabular-nums">{number.format(value)}</td>)}</tr>)}</tbody>
             </table>
           </div>
-          <p className="mt-3 text-xs text-soft">Payment clicks count visits to Razorpay, not completed payments. Check Razorpay for those.</p>
+          <p className="mt-3 text-xs text-soft">Payment clicks count selections of a pricing plan.</p>
         </>
       )}
     </>

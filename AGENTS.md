@@ -16,7 +16,7 @@ Content comes from MongoDB and falls back to `server/content/` when a page is no
 ## Conventions
 
 - Keep copy, prices, links and media addresses in content, not in components.
-- Prices are whole rupees. The price on a plan card is display only: the amount charged is set in the Razorpay payment button behind `paymentUrl`.
+- Prices are whole rupees. Checkout reads the saved CMS plan price on the server and converts it to paise.
 - Below-the-fold images use `Photo` or `Backdrop` and videos use `LazyVideo`, so nothing loads early.
 - Import icons one file at a time, as in `Icon.jsx`.
 - Keep text sizes, colours and spacing matched to the live site. The mobile breakpoint is 768px (`md`).

@@ -5,6 +5,7 @@ import { after, before, test } from 'node:test'
 process.env.NODE_ENV = 'production'
 process.env.MONGODB_URI = process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017/myfityoga_test'
 process.env.JWT_SECRET = 'test-secret-that-is-long-enough-for-tests'
+process.env.TRUST_PROXY = '1'
 process.env.COOKIE_SECURE = 'false'
 process.env.UPLOADS_DIR = 'server/uploads/test'
 
@@ -144,3 +145,6 @@ test('changing the password signs out older sessions', async () => {
   assert.equal(result.status, 200)
   assert.equal((await call('/api/admin/me', { headers: { Cookie: old }, auth: false })).status, 401)
 })
+
+import { exerciseCheckout } from './checkout-cases.js'
+test('CMS-priced checkout, verification and webhook replays across all three pages', () => exerciseCheckout(call))

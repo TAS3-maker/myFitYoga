@@ -1,3 +1,4 @@
+import { upgradePricing } from './checkout-catalog.js'
 import mongoose from 'mongoose'
 import { mongoUri } from './config.js'
 import { defaultPages, defaultSettings } from './content/index.js'
@@ -22,7 +23,7 @@ const defaultPage = slug => defaultPages.find(page => page.slug === slug)
 
 export async function getPage(slug) {
   const saved = databaseReady() ? await Page.findOne({ slug }).lean() : null
-  return saved ?? defaultPage(slug) ?? null
+  return upgradePricing(saved ?? defaultPage(slug) ?? null)
 }
 
 export async function getSettings() {

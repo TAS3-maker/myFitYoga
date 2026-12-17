@@ -1,42 +1,41 @@
 import { A, SITE } from './cdn.js'
 import { instagram } from './shared.js'
 
-const pay = id => `https://razorpay.com/payment-button/${id}/view/?utm_source=payment_button&utm_medium=button&utm_campaign=payment_button`
 const asset = name => `${A}${name}`
 const item = (title, description, icon) => ({ title, description, icon: asset(icon) })
 const gallery = names => names.map(name => ({ image: asset(`${name}.webp`), alt: 'Yoga pose' }))
 const clock = asset('6a7339c6ee50b30ddcd73bd8.svg')
 
 const plan = {
-  month: (price, id) => ({
+  month: (price, planId) => ({
     badge: 'Starter', name: '1 Month Program', price, originalPrice: 1500, featured: false,
     description: 'Build the foundation — breath control, pelvic strength and daily routine.',
     features: ['Daily live sessions (Mon–Sat)', 'Breathwork for stamina & control', 'Pelvic floor + core strengthening', 'Private, camera-optional batches', 'Flexible timing'],
-    button: 'Join Now', paymentUrl: pay(id),
+    button: 'Join Now', planId,
   }),
-  quarter: (price, id) => ({
+  quarter: (price, planId) => ({
     badge: `Best value · Save ₹${4500 - price}`, name: '3 Month Program', price, originalPrice: 4500, featured: true,
     description: 'The full transformation — real, lasting change in stamina and confidence.',
     features: ['Everything in the 1 month plan', 'Flexible timing', 'Monthly 1:1 progress review', 'Diet & lifestyle guidance', 'WhatsApp support with your coach'],
-    button: 'Join Now', paymentUrl: pay(id),
+    button: 'Join Now', planId,
   }),
-  recorded: name => ({
+  recorded: (name, planId) => ({
     badge: 'Learn anytime', name, price: 599, originalPrice: 999, featured: false,
     description: 'Practice at your own pace with guided yoga sessions you can watch anytime, anywhere.',
     features: ['Pre-recorded HD yoga classes', 'Specially designed for men problem', 'Watch anytime, on any device', 'Learn at your own pace', 'Expert-led guidance'],
-    button: 'Join Now', paymentUrl: pay('pl_Tl1tiOKfVHzoOT'),
+    button: 'Join Now', planId,
   }),
-  consultation: () => ({
+  consultation: planId => ({
     badge: 'Talk first', name: '1:1 Consultation', price: 499, originalPrice: 999, featured: false,
     description: 'A private call to understand your concern and map the right plan.',
     features: ['30-minute private call', 'Personal practice roadmap', '100% confidential', 'Flexible timing', 'Expert guidance'],
-    button: 'Join Now', paymentUrl: pay('pl_TTYu03dXluQFxK'),
+    button: 'Join Now', planId,
   }),
-  trial: (price, id) => ({
+  trial: (price, planId) => ({
     badge: 'Trial', name: '6-Day Trial', price, originalPrice: 599, featured: false,
     description: 'Get personalized yoga guidance for men, based on your goals, lifestyle and concerns.',
     features: ['Personalized Guidance', 'Specialized for Men', 'Goal-Based Yoga', 'Expert support', '6-Day Trial'],
-    button: 'Join Now', paymentUrl: pay(id),
+    button: 'Join Now', planId,
   }),
 }
 
@@ -141,8 +140,8 @@ export const premature = conditionPage({
     primary: 'Start 6 Day Trial — ₹197', primaryMobile: 'Start 6 Days at 197', course: 'Men Wellness Course',
   },
   images: ['6a75a20893d7c0d3c51b11fd', '6a75a20878cdd940a0e7b96e', '6a75a2089a9c7792eacdce80', '6a75a20878cdd940a0e7b972', '6a75a20878cdd940a0e7b969', '6a75a20893d7c0d3c51b1202'],
-  plans: [plan.month(1197, 'pl_TTXd46AJKNbzqE'), plan.quarter(2997, 'pl_TTYav9zc2SnP9K'), plan.recorded('Men Wellness Course')],
-  starter: [plan.consultation(), plan.trial(197, 'pl_Tq3rWjuZiDAqlY')],
+  plans: [plan.month(1197, 'c2e143dd2980911087573bbe'), plan.quarter(2997, '20675f506993c6f6756fab68'), plan.recorded('Men Wellness Course', '91e0e8370019eada1bfd2226')],
+  starter: [plan.consultation('0ebdb6283f0a7e81b624080b'), plan.trial(197, '521e802e9b5c55b2d2da3db2')],
   timings: [batches.morning, batches.sunrise, batches.evening, batches.night],
   benefits: [
     item('Pelvic Muscle Control', 'Kegel exercises help improve awareness and control of the pelvic floor muscles.', '6a7ad7851eb55bdfc39f1034.svg'),
@@ -172,8 +171,8 @@ export const erectile = conditionPage({
     primary: 'Start 6 Day Trial — ₹199', primaryMobile: 'Start 6 Days at 199', course: 'Men Wellness Course',
   },
   images: ['6a75a6769994d35aa0423dea', '6a75a6768880872019806cc8', '6a75a6769a9c7792ead67b7c', '6a75a6768880872019806ccd'],
-  plans: [plan.month(1199, 'pl_TTXeqcAugaqbbP'), plan.quarter(2999, 'pl_TTYaDCc8qANUu0'), plan.recorded('Recorded Classes')],
-  starter: [plan.consultation(), plan.trial(199, 'pl_Tq4djlnT9tTfZC')],
+  plans: [plan.month(1199, 'e53e74d3dd77760754897f14'), plan.quarter(2999, 'af797999ee2a7a6c589abb2a'), plan.recorded('Recorded Classes', 'd9b2c49f387326e497255c12')],
+  starter: [plan.consultation('20ce30895f3171e2705a41fe'), plan.trial(199, '5ff0bcfd98218fac19569ee4')],
   timings: [batches.morning, batches.sunrise, batches.evening, batches.night],
   benefits: [
     item('Supports Healthy Circulation', 'Yoga and regular movement can support overall cardiovascular and physical wellness.', '6a7ad06da7e4c24a15f4a942.svg'),
@@ -203,7 +202,7 @@ export const stamina = conditionPage({
     primary: 'See Plans & Pricing', primaryMobile: 'See Plans & Pricing', course: '',
   },
   images: ['6a75aab478cdd940a0006a35', '6a75aab493d7c0d3c52becb4', '6a75aab49a9c7792eae0a56f', '6a75aab49a9c7792eae0a579', '6a75aab49a9c7792eae0a574', '6a75aab49994d35aa04de62e'],
-  plans: [plan.month(1099, 'pl_TTXhgTS6fLw3iB'), plan.quarter(2799, 'pl_TTYZF9Im7Jf9K6'), plan.consultation()],
+  plans: [plan.month(1099, '2da0215e1aeb2782aca1a182'), plan.quarter(2799, '665418a9d13e49bb4951547d'), plan.consultation('770e78ffcf997d1e390e06fb')],
   starter: [],
   timings: [batches.morning, batches.sunrise, batches.night],
   benefits: [

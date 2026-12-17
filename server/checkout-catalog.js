@@ -1,0 +1,25 @@
+import { createHash } from 'node:crypto'
+
+export function upgradePricing(page) {
+  if (page?.type !== 'condition') return page
+  for (const plan of [...page.content.pricing.plans, ...page.content.pricing.starterPlans]) {
+    if (!plan.paymentUrl) continue
+    const identity = plan.paymentUrl.split('?')[0]
+    plan.planId ??= createHash('sha256').update(page.slug + ':' + identity).digest('hex').slice(0, 24)
+    delete plan.paymentUrl
+  }
+  return page
+}
+
+export function catalogProblem(content) {
+  const plans = [...content.pricing.plans, ...content.pricing.starterPlans]
+  const ids = new Set()
+  for (const plan of plans) {
+    if (!/^[a-zA-Z0-9-]{1,64}$/.test(plan.planId) || ids.has(plan.planId)) return 'Each plan needs a unique identifier.'
+    if (typeof plan.price !== 'number' || !Number.isSafeInteger(Math.round(plan.price * 100)) || Math.round(plan.price * 100) / 100 !== plan.price || plan.price < 1 || !plan.name.trim() || plan.name.length > 240)
+      return 'Each plan needs a name and a positive INR price with at most two decimal places.'
+    ids.add(plan.planId)
+  }
+  return null
+}
+

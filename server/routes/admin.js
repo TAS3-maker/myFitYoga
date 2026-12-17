@@ -1,3 +1,4 @@
+import { catalogProblem } from '../checkout-catalog.js'
 import crypto from 'node:crypto'
 import fs from 'node:fs/promises'
 import path from 'node:path'
@@ -179,7 +180,7 @@ adminApi.put('/pages/:slug', async (request, response) => {
   const template = defaultPages.find(page => page.slug === request.params.slug)
   if (!template) return response.status(404).json({ error: 'Not found.' })
   const { seo, content } = request.body ?? {}
-  const problem = findProblem(template.content, content) || findProblem(template.seo, seo, 'SEO')
+  const problem = findProblem(template.content, content) || findProblem(template.seo, seo, 'SEO') || (template.type === 'condition' && catalogProblem(content))
   if (problem) return response.status(400).json({ error: problem })
   const page = { slug: template.slug, type: template.type, name: template.name, seo, content }
   try {

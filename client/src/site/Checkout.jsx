@@ -1,0 +1,131 @@
+import { useEffect, useRef, useState } from 'react'
+import { states } from '../../../server/payment-validation.js'
+
+let loading
+function loadCheckout() {
+  if (window.Razorpay) return Promise.resolve()
+  loading ??= new Promise((resolve, reject) => {
+    const script = document.createElement('script')
+    const failed = () => { clearTimeout(timer); script.remove(); reject(new Error('Checkout could not load. Please retry.')) }
+    const timer = setTimeout(failed, 15000)
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js'
+    script.onload = () => { clearTimeout(timer); if (window.Razorpay) resolve(); else failed() }
+    script.onerror = failed
+    document.head.appendChild(script)
+  }).catch(error => { loading = undefined; throw error })
+  return loading
+}
+async function post(path, body) {
+  const response = await fetch('/api/checkout/' + path, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(25000),
+  })
+  if (response.status === 204) return {}
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.error || 'Please retry.')
+  return data
+}
+export default function Checkout({ plan, batches, close }) {
+  const dialog = useRef(null)
+  const form = useRef(null)
+  const draft = useRef({})
+  const lock = useRef(false)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const [errors, setErrors] = useState({})
+  const [complete, setComplete] = useState(false)
+  const [pending, setPending] = useState(false)
+  const slug = window.location.pathname.replace(/^\/|\/$/g, '')
+  const storageKey = 'checkout:' + slug + ':' + plan.planId
+  useEffect(() => {
+    dialog.current.showModal()
+    try { draft.current = JSON.parse(sessionStorage.getItem(storageKey)) || {} } catch { /* optional browser storage */ }
+    for (const [key, value] of Object.entries(draft.current.customer || {})) {
+      if (form.current.elements[key]) form.current.elements[key].value = value
+    }
+    if (draft.current.classTime) form.current.elements.classTime.value = draft.current.classTime
+    if (draft.current.payment) { setPending(true); setMessage('Payment received by Checkout. Check verification before paying again.') }
+  }, [storageKey])
+  function save(value) {
+    draft.current = value
+    try { sessionStorage.setItem(storageKey, JSON.stringify(value)) } catch { /* retain in memory */ }
+  }
+  function release() { lock.current = false; setBusy(false) }
+  async function verify(value) {
+    try {
+      const result = await post('verify', { intent: value.intent, ...value.payment })
+      if (result.status === 'PAID') {
+        setComplete(true); setMessage('Payment confirmed. Your reference is ' + value.payment.razorpay_payment_id)
+        save({})
+      } else if (result.status === 'FAILED') {
+        save({ ...value, payment: undefined })
+        setPending(false); setMessage('Payment failed. Your details are saved and you can retry.')
+      } else { setPending(true); setMessage('Payment confirmation is pending. Check again before making another payment.') }
+    } catch { setPending(true); setMessage('Confirmation is unavailable. Keep your reference ' + value.payment.razorpay_payment_id + ' and check again.') }
+    finally { release() }
+  }
+  async function submit(event) {
+    event.preventDefault()
+    if (lock.current || complete) return
+    if (draft.current.payment) { lock.current = true; setBusy(true); return verify(draft.current) }
+    const fields = Object.fromEntries(new FormData(form.current))
+    const { classTime, ...customer } = fields
+    customer.name = customer.name.trim()
+    customer.email = customer.email.trim().toLowerCase()
+    customer.phone = customer.phone.replace(/[\s()-]/g, '').replace(/^(?:\+91|91|0)(?=[6-9]\d{9}$)/, '')
+    const invalid = {}
+    if (customer.name.length < 2) invalid.name = 'Enter your full name.'
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)) invalid.email = 'Enter a valid email address.'
+    if (!/^[6-9]\d{9}$/.test(customer.phone)) invalid.phone = 'Enter a valid 10-digit Indian WhatsApp number.'
+    if (!states.includes(customer.state)) invalid.state = 'Select your state.'
+    if (!batches.some(batch => batch.time === classTime)) invalid.classTime = 'Select an available class time.'
+    setErrors(invalid)
+    if (Object.keys(invalid).length) return form.current.elements[Object.keys(invalid)[0]].focus()
+    lock.current = true; setBusy(true); setMessage('')
+    const previous = draft.current
+    const intent = previous.intent && previous.price === plan.price && previous.classTime === classTime && JSON.stringify(previous.customer) === JSON.stringify(customer) ? previous.intent : crypto.randomUUID()
+    const value = { customer, classTime, intent, price: plan.price }
+    save(value)
+    try {
+      await loadCheckout()
+      const order = await post('orders', { page: slug, planId: plan.planId, customer, classTime, intent })
+      if (order.status === 'PAID') { setComplete(true); setMessage('Payment confirmed.'); save({}); release(); return }
+      if (order.amount !== Math.round(plan.price * 100)) throw new Error('The CMS price has changed. Refresh the page to review it before paying.')
+      const showForm = () => { if (!dialog.current.open) dialog.current.showModal() }
+      const checkout = new window.Razorpay({
+        key: order.key, order_id: order.order_id, currency: order.currency, amount: order.amount,
+        name: 'My Fit Yoga', description: order.description,
+        prefill: { name: customer.name, email: customer.email, contact: '+91' + customer.phone },
+        modal: { ondismiss: () => {
+          showForm(); release()
+          void post('dismiss', { intent }).catch(() => {})
+          setMessage('Checkout closed. Your details are saved for this session.')
+        } },
+        handler: payment => { showForm(); save({ ...value, payment }); void verify(draft.current) },
+      })
+      checkout.on('payment.failed', () => setMessage('Payment failed. You can retry with your saved details.'))
+      dialog.current.close()
+      try { checkout.open() } catch (error) { showForm(); throw error }
+    } catch (error) { setMessage(error.message || 'Checkout is unavailable. Please retry.'); release() }
+  }
+  const fields = [
+    ['name', 'Full name', 'text', 'name', 80], ['email', 'Email address', 'email', 'email', 120],
+    ['phone', 'WhatsApp number', 'tel', 'tel-national', 18], ['classTime', 'Preferred class time', batches.map(batch => batch.time)],
+    ['state', 'State', states],
+  ]
+  return <dialog ref={dialog} aria-labelledby="checkout-title" onCancel={event => { event.preventDefault(); if (!busy) close() }}
+    className="fixed inset-0 m-auto max-h-[92dvh] w-[min(94vw,430px)] overflow-auto rounded-2xl bg-white text-left shadow-xl backdrop:bg-black/50">
+    <header className="flex items-center justify-between bg-brand px-5 py-4 text-white"><div><p>My Fit Yoga</p><h2 id="checkout-title" className="text-xl font-semibold">{plan.name}</h2></div>
+      <button type="button" disabled={busy} aria-label="Close checkout" onClick={close}>Close</button></header>
+    <form ref={form} onSubmit={submit} noValidate>
+      <fieldset disabled={busy || complete || pending} className="grid min-w-0 gap-3 p-5">{fields.map(([key, label, type, autoComplete, maxLength]) =>
+        <label key={key} className="grid min-w-0 gap-1 text-sm font-medium">{label}
+          {Array.isArray(type) ? <select name={key} required aria-invalid={!!errors[key]} className="w-full min-w-0 rounded-lg border p-3">
+            <option value="">Select {label.toLowerCase()}</option>{type.map(option => <option key={option}>{option}</option>)}</select>
+            : <input name={key} type={type} required autoComplete={autoComplete} maxLength={maxLength} aria-invalid={!!errors[key]} className="w-full min-w-0 rounded-lg border p-3" />}
+          {errors[key] && <span role="alert" className="text-red-700">{errors[key]}</span>}
+        </label>)}</fieldset>
+      <footer className="sticky bottom-0 grid gap-2 border-t bg-white p-4"><p role="status">{message}</p><div className="flex items-center justify-between">
+        <strong>₹{plan.price.toLocaleString('en-IN')}</strong>{!complete && <button disabled={busy} className="rounded-xl bg-brand px-5 py-3 text-white">{busy ? 'Please wait…' : pending ? 'Check payment status' : 'Proceed to Pay'}</button>}</div></footer>
+    </form></dialog>
+}
+

@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -28,7 +29,7 @@ async function loadBuild() {
   if (build) return build
   const manifest = JSON.parse(fs.readFileSync(path.join(distDir, '.vite/manifest.json'), 'utf8'))
   const entry = manifest['index.html']
-  const { render } = await import(path.join(clientDir, 'dist-server/entry-server.js'))
+  const { render } = await import(pathToFileURL(path.join(clientDir, 'dist-server/entry-server.js')).href)
   build = {
     render,
     entry: entry.file,

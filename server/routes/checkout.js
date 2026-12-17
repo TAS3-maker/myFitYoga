@@ -1,0 +1,141 @@
+import { Router, json, raw } from 'express'
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
+import { rateLimit } from 'express-rate-limit'
+import Razorpay from 'razorpay'
+import { Buyer, CheckoutOrder, PaymentAttempt, WebhookDelivery } from '../payment-models.js'
+import { Page } from '../models.js'
+import { upgradePricing } from '../checkout-catalog.js'
+import { clean, customerFields } from '../payment-validation.js'
+
+const fail = (status, message) => Object.assign(new Error(message), { publicStatus: status })
+const intentPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
+const paymentPattern = /^pay_[a-zA-Z0-9]{1,64}$/
+const orderPattern = /^order_[a-zA-Z0-9]{1,64}$/
+export function validSignature(secret, data, signature) {
+  if (!secret || typeof signature !== 'string' || !/^[a-f0-9]{64}$/i.test(signature)) return false
+  return timingSafeEqual(createHmac('sha256', secret).update(data).digest(), Buffer.from(signature, 'hex'))
+}
+const gateway = () => {
+  if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) throw fail(503, 'Payments are temporarily unavailable.')
+  return new Razorpay({ key_id: process.env.RAZORPAY_KEY_ID, key_secret: process.env.RAZORPAY_KEY_SECRET })
+}
+const summary = order => ({ order_id: order.gatewayOrder, amount: order.amount, currency: order.currency,
+  key: process.env.RAZORPAY_KEY_ID, description: order.planName, status: order.status })
+
+async function createOrder(body) {
+  const sdk = gateway()
+  const { intent, page, planId, classTime } = body
+  const customer = customerFields(body.customer)
+  if (!customer || !intentPattern.test(clean(intent)) || typeof page !== 'string' || typeof planId !== 'string'
+      || typeof classTime !== 'string' || classTime.length > 200) throw fail(400, 'Check your details and selected class.')
+  const record = upgradePricing(await Page.findOne({ slug: page, type: 'condition' }).lean())
+  const pricing = record?.content.pricing
+  const matches = pricing && [...pricing.plans, ...pricing.starterPlans].filter(item => item.planId === planId)
+  if (matches?.length !== 1 || !record.content.timings.batches.some(batch => batch.time === classTime))
+    throw fail(400, 'Please refresh and select an available plan and class.')
+  const plan = matches[0]
+  const amount = Math.round(plan.price * 100)
+  if (typeof plan.price !== 'number' || !Number.isSafeInteger(amount) || amount < 100 || amount / 100 !== plan.price)
+    throw fail(409, 'This plan is unavailable.')
+  const buyer = await Buyer.findOneAndUpdate({ email: customer.email }, { $set: customer }, { upsert: true, returnDocument: 'after' })
+  let order
+  let created = false
+  try {
+    order = await CheckoutOrder.create({ intent, buyer: buyer._id, page, planId, planName: plan.name, classTime, amount, creationLease: new Date(Date.now() + 60000) })
+    created = true
+  } catch (error) {
+    if (error.code !== 11000) throw error
+    order = await CheckoutOrder.findOne({ intent })
+    if (!order || !order.buyer.equals(buyer._id) || order.page !== page || order.planId !== planId ||
+        order.amount !== amount || order.classTime !== classTime) throw fail(409, 'Your selection changed. Reopen the form.')
+  }
+  if (order.gatewayOrder) {
+    if (['CANCELLED', 'FAILED'].includes(order.status)) {
+      await CheckoutOrder.updateOne({ _id: order._id, status: order.status }, { $set: { status: 'PENDING' } })
+      order = await CheckoutOrder.findById(order._id)
+    }
+    return summary(order)
+  }
+  const receipt = String(order._id)
+  // Recover by receipt before claiming a retry on an expired creation lease.
+  let remote
+  if (!created) {
+    remote = (await sdk.orders.all({ receipt })).items.find(item => item.receipt === receipt)
+    if (!remote) {
+      const claimed = await CheckoutOrder.updateOne({ _id: order._id, status: 'CREATED', creationLease: { $lte: new Date() } },
+        { $set: { creationLease: new Date(Date.now() + 60000) } })
+      if (!claimed.modifiedCount) throw fail(503, 'Order creation is pending. Please retry shortly.')
+    }
+  }
+  if (!remote) remote = await sdk.orders.create({ receipt, amount, currency: 'INR', notes: {
+    customer_name: customer.name, customer_email: customer.email, customer_phone: '+91' + customer.phone,
+    customer_state: customer.state, class_time: classTime, page, plan: plan.name, source: 'website',
+  } })
+  if (remote.receipt !== receipt || Number(remote.amount) !== amount || remote.currency !== 'INR') throw fail(409, 'Order details could not be confirmed.')
+  await CheckoutOrder.updateOne({ _id: order._id, status: 'CREATED' }, { $set: { gatewayOrder: remote.id, status: 'PENDING' } })
+  return summary(await CheckoutOrder.findById(order._id))
+}
+
+export async function reconcile(order, payment, source) {
+  if (!paymentPattern.test(payment.id) || payment.order_id !== order.gatewayOrder || Number(payment.amount) !== order.amount ||
+      payment.currency !== order.currency) throw fail(409, 'Payment details do not match the order.')
+  const state = payment.status
+  if (!['authorized', 'captured', 'failed'].includes(state)) return order.status
+  // Atomic predicates protect captured attempts and paid orders from stale or repeated deliveries.
+  await PaymentAttempt.updateOne({ paymentId: payment.id }, { $setOnInsert: { order: order._id, status: state, method: payment.method } }, { upsert: true })
+  await PaymentAttempt.updateOne({ paymentId: payment.id, order: order._id, status: { $nin: state === 'captured' ? ['captured'] : ['captured', 'failed'] } },
+    { $set: { status: state, method: payment.method } })
+  if (state === 'captured') await CheckoutOrder.updateOne({ _id: order._id, status: { $ne: 'PAID' } },
+    { $set: { status: 'PAID', paymentId: payment.id, method: payment.method, verifiedBy: source, paidAt: new Date() } })
+  else if (state === 'failed') await CheckoutOrder.updateOne({ _id: order._id, status: { $in: ['PENDING','CANCELLED'] } }, { $set: { status: 'FAILED' } })
+  return (await CheckoutOrder.findById(order._id)).status
+}
+
+export const checkoutApi = Router()
+checkoutApi.post('/webhook', raw({ type: 'application/json', limit: '256kb' }), async (req, res) => {
+  if (!Buffer.isBuffer(req.body) || !validSignature(process.env.RAZORPAY_WEBHOOK_SECRET, req.body, req.get('x-razorpay-signature')))
+    throw fail(400, 'Invalid webhook signature.')
+  const digest = createHash('sha256').update(req.body).digest('hex')
+  if (await WebhookDelivery.exists({ digest })) return res.sendStatus(204)
+  const event = JSON.parse(req.body.toString('utf8'))
+  if (!['payment.authorized','payment.captured','payment.failed','order.paid'].includes(event.event)) return res.sendStatus(204)
+  const payment = event.payload?.payment?.entity
+  if (!payment || !orderPattern.test(clean(payment.order_id))) throw fail(400, 'Invalid event.')
+  let order = await CheckoutOrder.findOne({ gatewayOrder: payment.order_id })
+  if (!order) {
+    // Ignore unrelated merchant orders, but repair a lost create-order response using the receipt.
+    const remote = await gateway().orders.fetch(payment.order_id)
+    if (/^[0-9a-f]{24}$/i.test(remote.receipt || '')) order = await CheckoutOrder.findOneAndUpdate({
+      _id: remote.receipt, status: 'CREATED', amount: Number(remote.amount), currency: remote.currency,
+    }, { $set: { gatewayOrder: payment.order_id, status: 'PENDING' } }, { returnDocument: 'after' })
+    order ??= await CheckoutOrder.findOne({ gatewayOrder: payment.order_id })
+  }
+  if (order) {
+    await reconcile(order, payment, 'webhook')
+    await WebhookDelivery.updateOne({ digest }, { $setOnInsert: { digest } }, { upsert: true })
+  }
+  res.sendStatus(204)
+})
+checkoutApi.use(json({ limit: '10kb' }), rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: true, legacyHeaders: false }))
+checkoutApi.post('/orders', async (req, res) => res.json(await createOrder(req.body ?? {})))
+checkoutApi.post('/verify', async (req, res) => {
+  const { intent, razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body ?? {}
+  if (!intentPattern.test(clean(intent)) || !orderPattern.test(clean(razorpay_order_id)) || !paymentPattern.test(clean(razorpay_payment_id)))
+    throw fail(400, 'Invalid payment reference.')
+  const order = await CheckoutOrder.findOne({ intent, gatewayOrder: razorpay_order_id })
+  if (!order || !validSignature(process.env.RAZORPAY_KEY_SECRET, order.gatewayOrder + '|' + razorpay_payment_id, razorpay_signature))
+    throw fail(400, 'Payment verification failed.')
+  const payment = await gateway().payments.fetch(razorpay_payment_id)
+  if (payment.id !== razorpay_payment_id) throw fail(409, 'Payment reference mismatch.')
+  res.json({ status: await reconcile(order, payment, 'checkout') })
+})
+checkoutApi.post('/dismiss', async (req, res) => {
+  if (!intentPattern.test(clean(req.body?.intent))) throw fail(400, 'Invalid order reference.')
+  await CheckoutOrder.updateOne({ intent: req.body.intent, status: 'PENDING' }, { $set: { status: 'CANCELLED' } })
+  res.sendStatus(204)
+})
+checkoutApi.use((error, _req, res, _next) => {
+  const status = error.publicStatus || (error.type === 'entity.parse.failed' ? 400 : 503)
+  res.status(status).json({ error: error.publicStatus ? error.message : 'Unable to confirm payment right now. Please try again.' })
+})
+

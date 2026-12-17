@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
 
-const names = { seo: 'Search engine details', faq: 'FAQ', cta: 'Button', href: 'Link', paymentUrl: 'Razorpay payment link', starterPlans: 'Starter plans', openAfterSeconds: 'Open after (seconds, 0 = never)', bio: 'About', men: 'Men', women: 'Women', explainer: 'Program video', why: 'Why us', p: 'Page' }
+const names = { seo: 'Search engine details', faq: 'FAQ', cta: 'Button', href: 'Link', starterPlans: 'Starter plans', openAfterSeconds: 'Open after (seconds, 0 = never)', bio: 'About', men: 'Men', women: 'Women', explainer: 'Program video', why: 'Why us', p: 'Page' }
 const label = key => names[key] ?? key.replace(/([A-Z])/g, ' $1').replace(/^./, letter => letter.toUpperCase()).replace(/ Url$/, ' link')
 const isImage = key => /^(image|icon|logo|poster|background|footerLogo)$/.test(key) || /(Icon|background)(Mobile)?$/.test(key) || key === 'backgroundMobile'
 const iconNames = ['arrow', 'bolt', 'calendar', 'check', 'heart', 'leaf', 'play', 'person', 'star', 'video', 'sun']
@@ -52,7 +52,7 @@ function Value({ name, value, onChange, path }) {
 }
 
 function Fields({ value, onChange, path }) {
-  return <div className="grid gap-4">{Object.entries(value).map(([key, item]) => <Value key={key} name={key} value={item} path={`${path}-${key}`} onChange={next => onChange({ ...value, [key]: next })} />)}</div>
+  return <div className="grid gap-4">{Object.entries(value).filter(([key]) => key !== 'planId').map(([key, item]) => <Value key={key} name={key} value={item} path={`${path}-${key}`} onChange={next => onChange({ ...value, [key]: next })} />)}</div>
 }
 
 function List({ name, value, onChange, path }) {
@@ -66,7 +66,7 @@ function List({ name, value, onChange, path }) {
     <span className="flex shrink-0 gap-1">
       <button type="button" className={tool} disabled={!index} aria-label="Move up" onClick={() => move(index, -1)}>Up</button>
       <button type="button" className={tool} disabled={index === value.length - 1} aria-label="Move down" onClick={() => move(index, 1)}>Down</button>
-      <button type="button" className={tool} onClick={() => onChange(value.toSpliced(index + 1, 0, structuredClone(item)))}>Copy</button>
+      <button type="button" className={tool} onClick={() => onChange(value.toSpliced(index + 1, 0, (item.planId ? { ...structuredClone(item), planId: crypto.randomUUID() } : structuredClone(item))))}>Copy</button>
       <button type="button" className={tool} disabled={value.length === 1} onClick={() => onChange(value.toSpliced(index, 1))}>Remove</button>
     </span>
   )

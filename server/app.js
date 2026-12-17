@@ -1,3 +1,4 @@
+import { checkoutApi } from './routes/checkout.js'
 import fs from 'node:fs'
 import path from 'node:path'
 import { brotliCompressSync, gzipSync } from 'node:zlib'
@@ -46,7 +47,9 @@ export async function createApp(vite) {
     contentSecurityPolicy: production ? {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'"],
+        scriptSrc: ["'self'", 'https://checkout.razorpay.com'],
+        frameSrc: ["'self'", 'https://*.razorpay.com'],
+        connectSrc: ["'self'", 'https://*.razorpay.com'],
         styleSrc: ["'self'", "'unsafe-inline'"],
         imgSrc: ["'self'", 'data:', 'https:'],
         mediaSrc: ["'self'", 'https:'],
@@ -58,6 +61,7 @@ export async function createApp(vite) {
     hsts: https,
   }))
 
+  app.use('/api/checkout', checkoutApi)
   app.use('/api/admin', adminApi)
   app.use('/api', publicApi)
   app.use('/api', (_request, response) => response.status(404).json({ error: 'Not found.' }))
