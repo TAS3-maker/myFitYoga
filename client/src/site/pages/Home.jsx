@@ -1,7 +1,8 @@
 import { SiteFooter, SiteHeader } from '../Chrome'
 import { useSite } from '../context'
 import Icon from '../Icon'
-import { Backdrop, LazyVideo, Photo } from '../media'
+import { Backdrop, LazyVideo, Photo, useNear } from '../media'
+import LeadConnectorForm from '../LeadConnectorForm'
 import Reels from '../Reels'
 
 const heading = 'text-[30px] leading-[44px] font-medium text-ink md:text-5xl md:leading-[60px]'
@@ -284,6 +285,8 @@ function Faq({ content }) {
 }
 
 export default function Home({ content }) {
+  const { settings } = useSite()
+  const [subscriberSection, nearSubscriber] = useNear()
   const [live, recorded, consultation] = content.programmes
   return (
     <div className="font-poppins">
@@ -302,6 +305,10 @@ export default function Home({ content }) {
         <Reels content={content.instagram} className="bg-rose md:pt-[30px] md:pb-10"
           headingClass="text-[28px] leading-[1.3] font-bold text-ink md:text-4xl md:leading-[1.3]"
           textClass="mt-2.5 text-base leading-[1.3] text-ink" buttonClass="text-lg md:text-base" />
+        <section ref={subscriberSection} aria-label={settings.subscriberForm.name} className="bg-rose px-5 py-10">
+          <LeadConnectorForm form={settings.subscriberForm} active={nearSubscriber} scrolling="no"
+            className="mx-auto block h-[400px] min-h-[240px] w-full max-w-[799px] rounded-[30px] border-0" />
+        </section>
       </main>
       <SiteFooter />
     </div>

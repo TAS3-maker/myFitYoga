@@ -15,6 +15,7 @@ export default {
     { label: 'Testimonials', href: '/landing-page-page-578951#testimonials' },
     { label: 'Quiz', href: `${SITE}/quiz` },
   ],
+  subscriberForm: { id: '4yNxREAglfUCkKr85Hfb', name: 'YogaSatu Subscribe Form' },
   popupForm: { id: 'eViJGvlpAbbFVkiwDQ3i', name: 'YogaSetu Pop Form' },
   popup: {
     badge: '100% Private & Confidential',
