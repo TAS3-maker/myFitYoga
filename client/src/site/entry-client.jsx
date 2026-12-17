@@ -3,6 +3,8 @@ import App from './App'
 import './site.css'
 
 const pages = {
+  policy: () => import('./pages/Policy'),
+  thankYou: () => import('./pages/ThankYou'),
   home: () => import('./pages/Home'),
   live: () => import('./pages/Live'),
   condition: () => import('./pages/Condition'),

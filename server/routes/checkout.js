@@ -19,8 +19,11 @@ const gateway = () => {
   if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) throw fail(503, 'Payments are temporarily unavailable.')
   return new Razorpay({ key_id: process.env.RAZORPAY_KEY_ID, key_secret: process.env.RAZORPAY_KEY_SECRET })
 }
+const paymentStatus = order => order.status === 'PAID'
+  ? { status: order.status, payment_id: order.paymentId }
+  : { status: order.status }
 const summary = order => ({ order_id: order.gatewayOrder, amount: order.amount, currency: order.currency,
-  key: process.env.RAZORPAY_KEY_ID, description: order.planName, status: order.status })
+  key: process.env.RAZORPAY_KEY_ID, description: order.planName, ...paymentStatus(order) })
 
 async function createOrder(body) {
   const sdk = gateway()
@@ -80,7 +83,7 @@ export async function reconcile(order, payment, source) {
   if (!paymentPattern.test(payment.id) || payment.order_id !== order.gatewayOrder || Number(payment.amount) !== order.amount ||
       payment.currency !== order.currency) throw fail(409, 'Payment details do not match the order.')
   const state = payment.status
-  if (!['authorized', 'captured', 'failed'].includes(state)) return order.status
+  if (!['authorized', 'captured', 'failed'].includes(state)) return paymentStatus(order)
   // Atomic predicates protect captured attempts and paid orders from stale or repeated deliveries.
   await PaymentAttempt.updateOne({ paymentId: payment.id }, { $setOnInsert: { order: order._id, status: state, method: payment.method } }, { upsert: true })
   await PaymentAttempt.updateOne({ paymentId: payment.id, order: order._id, status: { $nin: state === 'captured' ? ['captured'] : ['captured', 'failed'] } },
@@ -88,7 +91,7 @@ export async function reconcile(order, payment, source) {
   if (state === 'captured') await CheckoutOrder.updateOne({ _id: order._id, status: { $ne: 'PAID' } },
     { $set: { status: 'PAID', paymentId: payment.id, method: payment.method, verifiedBy: source, paidAt: new Date() } })
   else if (state === 'failed') await CheckoutOrder.updateOne({ _id: order._id, status: { $in: ['PENDING','CANCELLED'] } }, { $set: { status: 'FAILED' } })
-  return (await CheckoutOrder.findById(order._id)).status
+  return paymentStatus(await CheckoutOrder.findById(order._id))
 }
 
 export const checkoutApi = Router()
@@ -127,7 +130,7 @@ checkoutApi.post('/verify', async (req, res) => {
     throw fail(400, 'Payment verification failed.')
   const payment = await gateway().payments.fetch(razorpay_payment_id)
   if (payment.id !== razorpay_payment_id) throw fail(409, 'Payment reference mismatch.')
-  res.json({ status: await reconcile(order, payment, 'checkout') })
+  res.json(await reconcile(order, payment, 'checkout'))
 })
 checkoutApi.post('/dismiss', async (req, res) => {
   if (!intentPattern.test(clean(req.body?.intent))) throw fail(400, 'Invalid order reference.')

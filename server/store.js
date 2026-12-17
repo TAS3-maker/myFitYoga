@@ -19,16 +19,40 @@ export async function connect({ retry = true } = {}) {
   }
 }
 
+// Resolve links in CMS records saved before the local policy pages existed.
+function localPolicyUrl(href) {
+  const match = /^https:\/\/www\.myfityoga\.com\/(privacy-policy|refund-policy)(?:-[pes])?\/?$/.exec(href)
+  return match ? '/' + match[1] : href
+}
+
 const defaultPage = slug => defaultPages.find(page => page.slug === slug)
 
 export async function getPage(slug) {
   const saved = databaseReady() ? await Page.findOne({ slug }).lean() : null
+  if (saved?.type === 'condition' && saved.content.footer) {
+    const footer = saved.content.footer
+    footer.privacyUrl = localPolicyUrl(footer.privacyUrl)
+    footer.refundUrl = localPolicyUrl(footer.refundUrl)
+  }
+  if (saved?.type === 'thankYou') {
+    for (const link of saved.content.policies) link.href = localPolicyUrl(link.href)
+  }
   return upgradePricing(saved ?? defaultPage(slug) ?? null)
 }
 
 export async function getSettings() {
   const saved = databaseReady() ? await Setting.findOne({ key: 'site' }).lean() : null
-  return { ...defaultSettings, ...saved?.value }
+  const settings = { ...defaultSettings, ...saved?.value }
+  if (saved?.value?.footer) {
+    const { columns, legal } = settings.footer
+    for (const link of [...columns.flatMap(column => column.links), ...legal]) {
+      link.href = localPolicyUrl(link.href)
+    }
+    if (!legal.some(link => link.href === '/refund-policy')) {
+      legal.push(defaultSettings.footer.legal.find(link => link.href === '/refund-policy'))
+    }
+  }
+  return settings
 }
 
 export const slugs = defaultPages.map(page => page.slug)

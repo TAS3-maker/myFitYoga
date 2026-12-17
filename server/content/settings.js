@@ -56,7 +56,7 @@ export default {
         title: 'Company',
         links: [
           { label: 'About', href: '' },
-          { label: 'Privacy Policy', href: `${SITE}/privacy-policy` },
+          { label: 'Privacy Policy', href: '/privacy-policy' },
           { label: 'Terms & Conditions', href: '' },
         ],
       },
@@ -72,7 +72,8 @@ export default {
     ],
     copyright: 'Made with care · © 2026 MYFITYOGA',
     legal: [
-      { label: 'Privacy', href: `${SITE}/privacy-policy` },
+      { label: 'Privacy', href: '/privacy-policy' },
+      { label: 'Refund Policy', href: '/refund-policy' },
       { label: 'Terms', href: '' },
       { label: 'Cookies', href: '' },
     ],

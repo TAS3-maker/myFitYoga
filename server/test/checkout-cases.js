@@ -68,6 +68,8 @@ export async function exerciseCheckout(call) {
         assert.equal((await hook({ ...failed, id: failed.id + 'Late' })).status, 204)
         assert.equal((await post('verify', verification)).json.status, 'PAID')
         assert.equal((await post('verify', verification)).json.status, 'PAID')
+        assert.equal((await post('verify', verification)).json.payment_id, payment.id)
+        assert.equal((await post('orders', body)).json.payment_id, payment.id)
         assert.equal(await PaymentAttempt.countDocuments({ paymentId: payment.id }), 1)
       }
     }

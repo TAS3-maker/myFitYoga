@@ -50,12 +50,18 @@ export default function Checkout({ plan, batches, close }) {
     try { sessionStorage.setItem(storageKey, JSON.stringify(value)) } catch { /* retain in memory */ }
   }
   function release() { lock.current = false; setBusy(false) }
+  function finishPayment(paymentId) {
+    setComplete(true)
+    setMessage('Payment confirmed.')
+    save({})
+    release()
+    if (paymentId) window.location.assign('/thank-you?' + new URLSearchParams({ payment_id: paymentId }))
+  }
   async function verify(value) {
     try {
       const result = await post('verify', { intent: value.intent, ...value.payment })
       if (result.status === 'PAID') {
-        setComplete(true); setMessage('Payment confirmed. Your reference is ' + value.payment.razorpay_payment_id)
-        save({})
+        finishPayment(result.payment_id)
       } else if (result.status === 'FAILED') {
         save({ ...value, payment: undefined })
         setPending(false); setMessage('Payment failed. Your details are saved and you can retry.')
@@ -88,7 +94,7 @@ export default function Checkout({ plan, batches, close }) {
     try {
       await loadCheckout()
       const order = await post('orders', { page: slug, planId: plan.planId, customer, classTime, intent })
-      if (order.status === 'PAID') { setComplete(true); setMessage('Payment confirmed.'); save({}); release(); return }
+      if (order.status === 'PAID') return finishPayment(order.payment_id)
       if (order.amount !== Math.round(plan.price * 100)) throw new Error('The CMS price has changed. Refresh the page to review it before paying.')
       const showForm = () => { if (!dialog.current.open) dialog.current.showModal() }
       const checkout = new window.Razorpay({

@@ -1,4 +1,4 @@
-import { A, SITE } from './cdn.js'
+import { A } from './cdn.js'
 import { instagram } from './shared.js'
 
 const asset = name => `${A}${name}`
@@ -46,7 +46,7 @@ const batches = {
   night: { time: '8:00 - 8:45 PM', name: 'Evening Wind-Down Batch', description: 'Release stress and restore balance.' },
 }
 
-function conditionPage({ slug, name, seo, offer, hero, images, plans, starter, timings, benefits, faq, closing, legal, ticker }) {
+function conditionPage({ slug, name, seo, offer, hero, images, plans, starter, timings, benefits, faq, closing, ticker }) {
   return {
     slug, type: 'condition', name, seo,
     content: {
@@ -123,8 +123,8 @@ function conditionPage({ slug, name, seo, offer, hero, images, plans, starter, t
       footer: {
         email: 'connect.myfityoga@gmail.com',
         copyright: '© 2026 MYFITYOGA. All rights reserved.',
-        privacyUrl: `${SITE}/privacy-policy-${legal}`,
-        refundUrl: `${SITE}/refund-policy-${legal}`,
+        privacyUrl: '/privacy-policy',
+        refundUrl: '/refund-policy',
       },
       ticker,
     },
@@ -132,7 +132,7 @@ function conditionPage({ slug, name, seo, offer, hero, images, plans, starter, t
 }
 
 export const premature = conditionPage({
-  slug: 'premature-ejaculation', name: 'Premature Ejaculation', offer: true, legal: 'p',
+  slug: 'premature-ejaculation', name: 'Premature Ejaculation', offer: true,
   seo: { title: 'Last Longer Naturally with Yoga | MyFitYoga', description: 'A guided yoga program designed to support pelvic strength, relaxation, breath control, and overall intimate wellness.' },
   hero: {
     title: 'Last Longer Naturally with Yoga', subtitle: 'Build Better Control. Feel More Confident. Naturally.',
@@ -163,7 +163,7 @@ export const premature = conditionPage({
 })
 
 export const erectile = conditionPage({
-  slug: 'erectile-dysfunction', name: 'Erectile Dysfunction', offer: true, legal: 'e',
+  slug: 'erectile-dysfunction', name: 'Erectile Dysfunction', offer: true,
   seo: { title: "Men's Vitality & Performance with Yoga | MyFitYoga", description: "Guided yoga sessions that support circulation, flexibility, stress management and overall vitality for men's wellness." },
   hero: {
     title: "Men's Vitality & Performance with Yoga", subtitle: 'Reconnect With Your Strength Naturally.',
@@ -194,7 +194,7 @@ export const erectile = conditionPage({
 })
 
 export const stamina = conditionPage({
-  slug: 'stamina-yoga', name: 'Stamina Yoga', offer: false, legal: 's',
+  slug: 'stamina-yoga', name: 'Stamina Yoga', offer: false,
   seo: { title: 'Energy & Stamina with Yoga | MyFitYoga', description: 'A structured yoga program to help improve flexibility, endurance, breathing, and overall vitality through consistent practice.' },
   hero: {
     title: 'Energy & Stamina with Yoga', subtitle: 'Feel Stronger. Move Better. Live With More Energy.',

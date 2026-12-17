@@ -4,6 +4,9 @@ import Condition from './pages/Condition'
 import Home from './pages/Home'
 import Live from './pages/Live'
 
-const pages = { home: Home, live: Live, condition: Condition }
+import Policy from './pages/Policy'
+import ThankYou from './pages/ThankYou'
+
+const pages = { policy: Policy, thankYou: ThankYou, home: Home, live: Live, condition: Condition }
 
 export const render = data => renderToString(<App Page={pages[data.page.type]} {...data} />)
