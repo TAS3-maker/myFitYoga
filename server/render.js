@@ -29,18 +29,20 @@ const cache = new Map()
 export const useVite = server => { vite = server }
 export const clearCache = () => cache.clear()
 
+export function useBuild(render, { manifest, css, fonts }) {
+  build = { render, entry: manifest['index.html'].file, css, fonts, manifest,
+    chunk: type => manifest[`src/site/pages/${pageModules[type]}.jsx`] }
+}
+
 async function loadBuild() {
   if (build) return build
   const manifest = JSON.parse(fs.readFileSync(path.join(distDir, '.vite/manifest.json'), 'utf8'))
-  const entry = manifest['index.html']
   const { render } = await import(pathToFileURL(path.join(clientDir, 'dist-server/entry-server.js')).href)
-  build = {
-    render,
-    entry: entry.file,
-    css: entry.css.map(file => fs.readFileSync(path.join(distDir, file), 'utf8')).join(''),
-    chunk: type => manifest[`src/site/pages/${pageModules[type]}.jsx`],
+  useBuild(render, {
+    manifest,
+    css: manifest['index.html'].css.map(file => fs.readFileSync(path.join(distDir, file), 'utf8')).join(''),
     fonts: fs.readdirSync(path.join(distDir, 'assets')).filter(file => file.endsWith('.woff2')),
-  }
+  })
   return build
 }
 
@@ -76,7 +78,7 @@ export async function renderPage(page, settings) {
     const fonts = pageFonts[page.type].map(name => current.fonts.find(file => file.startsWith(name))).filter(Boolean)
     preloads.push(...fonts.map(file => `<link rel="preload" as="font" type="font/woff2" href="/assets/${file}" crossorigin>`))
     const chunk = current.chunk(page.type)
-    preloads.push(...[...new Set([chunk.file, ...(chunk.imports ?? []).map(name => JSON.parse(fs.readFileSync(path.join(distDir, '.vite/manifest.json'), 'utf8'))[name].file)])]
+    preloads.push(...[...new Set([chunk.file, ...(chunk.imports ?? []).map(name => current.manifest[name].file)])]
       .filter(file => file !== current.entry).map(file => `<link rel="modulepreload" href="/${file}">`))
     scripts = `<script type="module" src="/${current.entry}"></script>`
   }

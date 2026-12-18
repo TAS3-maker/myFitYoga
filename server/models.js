@@ -44,3 +44,8 @@ const eventSchema = new Schema({
 })
 eventSchema.index({ day: 1, page: 1, type: 1, label: 1 }, { unique: true })
 export const Event = model('Event', eventSchema)
+
+export const Upload = model('Upload', new Schema({
+  _id: String,
+  content: { type: Buffer, required: true },
+}))

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "client": {
+      "root": "client",
+      "framework": "vite",
+      "installCommand": "npm ci --prefix ..",
+      "buildCommand": "npm run build",
+      "devCommand": "vite preview --port $PORT",
+      "outputDirectory": "dist"
+    },
+    "server": {
+      "root": "server",
+      "framework": "express",
+      "entrypoint": "vercel.js",
+      "installCommand": "npm ci --prefix ..",
+      "buildCommand": "npm run build:vercel"
+    }
+  },
+  "rewrites": [
+    { "source": "/assets/(.*)", "destination": { "service": "client" } },
+    { "source": "/media/(.*)", "destination": { "service": "client" } },
+    { "source": "/favicon.svg", "destination": { "service": "client" } },
+    { "source": "/(.*)", "destination": { "service": "server" } }
+  ]
+}

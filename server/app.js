@@ -8,7 +8,8 @@ import { production, root, siteUrl, uploadsDir } from './config.js'
 import { getDocument } from './render.js'
 import { adminApi } from './routes/admin.js'
 import { publicApi } from './routes/public.js'
-import { homeSlug, publicPagePath, slugs } from './store.js'
+import { databaseReady, homeSlug, publicPagePath, slugs } from './store.js'
+import { Upload } from './models.js'
 
 const clientDir = path.join(root, 'client')
 const distDir = path.join(clientDir, 'dist')
@@ -36,7 +37,7 @@ function sendBest(request, response, file) {
   response.end(file.plain)
 }
 
-export async function createApp(vite) {
+export async function createApp(vite, { serverless = false, adminHtml } = {}) {
   const app = express()
   app.set('trust proxy', Number(process.env.TRUST_PROXY) || 0)
   app.disable('x-powered-by')
@@ -70,9 +71,19 @@ export async function createApp(vite) {
   app.get('/sitemap.xml', (_request, response) => response.type('application/xml').send(
     `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${slugs.map(slug => `<url><loc>${siteUrl}${publicPagePath(slug)}</loc></url>`).join('')}</urlset>`,
   ))
-  app.use('/uploads', express.static(uploadsDir, { immutable: true, maxAge: '1y', index: false }))
+  if (serverless) {
+    app.get('/uploads/:name', async (request, response) => {
+      if (!/^[a-f0-9]{20}\.webp$/.test(request.params.name)) return response.sendStatus(404)
+      if (!databaseReady()) return response.sendStatus(503)
+      const upload = await Upload.findById(request.params.name)
+      if (!upload) return response.sendStatus(404)
+      response.set('Cache-Control', year).type('image/webp').send(Buffer.from(upload.content))
+    })
+  } else {
+    app.use('/uploads', express.static(uploadsDir, { immutable: true, maxAge: '1y', index: false }))
+  }
 
-  if (!vite) {
+  if (!vite && !serverless) {
     app.use(compressedAssets())
     app.use('/assets', express.static(path.join(distDir, 'assets'), { immutable: true, maxAge: '1y', index: false }))
     app.use('/media', express.static(path.join(distDir, 'media'), { immutable: true, maxAge: '1y', index: false }))
@@ -93,12 +104,12 @@ export async function createApp(vite) {
   app.get(/^\/admin(\/.*)?$/, async (request, response) => {
     response.set({ 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' }).type('html')
     const file = path.join(vite ? clientDir : distDir, 'admin.html')
-    const html = fs.readFileSync(file, 'utf8')
+    const html = adminHtml ?? fs.readFileSync(file, 'utf8')
     response.send(vite ? await vite.transformIndexHtml(request.originalUrl, html) : html)
   })
 
   if (vite) app.use(vite.middlewares)
-  else app.use(express.static(distDir, { index: false, dotfiles: 'ignore', extensions: false }))
+  else if (!serverless) app.use(express.static(distDir, { index: false, dotfiles: 'ignore', extensions: false }))
 
   app.use((_request, response) => response.status(404).type('html').send('<!doctype html><meta name="viewport" content="width=device-width"><title>Page not found</title><body style="font-family:sans-serif;text-align:center;padding:15vh 20px"><h1>Page not found</h1><p><a href="/">Go to the home page</a></p>'))
 

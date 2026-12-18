@@ -24,6 +24,7 @@ dist-ssr
 *.sw?
 
 # App
+.vercel
 .env
 !.env.example
 dist-server

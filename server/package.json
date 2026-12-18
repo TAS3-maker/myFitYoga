@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "build:vercel": "npm run build --workspace=@myfityoga/client && node scripts/build-vercel.js",
     "dev": "node scripts/dev.js",
     "start": "node start.js",
     "seed": "node seed.js",

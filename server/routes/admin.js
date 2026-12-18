@@ -12,7 +12,7 @@ import sharp from 'sharp'
 import { jwtSecret, production, uploadsDir } from '../config.js'
 import { defaultPages, defaultSettings } from '../content/index.js'
 import { resolveMedia } from '../media.js'
-import { Admin, Event, Lead, Page, Setting, leadStatuses } from '../models.js'
+import { Admin, Event, Lead, Page, Setting, Upload, leadStatuses } from '../models.js'
 import { clearCache, renderPage } from '../render.js'
 import { publicPagePath, databaseReady, getPage, getSettings, slugs } from '../store.js'
 import { findProblem } from '../validate.js'
@@ -215,13 +215,17 @@ adminApi.get('/preview', (request, response) => {
   response.redirect(url)
 })
 
-adminApi.post('/media', raw({ type: ['image/png', 'image/jpeg', 'image/webp', 'image/avif'], limit: '12mb' }), async (request, response) => {
+adminApi.post('/media', raw({ type: ['image/png', 'image/jpeg', 'image/webp', 'image/avif'], limit: process.env.VERCEL === '1' ? '4mb' : '12mb' }), async (request, response) => {
   if (!Buffer.isBuffer(request.body) || !request.body.length) return response.status(400).json({ error: 'Choose a PNG, JPG, WebP or AVIF image.' })
   try {
     const output = await sharp(request.body, { limitInputPixels: 50_000_000 }).rotate().resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 80 }).toBuffer()
     const name = `${crypto.createHash('sha256').update(output).digest('hex').slice(0, 20)}.webp`
-    await fs.mkdir(uploadsDir, { recursive: true })
-    await fs.writeFile(path.join(uploadsDir, name), output)
+    if (process.env.VERCEL === '1') {
+      await Upload.updateOne({ _id: name }, { $set: { content: output } }, { upsert: true })
+    } else {
+      await fs.mkdir(uploadsDir, { recursive: true })
+      await fs.writeFile(path.join(uploadsDir, name), output)
+    }
     response.status(201).json({ url: `/uploads/${name}`, bytes: output.length })
   } catch {
     response.status(400).json({ error: 'That file could not be read as an image.' })

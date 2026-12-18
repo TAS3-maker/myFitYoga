@@ -40,6 +40,32 @@ Run `npm run media:sync` while the GoHighLevel account is still active: after it
 
 ## Going live
 
+### Vercel Services
+
+Import the repository as a Services project with root directory `./`. The root
+`vercel.json` builds `client` (Vite assets) and `server` (Express and React SSR)
+separately. Both share the same domain, with `/assets/`, `/media/` and the
+favicon routed to the client service. All page, dashboard, upload and API
+requests go to the server. Browser API calls use relative URLs, so no internal
+service binding is necessary.
+
+Use Node.js 22.x or newer and configure `MONGODB_URI` (an accessible MongoDB
+deployment), `JWT_SECRET`, `SITE_URL` and `TRUST_PROXY=1` in the project. Set the
+Razorpay variables for checkout. Initialize the target database with `npm run seed`
+using the same MongoDB URI and the intended admin credentials.
+
+The server service builds its own copy of the client renderer and metadata to
+support isolated service builds. Vercel dashboard uploads are stored as WebP in
+MongoDB and accept images up to 4 MB. Existing locally stored `/uploads/` files
+need to be migrated to the `uploads` collection before using them on Vercel
+(`_id` is the filename and `content` is BSON binary).
+
+To build the services locally, run `npm ci`, `npm run build`, and
+`npm run build:vercel -w server`. Vercel CLI's `vercel dev --local` can run the
+configured services together.
+
+### Standalone Node hosting
+
 1. Set `SITE_URL` to the `https://` address, `TRUST_PROXY=1` behind Nginx or a load balancer, and a strong `JWT_SECRET`.
 2. Serve it over HTTPS: the dashboard login cookie is only sent over HTTPS in production. To try production mode on plain HTTP, set `COOKIE_SECURE=false`.
 3. Keep `server/uploads` on permanent storage. Dashboard uploads are saved there.

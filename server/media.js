@@ -28,7 +28,8 @@ export const widthFor = key => {
   return 780
 }
 
-const manifest = readManifest()
+let manifest = readManifest()
+export const useMediaManifest = value => { manifest = value }
 
 /** Local compressed copy when there is one, otherwise the original CDN's own WebP resizer. */
 function resolveUrl(url, key) {
