@@ -9,7 +9,7 @@ function ClassCard({ card, tone }) {
   const label = <>{card.button} <Icon name="arrow" /></>
   return (
     <article className="overflow-hidden rounded-[30px] bg-white card-shadow">
-      <Photo src={card.image} alt={card.title} width="332" height="230" className="h-[250px] w-full object-cover" />
+      <Photo src={card.image} alt={card.title} width="332" height="230" className="h-[250px] w-full object-contain" />
       <div className="px-2.5 pt-2.5 pb-5 md:p-5">
         <h3 className="text-xl leading-7 font-medium text-ink">{card.title}</h3>
         <p className="mt-0 min-h-[46px] text-base leading-[23px] text-body md:mt-2.5">{card.description}</p>

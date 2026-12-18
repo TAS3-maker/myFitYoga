@@ -1,4 +1,5 @@
 import { upgradePricing } from './checkout-catalog.js'
+import { defaultExplainerSources } from './content/condition.js'
 import { coursePath } from './content/shared.js'
 import mongoose from 'mongoose'
 import { mongoUri } from './config.js'
@@ -58,6 +59,14 @@ export async function getPage(slug) {
     }
   }
   if (saved?.type === 'live' || saved?.slug === 'recorded-courses') localiseCards(saved.content.men.cards)
+  const originalExplainer = defaultPage(slug)?.content.explainer
+  if (saved?.content.explainer && originalExplainer) {
+    for (const [field, previous] of Object.entries(defaultExplainerSources)) {
+      const current = saved.content.explainer[field]
+      const oldStamina = slug === 'stamina-yoga' && current === originalExplainer[field].replace('index-f4-v1-a1.m3u8', 'master.m3u8')
+      if (current === previous || oldStamina) saved.content.explainer[field] = originalExplainer[field]
+    }
+  }
   if (saved?.type === 'condition' && defaultPage(slug)?.content.hero.courseHref) {
     saved.content.hero.courseHref ??= coursePath
   }

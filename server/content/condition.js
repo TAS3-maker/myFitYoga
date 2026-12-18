@@ -1,6 +1,16 @@
 import { A } from './cdn.js'
 import { coursePath, instagram } from './shared.js'
 
+const streamRoot = 'https://content.apisystem.tech/hls/medias/bjzXuoO0KerowDeVvxSD/media/transcoded_videos/'
+const stream = (id, playlist = 'master.m3u8') => streamRoot + id + '_,360,480,720,1080,p.mp4.urlset/' + playlist
+export const wellnessStream = stream('cts-ab0671c18ee3afa4')
+const staminaStream = stream('cts-5aa79066bbd0f767', 'index-f4-v1-a1.m3u8')
+
+export const defaultExplainerSources = {
+  video: A + '6a86bb23eb4fcc289dd5dab6.mp4',
+  videoMobile: A + '6a86bb2367ecc8731d73cd2f.mp4',
+}
+
 const asset = name => `${A}${name}`
 const item = (title, description, icon) => ({ title, description, icon: asset(icon) })
 const gallery = names => names.map(name => ({ image: asset(`${name}.webp`), alt: 'Yoga pose' }))
@@ -46,7 +56,7 @@ const batches = {
   night: { time: '8:00 - 8:45 PM', name: 'Evening Wind-Down Batch', description: 'Release stress and restore balance.' },
 }
 
-function conditionPage({ slug, name, seo, offer, hero, images, plans, starter, timings, benefits, faq, closing, ticker }) {
+function conditionPage({ slug, name, seo, offer, hero, images, plans, starter, timings, benefits, faq, closing, ticker, explainerStream }) {
   return {
     slug, type: 'condition', name, seo,
     content: {
@@ -69,8 +79,7 @@ function conditionPage({ slug, name, seo, offer, hero, images, plans, starter, t
       explainer: {
         title: 'Watch How the Program Works',
         subtitle: '3 minutes on what you practise, why it works, and what changes to expect.',
-        video: asset('6a86bb23eb4fcc289dd5dab6.mp4'),
-        videoMobile: asset('6a86bb2367ecc8731d73cd2f.mp4'),
+        ...(explainerStream ? { video: explainerStream, videoMobile: explainerStream } : defaultExplainerSources),
         poster: asset('6a741f0ba177d5c2b92fd6ac.jpg'),
         highlights: [
           { title: '20–30 min daily', description: 'Short, doable sessions', icon: clock },
@@ -164,7 +173,7 @@ export const premature = conditionPage({
 })
 
 export const erectile = conditionPage({
-  slug: 'erectile-dysfunction', name: 'Erectile Dysfunction', offer: true,
+  slug: 'erectile-dysfunction', explainerStream: wellnessStream, name: 'Erectile Dysfunction', offer: true,
   seo: { title: "Men's Vitality & Performance with Yoga | MyFitYoga", description: "Guided yoga sessions that support circulation, flexibility, stress management and overall vitality for men's wellness." },
   hero: {
     title: "Men's Vitality & Performance with Yoga", subtitle: 'Reconnect With Your Strength Naturally.',
@@ -195,7 +204,7 @@ export const erectile = conditionPage({
 })
 
 export const stamina = conditionPage({
-  slug: 'stamina-yoga', name: 'Stamina Yoga', offer: false,
+  slug: 'stamina-yoga', explainerStream: staminaStream, name: 'Stamina Yoga', offer: false,
   seo: { title: 'Energy & Stamina with Yoga | MyFitYoga', description: 'A structured yoga program to help improve flexibility, endurance, breathing, and overall vitality through consistent practice.' },
   hero: {
     title: 'Energy & Stamina with Yoga', subtitle: 'Feel Stronger. Move Better. Live With More Energy.',

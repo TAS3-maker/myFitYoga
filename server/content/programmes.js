@@ -1,4 +1,4 @@
-import { premature, stamina } from './condition.js'
+import { premature, stamina, wellnessStream } from './condition.js'
 
 const base = premature.content
 const names = ['Rahul Sharma', 'Amit Verma', 'Karan Mehta']
@@ -31,6 +31,7 @@ function programme({ slug, name, title, subtitle, description, fertility, planCo
         primaryMobile: 'Start 6 Day Trial — ₹' + trialPrice,
         course: fertility ? base.hero.course : '',
       },
+      explainer: { ...base.explainer, video: wellnessStream, videoMobile: wellnessStream },
       gallery: (fertility ? base.gallery : stamina.content.gallery).slice(0, 4),
       pricing,
       benefits: {

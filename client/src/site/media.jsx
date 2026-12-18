@@ -35,11 +35,36 @@ export function ExplainerVideo({ video, videoMobile, poster, label, className })
     if (near) setSource(window.matchMedia('(width < 48rem)').matches ? videoMobile || video : video)
   }, [near, video, videoMobile])
   useEffect(() => {
-    if (source && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) ref.current.play().catch(() => {})
+    if (!source) return undefined
+    const element = ref.current
+    const play = () => {
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) element.play().catch(() => {})
+    }
+    let player
+    let disposed = false
+    const hls = /\.m3u8(?:[?#]|$)/i.test(source)
+    if (hls && !element.canPlayType('application/vnd.apple.mpegurl')) {
+      import('hls.js').then(({ default: Hls }) => {
+        if (disposed || !Hls.isSupported()) return
+        player = new Hls({ enableWorker: false })
+        player.on(Hls.Events.MANIFEST_PARSED, play)
+        player.loadSource(source)
+        player.attachMedia(element)
+      }).catch(() => {})
+    } else {
+      element.src = source
+      play()
+    }
+    return () => {
+      disposed = true
+      player?.destroy()
+      element.removeAttribute('src')
+      element.load()
+    }
   }, [source, ref])
   return (
     <video ref={ref} aria-label={label} controls muted loop playsInline preload="none" className={className}
-      poster={near ? poster : undefined} src={source || undefined} />
+      poster={near ? poster : undefined} />
   )
 }
 
