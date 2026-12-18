@@ -4,16 +4,19 @@
  * Safe to run again: files that are already there are skipped.
  */
 import crypto from 'node:crypto'
+import { execFile } from 'node:child_process'
 import fs from 'node:fs/promises'
 import path from 'node:path'
+import { promisify } from 'node:util'
 import mongoose from 'mongoose'
 import sharp from 'sharp'
 import { defaultPages, defaultSettings } from '../content/index.js'
-import { collectMedia, isVideo, mediaDir, readManifest, writeManifest } from '../media.js'
+import { collectMedia, isStream, isVideo, mediaDir, readManifest, writeManifest } from '../media.js'
 import { Page, Setting } from '../models.js'
 import { connect } from '../store.js'
 
 const withVideos = process.argv.includes('--videos')
+const run = promisify(execFile)
 const media = collectMedia([defaultPages, defaultSettings])
 try {
   await connect({ retry: false })
@@ -30,9 +33,33 @@ let before = 0
 let after = 0
 
 async function copy([url, width]) {
-  if (manifest[url] || (isVideo(url) && !withVideos)) return
+  if (isVideo(url) && !withVideos) return
+  if (manifest[url]) {
+    try {
+      await fs.access(path.join(mediaDir, path.basename(manifest[url])))
+      return
+    } catch {
+      delete manifest[url]
+    }
+  }
+  let temporary
   try {
     const source = process.env.MEDIA_MIRROR ? url.replace(/^https:\/\/[^/]+/, process.env.MEDIA_MIRROR) : url
+    if (isStream(url)) {
+      const id = crypto.createHash('sha256').update(url).digest('hex').slice(0, 12)
+      const name = `stream-${id}.mp4`
+      temporary = path.join(mediaDir, `.part-${crypto.randomUUID()}.mp4`)
+      await run('ffmpeg', ['-nostdin', '-v', 'error', '-i', source, '-map', '0:v:0', '-map', '0:a:0?', '-c', 'copy',
+        '-movflags', '+faststart', temporary], { timeout: 600_000, windowsHide: true })
+      const { size } = await fs.stat(temporary)
+      await fs.rename(temporary, path.join(mediaDir, name))
+      temporary = undefined
+      manifest[url] = `/media/${name}`
+      copied += 1
+      before += size
+      after += size
+      return
+    }
     const response = await fetch(source, { signal: AbortSignal.timeout(isVideo(url) ? 300_000 : 60_000) })
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     const input = Buffer.from(await response.arrayBuffer())
@@ -48,6 +75,8 @@ async function copy([url, width]) {
     after += output.length
   } catch (error) {
     failures.push(`${url}: ${error.cause?.message ?? error.message}`)
+  } finally {
+    if (temporary) await fs.rm(temporary, { force: true })
   }
 }
 

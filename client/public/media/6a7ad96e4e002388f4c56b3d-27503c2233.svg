@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#b90164" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M6 4v4"></path>
+  <path d="M18 4v4"></path>
+  <path d="M4 8h16"></path>
+  <path d="M4 8v4a8 8 0 0 0 16 0V8"></path>
+  <path d="M8 16v4"></path>
+  <path d="M16 16v4"></path>
+</svg>

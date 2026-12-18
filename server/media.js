@@ -4,10 +4,11 @@ import { root } from './config.js'
 
 export const mediaDir = path.join(root, 'client/public/media')
 const manifestFile = path.join(mediaDir, 'manifest.json')
-const remoteHosts = /^https:\/\/(files\.leadconnectorhq\.com|assets\.cdn\.filesafe\.space)\//
+const remoteHosts = /^https:\/\/(files\.leadconnectorhq\.com|assets\.cdn\.filesafe\.space|content\.apisystem\.tech)\//
 
 export const isRemoteMedia = value => typeof value === 'string' && remoteHosts.test(value)
-export const isVideo = url => /\.(mp4|mov|webm)$/i.test(url)
+export const isStream = url => /\.m3u8(?:[?#]|$)/i.test(url)
+export const isVideo = url => /\.(mp4|mov|webm)(?:[?#]|$)/i.test(url) || isStream(url)
 
 export function readManifest() {
   try {

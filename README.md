@@ -24,7 +24,7 @@ npm run build
 npm start                 # http://localhost:3000
 ```
 
-Run `npm run media:sync` while the GoHighLevel account is still active: after it closes, the old media addresses may stop working. Use `npm run media:sync -- --videos` to copy the videos as well (large files).
+Run `npm run media:sync` while the GoHighLevel account is still active, since the original media URLs may stop working when the account closes. Use `npm run media:sync -- --videos` to copy videos too. Install FFmpeg and add it to your PATH to save HLS streams as MP4 files. The sync saves files in `client/public/media` and updates the manifest used to serve local URLs. Restart the server after syncing, and run `npm run build` for a production deployment.
 
 ## Commands
 
