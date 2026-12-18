@@ -8,11 +8,11 @@ export default {
   instagramUrl: 'https://www.instagram.com/_myfityoga_?igsh=azh1MGxqdXdrNDNh&utm_source=qr',
   facebookUrl: 'https://www.facebook.com/myfityoga',
   nav: [
-    { label: 'Home', href: '/landing-page-page-578951' },
+    { label: 'Home', href: '/' },
     { label: 'Live Classes', href: '/live-classes' },
     { label: 'Courses', href: '/recorded-courses' },
     { label: 'Consultation', href: '/consultation' },
-    { label: 'Testimonials', href: '/landing-page-page-578951#testimonials' },
+    { label: 'Testimonials', href: '/#testimonials' },
     { label: 'Quiz', href: '/quiz' },
   ],
   subscriberForm: { id: '4yNxREAglfUCkKr85Hfb', name: 'YogaSatu Subscribe Form' },

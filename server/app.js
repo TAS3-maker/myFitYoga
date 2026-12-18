@@ -8,7 +8,7 @@ import { production, root, siteUrl, uploadsDir } from './config.js'
 import { getDocument } from './render.js'
 import { adminApi } from './routes/admin.js'
 import { publicApi } from './routes/public.js'
-import { slugs } from './store.js'
+import { homeSlug, publicPagePath, slugs } from './store.js'
 
 const clientDir = path.join(root, 'client')
 const distDir = path.join(clientDir, 'dist')
@@ -68,7 +68,7 @@ export async function createApp(vite) {
 
   app.get('/robots.txt', (_request, response) => response.type('text').send(`User-agent: *\nDisallow: /admin\nDisallow: /api\nSitemap: ${siteUrl}/sitemap.xml\n`))
   app.get('/sitemap.xml', (_request, response) => response.type('application/xml').send(
-    `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${slugs.map(slug => `<url><loc>${siteUrl}/${slug}</loc></url>`).join('')}</urlset>`,
+    `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${slugs.map(slug => `<url><loc>${siteUrl}${publicPagePath(slug)}</loc></url>`).join('')}</urlset>`,
   ))
   app.use('/uploads', express.static(uploadsDir, { immutable: true, maxAge: '1y', index: false }))
 
@@ -78,8 +78,13 @@ export async function createApp(vite) {
     app.use('/media', express.static(path.join(distDir, 'media'), { immutable: true, maxAge: '1y', index: false }))
   }
 
-  app.get(['/', ...slugs.map(slug => `/${slug}`)], async (request, response) => {
-    const file = await getDocument(request.path.replace(/^\/|\/$/g, '') || slugs[0])
+  app.get('/' + homeSlug, (request, response) => {
+    const query = request.originalUrl.match(/\?.*$/)?.[0] ?? ''
+    response.redirect(301, '/' + query)
+  })
+
+  app.get(slugs.map(publicPagePath), async (request, response) => {
+    const file = await getDocument(request.path.replace(/^\/|\/$/g, '') || homeSlug)
     response.set({ 'Cache-Control': 'no-cache', ETag: file.etag }).type('html')
     if (request.get('If-None-Match') === file.etag) return response.status(304).end()
     sendBest(request, response, file)

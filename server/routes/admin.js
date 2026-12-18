@@ -14,7 +14,7 @@ import { defaultPages, defaultSettings } from '../content/index.js'
 import { resolveMedia } from '../media.js'
 import { Admin, Event, Lead, Page, Setting, leadStatuses } from '../models.js'
 import { clearCache, renderPage } from '../render.js'
-import { databaseReady, getPage, getSettings, slugs } from '../store.js'
+import { publicPagePath, databaseReady, getPage, getSettings, slugs } from '../store.js'
 import { findProblem } from '../validate.js'
 import { today } from './public.js'
 
@@ -166,14 +166,14 @@ adminApi.delete('/leads/:id', async (request, response) => {
 
 adminApi.get('/pages', async (_request, response) => {
   const pages = await Promise.all(slugs.map(getPage))
-  response.json(pages.map(({ slug, name, type, updatedAt }) => ({ slug, name, type, updatedAt })))
+  response.json(pages.map(({ slug, name, type, updatedAt }) => ({ slug, path: publicPagePath(slug), name, type, updatedAt })))
 })
 
 adminApi.get('/pages/:slug', async (request, response) => {
   const page = await getPage(request.params.slug)
   if (!page) return response.status(404).json({ error: 'Not found.' })
   const { slug, name, seo, content, updatedAt } = page
-  response.json({ slug, name, seo, content, updatedAt })
+  response.json({ slug, path: publicPagePath(slug), name, seo, content, updatedAt })
 })
 
 adminApi.put('/pages/:slug', async (request, response) => {

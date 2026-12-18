@@ -306,8 +306,8 @@ export default function Home({ content }) {
           headingClass="text-[28px] leading-[1.3] font-bold text-ink md:text-4xl md:leading-[1.3]"
           textClass="mt-2.5 text-base leading-[1.3] text-ink" buttonClass="text-lg md:text-base" />
         <section ref={subscriberSection} aria-label={settings.subscriberForm.name} className="bg-rose px-5 py-10">
-          <LeadConnectorForm form={settings.subscriberForm} active={nearSubscriber} scrolling="no"
-            className="mx-auto block h-[400px] min-h-[240px] w-full max-w-[799px] rounded-[30px] border-0" />
+          {/* <LeadConnectorForm form={settings.subscriberForm} active={nearSubscriber} scrolling="no"
+            className="mx-auto block h-[400px] min-h-[240px] w-full max-w-[799px] rounded-[30px] border-0" /> */}
         </section>
       </main>
       <SiteFooter />

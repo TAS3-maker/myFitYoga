@@ -5,7 +5,7 @@ import path from 'node:path'
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
 import { production, root, siteUrl } from './config.js'
 import { resolveMedia } from './media.js'
-import { getPage, getSettings } from './store.js'
+import { getPage, getSettings, publicPagePath } from './store.js'
 
 const clientDir = path.join(root, 'client')
 const distDir = path.join(clientDir, 'dist')
@@ -52,7 +52,7 @@ export async function renderPage(page, settings) {
   }
   const json = JSON.stringify(data).replace(/</g, '\\u003c')
   const hero = data.page.content.hero ?? {}
-  const canonical = `${siteUrl}/${page.slug}`
+  const canonical = `${siteUrl}${publicPagePath(page.slug)}`
   const preloads = []
   if (hero.backgroundMobile) {
     preloads.push(`<link rel="preload" as="image" href="${escapeHtml(hero.backgroundMobile)}" media="(width < 48rem)" fetchpriority="high">`)

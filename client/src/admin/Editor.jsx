@@ -138,7 +138,7 @@ export default function Editor({ slug }) {
       <div className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center gap-2 border-b border-line bg-canvas px-4 py-3 md:-mx-8 md:px-8">
         <h1 className="mr-auto text-xl font-semibold">{slug ? page.name : 'Site settings'}</h1>
         {slug && <button type="button" onClick={restore} className="button-plain">Load original</button>}
-        {slug && <a href={`/${slug}`} target="_blank" rel="noopener" className="button-plain">View page</a>}
+        {slug && <a href={page.path} target="_blank" rel="noopener" className="button-plain">View page</a>}
         <button type="button" onClick={save} disabled={!dirty || busy} className="button-main">{busy ? 'Saving…' : 'Save changes'}</button>
         <p role="status" className={`w-full ${message?.bad ? 'text-red-700' : 'text-green-800'} ${message ? '' : 'sr-only'}`}>{message?.text}</p>
       </div>

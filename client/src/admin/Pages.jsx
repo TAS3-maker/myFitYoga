@@ -15,9 +15,9 @@ export default function Pages() {
           <li key={page.slug} className="flex flex-wrap items-center gap-3 p-4">
             <div className="min-w-0 grow">
               <p className="font-medium">{page.name}</p>
-              <p className="truncate text-xs text-soft">/{page.slug}{page.updatedAt && ` · Saved ${formatDate(page.updatedAt)}`}</p>
+              <p className="truncate text-xs text-soft">{page.path}{page.updatedAt && ` · Saved ${formatDate(page.updatedAt)}`}</p>
             </div>
-            <a href={`/${page.slug}`} target="_blank" rel="noopener" className="button-plain">View</a>
+            <a href={page.path} target="_blank" rel="noopener" className="button-plain">View</a>
             <a href={`/admin/pages/${page.slug}`} data-route className="button-main">Edit</a>
           </li>
         ))}
