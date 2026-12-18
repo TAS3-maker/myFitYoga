@@ -16,7 +16,8 @@ const { rm } = await import('node:fs/promises')
 const { createApp } = await import('../app.js')
 const { uploadsDir } = await import('../config.js')
 const { Admin, Lead } = await import('../models.js')
-const { connect, slugs } = await import('../store.js')
+const { connect, publicPagePath } = await import('../store.js')
+const { hiddenSlugs, publicSlugs } = await import('../public-pages.js')
 
 let server
 let base
@@ -49,15 +50,22 @@ after(async () => {
   await rm(uploadsDir, { recursive: true, force: true })
 })
 
-test('every page is sent as finished HTML', async () => {
-  for (const slug of slugs) {
-    const page = await call(`/${slug}`)
+test('visible pages are sent as finished HTML', async () => {
+  for (const slug of [...publicSlugs, 'thank-you']) {
+    const path = publicPagePath(slug)
+    const page = await call(path)
     assert.equal(page.status, 200, slug)
     assert.match(page.text, /<h1[ >]/, slug)
     assert.match(page.text, /id="page-data"/)
-    const again = await call(`/${slug}`, { headers: { 'If-None-Match': page.headers.get('etag') } })
+    const again = await call(path, { headers: { 'If-None-Match': page.headers.get('etag') } })
     assert.equal(again.status, 304)
   }
+  const sitemap = (await call('/sitemap.xml')).text
+  for (const slug of hiddenSlugs) {
+    assert.equal((await call('/' + slug)).status, 404, slug)
+    assert.ok(!sitemap.includes('/' + slug + '</loc>'), slug)
+  }
+  assert.equal((await call('/thank-you')).headers.get('x-robots-tag'), 'noindex')
   assert.equal((await call('/nothing-here')).status, 404)
 })
 
@@ -78,7 +86,7 @@ test('signing in works', async () => {
   assert.equal((await call('/api/admin/me')).json.email, 'admin@example.com')
 })
 
-test('both catalogue pages publish dashboard edits', async () => {
+test('both hidden catalogue pages still accept dashboard edits', async () => {
   const listing = (await call('/api/admin/pages')).json
   for (const slug of ['recorded-courses', 'consultation']) {
     assert.ok(listing.some(page => page.slug === slug))
@@ -86,7 +94,8 @@ test('both catalogue pages publish dashboard edits', async () => {
     const { content, seo } = (await call(path)).json
     content.men.cards[0].title = 'Edited catalogue card'
     assert.equal((await call(path, { method: 'PUT', body: { content, seo } })).status, 200)
-    assert.match((await call('/' + slug)).text, /<h3[^>]*>Edited catalogue card<\/h3>/)
+    assert.equal((await call(path)).json.content.men.cards[0].title, 'Edited catalogue card')
+    assert.equal((await call('/' + slug)).status, 404)
   }
 })
 
