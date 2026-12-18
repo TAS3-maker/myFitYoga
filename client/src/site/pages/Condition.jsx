@@ -34,7 +34,9 @@ function TopBar({ offer, header, joinHref }) {
       )}
       <header className="border-b border-[#e5e5e5] bg-white">
         <div className="mx-auto flex h-[64px] max-w-[1170px] items-center justify-between px-[15px] md:h-[68px] md:px-2.5">
-          <img src={settings.logo} alt="MyFitYoga" width="138" height="44" className="h-auto w-[124px] md:w-[138px]" />
+          <a href="/" aria-label="MyFitYoga home">
+            <img src={settings.logo} alt="" width="138" height="44" className="h-auto w-[124px] md:w-[138px]" />
+          </a>
           <nav aria-label="Contact and enrolment" className="flex gap-[39px]">
             <CallLink label={header.call} className="w-[159px] max-md:hidden" />
             <a href={joinHref} className={`${solid} px-[19px] max-md:min-h-[42px] md:w-[144px]`}>{header.join}</a>
