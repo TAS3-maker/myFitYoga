@@ -10,8 +10,8 @@ export default {
   nav: [
     { label: 'Home', href: '/landing-page-page-578951' },
     { label: 'Live Classes', href: '/live-classes' },
-    { label: 'Courses', href: `${SITE}/recorded-courses` },
-    { label: 'Consultation', href: `${SITE}/live-classes-273438` },
+    { label: 'Courses', href: '/recorded-courses' },
+    { label: 'Consultation', href: '/consultation' },
     { label: 'Testimonials', href: '/landing-page-page-578951#testimonials' },
     { label: 'Quiz', href: `${SITE}/quiz` },
   ],
@@ -36,7 +36,7 @@ export default {
         links: [
           { label: 'Regular Live Classes', href: '/live-classes' },
           { label: 'Weight Loss', href: '/live-classes' },
-          { label: 'PCOS / PCOD Consultation', href: '' },
+          { label: 'PCOS / PCOD Consultation', href: '/consultation#women' },
           { label: 'Premature Ejaculation', href: '/premature-ejaculation' },
           { label: 'Erectile Dysfunction', href: '/erectile-dysfunction' },
           { label: 'Stamina Yoga', href: '/stamina-yoga' },
@@ -45,9 +45,9 @@ export default {
       {
         title: 'Learning',
         links: [
-          { label: 'Recorded Courses', href: `${SITE}/recorded-courses` },
+          { label: 'Recorded Courses', href: '/recorded-courses' },
           { label: 'Private Coaching', href: '' },
-          { label: 'Consultation', href: '' },
+          { label: 'Consultation', href: '/consultation' },
           { label: 'Teachers', href: '' },
           { label: 'Free Quiz', href: `${SITE}/quiz-page` },
         ],

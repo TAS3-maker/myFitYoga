@@ -25,10 +25,22 @@ function localPolicyUrl(href) {
   return match ? '/' + match[1] : href
 }
 
+const catalogueUrls = new Map([
+  ['https://www.myfityoga.com/recorded-courses', '/recorded-courses'],
+  ['https://www.myfityoga.com/live-classes-273438', '/consultation'],
+])
+
 const defaultPage = slug => defaultPages.find(page => page.slug === slug)
 
 export async function getPage(slug) {
   const saved = databaseReady() ? await Page.findOne({ slug }).lean() : null
+  if (saved?.type === 'home') {
+    for (const section of saved.content.programmes) {
+      for (const group of [section.men, section.women]) {
+        group.href = catalogueUrls.get(group.href) ?? group.href
+      }
+    }
+  }
   if (saved?.type === 'condition' && saved.content.footer) {
     const footer = saved.content.footer
     footer.privacyUrl = localPolicyUrl(footer.privacyUrl)
@@ -43,10 +55,13 @@ export async function getPage(slug) {
 export async function getSettings() {
   const saved = databaseReady() ? await Setting.findOne({ key: 'site' }).lean() : null
   const settings = { ...defaultSettings, ...saved?.value }
+  for (const link of settings.nav) link.href = catalogueUrls.get(link.href) ?? link.href
   if (saved?.value?.footer) {
     const { columns, legal } = settings.footer
     for (const link of [...columns.flatMap(column => column.links), ...legal]) {
-      link.href = localPolicyUrl(link.href)
+      link.href = catalogueUrls.get(link.href) ?? localPolicyUrl(link.href)
+      if (!link.href && link.label === 'Consultation') link.href = '/consultation'
+      if (!link.href && link.label === 'PCOS / PCOD Consultation') link.href = '/consultation#women'
     }
     if (!legal.some(link => link.href === '/refund-policy')) {
       legal.push(defaultSettings.footer.legal.find(link => link.href === '/refund-policy'))

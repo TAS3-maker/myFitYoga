@@ -78,6 +78,18 @@ test('signing in works', async () => {
   assert.equal((await call('/api/admin/me')).json.email, 'admin@example.com')
 })
 
+test('both catalogue pages publish dashboard edits', async () => {
+  const listing = (await call('/api/admin/pages')).json
+  for (const slug of ['recorded-courses', 'consultation']) {
+    assert.ok(listing.some(page => page.slug === slug))
+    const path = '/api/admin/pages/' + slug
+    const { content, seo } = (await call(path)).json
+    content.men.cards[0].title = 'Edited catalogue card'
+    assert.equal((await call(path, { method: 'PUT', body: { content, seo } })).status, 200)
+    assert.match((await call('/' + slug)).text, /<h3[^>]*>Edited catalogue card<\/h3>/)
+  }
+})
+
 test('leads are checked, saved, searched, updated and exported', async () => {
   const send = body => call('/api/leads', { method: 'POST', body, auth: false })
   assert.equal((await send({ phone: '12', city: 'Delhi' })).status, 400)

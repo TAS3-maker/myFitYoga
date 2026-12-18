@@ -93,7 +93,7 @@ export default {
           title: 'Men’s Recorded Courses',
           description: 'Expert-led, self-paced yoga courses for men’s wellness and overall vitality.',
           button: 'Browse All Courses',
-          href: `${SITE}/recorded-courses`,
+          href: '/recorded-courses',
           cards: [
             { title: "Men's Wellness Course – Hinglish", description: 'Apni health aur intimate wellness ko behtar samajhne ke liye seekhein yoga, breathing aur relaxation techniques, woh bhi apni bhasha mein.', image: cards.courseHinglish, button: 'Men’s Recorded Courses', href: `${SITE}/men-wellness-course#section-h0Syc6Sf-J` },
             { title: "Men's Wellness Course – English", description: "Learn practical yoga, breathing and relaxation techniques to support men's intimate wellness and build healthier daily habits.", image: cards.courseEnglish, button: 'Men’s Recorded Courses', href: `${SITE}/men-wellness-course#section-h0Syc6Sf-J` },
@@ -104,7 +104,7 @@ export default {
           title: 'Women’s Recorded Courses',
           description: 'Specialized yoga courses for women’s hormonal health, fitness and overall wellness.',
           button: 'Browse All Courses',
-          href: `${SITE}/recorded-courses`,
+          href: '/recorded-courses',
           cards: [
             { title: "Women's Weight Loss Yoga", description: 'Follow easy-to-access recorded yoga sessions anytime, from home, and work towards your fitness goals at your own pace.', image: cards.womanCalm, tags: [{ icon: 'play', label: 'Recorded Self-Paced' }] },
             { title: 'Yoga for PCOS / PCOD', description: 'Access recorded yoga and breathing sessions whenever it suits you, and make time for your PCOS/PCOD wellness routine.', image: cards.womanCobra, tags: [{ icon: 'play', label: 'Recorded Self-Paced' }] },
@@ -123,11 +123,11 @@ export default {
           title: 'Men’s Consultation',
           description: 'Personalized guidance for men’s wellness and performance concerns.',
           button: 'Browse All Courses',
-          href: `${SITE}/live-classes-273438`,
+          href: '/consultation',
           cards: [
             { title: 'Premature Ejaculation (PE)', description: 'Get a private space to discuss your concerns and explore the right wellness approach.', image: cards.bridge, button: 'Book Consultation', href: '/premature-ejaculation#plans' },
-            { title: 'Erectile Dysfunction (ED)', description: 'Talk through your concerns and get personalised guidance for your intimate wellness journey.', image: cards.bridge2, button: 'Book Consultation', href: '/premature-ejaculation#plans' },
-            { title: 'Weight Loss Consultation', description: 'Share your fitness goals and get guidance on a yoga routine that fits your lifestyle.', image: cards.balance, button: 'Book Consultation', href: '/premature-ejaculation#plans' },
+            { title: 'Erectile Dysfunction (ED)', description: 'Talk through your concerns and get personalised guidance for your intimate wellness journey.', image: cards.bridge2, button: 'Book Consultation', href: '/erectile-dysfunction#plans' },
+            { title: 'Weight Loss Consultation', description: 'Share your fitness goals and get guidance on a yoga routine that fits your lifestyle.', image: cards.balance, button: 'Book Consultation', href: '/consultation' },
           ],
         },
         women: {
@@ -135,7 +135,7 @@ export default {
           title: 'Women’s Consultation',
           description: 'Personalized guidance for women’s hormonal, fertility and overall wellness.',
           button: 'Browse All Courses',
-          href: `${SITE}/live-classes-273438`,
+          href: '/consultation',
           cards: [
             { title: 'PCOS / PCOD Consultation', description: 'Talk about your hormonal health concerns and find guidance that fits your wellness needs.', image: cards.womanSeated, tags: [{ icon: 'calendar', label: 'Book Consultation' }] },
             { title: "Women's Weight Loss", description: 'Share your fitness goals and discover a personalised approach to healthy weight management.', image: cards.womanBoat, tags: [{ icon: 'calendar', label: 'Book Consultation' }] },
