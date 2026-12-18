@@ -34,6 +34,8 @@ const localiseCourses = cards => {
 }
 
 const catalogueUrls = new Map([
+  ['https://www.myfityoga.com/quiz', '/quiz'],
+  ['https://www.myfityoga.com/quiz-page', '/quiz'],
   ['https://www.myfityoga.com/recorded-courses', '/recorded-courses'],
   ['https://www.myfityoga.com/live-classes-273438', '/consultation'],
 ])

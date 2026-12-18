@@ -61,3 +61,21 @@ summary::-webkit-details-marker { display: none; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 @keyframes shine { 60%, to { transform: translateX(200%); } }
 @keyframes ticker { to { transform: translateX(-50%); } }
+
+@keyframes quiz-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.quiz-landing {
+  background-color: #ffedf5;
+}
+
+@media (min-width: 768px) {
+  .quiz-landing {
+    background-image: url('/quiz/leaves-left.webp'), url('/quiz/leaves-right.webp'), url('/quiz/leaves-bottom.webp');
+    background-position: left top, right top, right bottom;
+    background-repeat: no-repeat;
+    background-size: min(11vw, 206px) auto, min(12vw, 210px) auto, min(15vw, 264px) auto;
+  }
+}

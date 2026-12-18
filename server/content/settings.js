@@ -1,4 +1,4 @@
-import { F, SITE } from './cdn.js'
+import { F } from './cdn.js'
 
 export default {
   logo: `${F}6a856e472577795c1fd96cd6/my-fit-logo-1.png`,
@@ -13,7 +13,7 @@ export default {
     { label: 'Courses', href: '/recorded-courses' },
     { label: 'Consultation', href: '/consultation' },
     { label: 'Testimonials', href: '/landing-page-page-578951#testimonials' },
-    { label: 'Quiz', href: `${SITE}/quiz` },
+    { label: 'Quiz', href: '/quiz' },
   ],
   subscriberForm: { id: '4yNxREAglfUCkKr85Hfb', name: 'YogaSatu Subscribe Form' },
   popupForm: { id: 'eViJGvlpAbbFVkiwDQ3i', name: 'YogaSetu Pop Form' },
@@ -49,7 +49,7 @@ export default {
           { label: 'Private Coaching', href: '' },
           { label: 'Consultation', href: '/consultation' },
           { label: 'Teachers', href: '' },
-          { label: 'Free Quiz', href: `${SITE}/quiz-page` },
+          { label: 'Free Quiz', href: '/quiz' },
         ],
       },
       {

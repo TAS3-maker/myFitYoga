@@ -11,7 +11,7 @@ export const Admin = model('Admin', new Schema({
 
 export const Page = model('Page', new Schema({
   slug: { type: String, required: true, unique: true },
-  type: { type: String, enum: ['home', 'live', 'catalogue', 'condition', 'thankYou', 'policy'], required: true },
+  type: { type: String, enum: ['home', 'quiz', 'live', 'catalogue', 'condition', 'thankYou', 'policy'], required: true },
   name: { type: String, required: true },
   seo: { title: String, description: String },
   content: { type: Schema.Types.Mixed, required: true },

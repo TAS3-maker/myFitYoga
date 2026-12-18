@@ -4,6 +4,7 @@ import { rateLimit } from 'express-rate-limit'
 import Razorpay from 'razorpay'
 import { Buyer, CheckoutOrder, PaymentAttempt, WebhookDelivery } from '../payment-models.js'
 import { Page } from '../models.js'
+import { quizPlan } from '../content/quiz.js'
 import { defaultPages } from '../content/index.js'
 import { allPlans, upgradePricing } from '../checkout-catalog.js'
 import { clean, customerFields } from '../payment-validation.js'
@@ -26,12 +27,8 @@ const paymentStatus = order => order.status === 'PAID'
 const summary = order => ({ order_id: order.gatewayOrder, amount: order.amount, currency: order.currency,
   key: process.env.RAZORPAY_KEY_ID, description: order.planName, ...paymentStatus(order) })
 
-async function createOrder(body) {
-  const sdk = gateway()
-  const { intent, page, planId, classTime } = body
-  const customer = customerFields(body.customer)
-  if (!customer || !intentPattern.test(clean(intent)) || typeof page !== 'string' || typeof planId !== 'string'
-      || typeof classTime !== 'string' || classTime.length > 200) throw fail(400, 'Check your details and selected class.')
+async function resolvePlan(page, planId, classTime) {
+  if (page === 'quiz' && planId === quizPlan.planId && classTime === 'Self-paced') return quizPlan
   const template = defaultPages.find(item => item.slug === page && item.type === 'condition')
   if (!template) throw fail(400, 'Please refresh and select an available plan and class.')
   const record = upgradePricing(await Page.findOneAndUpdate(
@@ -42,7 +39,16 @@ async function createOrder(body) {
   const recorded = pricing?.recordedPlans?.some(plan => plan.planId === planId)
   if (matches?.length !== 1 || (recorded ? classTime !== 'Self-paced' : !record.content.timings.batches.some(batch => batch.time === classTime)))
     throw fail(400, 'Please refresh and select an available plan and class.')
-  const plan = matches[0]
+  return matches[0]
+}
+
+async function createOrder(body) {
+  const sdk = gateway()
+  const { intent, page, planId, classTime } = body
+  const customer = customerFields(body.customer)
+  if (!customer || !intentPattern.test(clean(intent)) || typeof page !== 'string' || typeof planId !== 'string'
+      || typeof classTime !== 'string' || classTime.length > 200) throw fail(400, 'Check your details and selected class.')
+  const plan = await resolvePlan(page, planId, classTime)
   const amount = Math.round(plan.price * 100)
   if (typeof plan.price !== 'number' || !Number.isSafeInteger(amount) || amount < 100 || amount / 100 !== plan.price)
     throw fail(409, 'This plan is unavailable.')

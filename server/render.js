@@ -11,8 +11,10 @@ const clientDir = path.join(root, 'client')
 const distDir = path.join(clientDir, 'dist')
 const escapes = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
 const escapeHtml = value => String(value ?? '').replace(/[&<>"]/g, char => escapes[char])
-const pageModules = { catalogue: 'Catalogue', home: 'Home', live: 'Live', policy: 'Policy', thankYou: 'ThankYou', condition: 'Condition' }
+const pageModules = { catalogue: 'Catalogue', quiz: 'Quiz', home: 'Home', live: 'Live', policy: 'Policy', thankYou: 'ThankYou', condition: 'Condition' }
 const pageFonts = {
+  quiz: ['inter-latin', 'poppins-latin-400', 'poppins-latin-600'],
+  catalogue: ['inter-latin', 'poppins-latin-400', 'poppins-latin-500'],
   home: ['poppins-latin-400', 'poppins-latin-500', 'poppins-latin-700', 'playfair'],
   live: ['inter-latin', 'poppins-latin-400', 'poppins-latin-500'],
   policy: ['montserrat-latin', 'open-sans-latin-wght'],

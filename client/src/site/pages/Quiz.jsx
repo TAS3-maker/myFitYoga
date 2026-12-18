@@ -1,0 +1,128 @@
+import { useEffect, useRef, useState } from 'react'
+import Checkout from '../Checkout'
+import { SiteHeader, SiteFooter } from '../Chrome'
+import { useSite } from '../context'
+import Icon from '../Icon'
+import quiz, { quizPlan } from '../../../../server/content/quiz.js'
+import { intro, timingMarried, timingUnmarried, erectionMarried, erectionUnmarried, staminaMarried, staminaUnmarried } from './quizQuestions'
+
+const branches = [[timingMarried, timingUnmarried], [erectionMarried, erectionUnmarried], [staminaMarried, staminaUnmarried]]
+const action = 'inline-flex rounded-full bg-brand px-7 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand'
+const genderQuestion = { prompt: 'Select your gender', options: ['Male', 'Female'] }
+
+function Banner({ concern, logo }) {
+  return <div className="relative bg-linear-to-r from-[#ffd1e8] to-[#fff1f8] p-5 md:p-8">
+    <img src={logo} alt="MyFitYoga" className="ml-auto w-20 rounded-full bg-white p-2" />
+    <h2 className="max-w-lg font-inter text-3xl font-bold text-brand md:text-5xl">{concern || 'Take the 2-Minute Quiz'}</h2>
+    {!concern && <>
+      <p className="mt-4 text-lg">Get clarity and find the right solution with yoga</p>
+      <div className="mt-5 grid grid-cols-2 gap-3">
+        <div className="rounded-lg border border-brand/40 bg-white p-3 text-xs"><strong className="block text-2xl text-brand">650</strong> Men identified their concern was a myth</div>
+        <div className="rounded-lg border border-green-700/40 bg-white p-3 text-xs"><strong className="block text-2xl text-green-700">430</strong> Men reported resolving their concern</div>
+      </div>
+    </>}
+  </div>
+}
+
+function ComingSoon() {
+  return <div className="rounded-3xl bg-linear-to-br from-[#ffd1e8] to-white px-6 py-12 text-center">
+    <h2 className="text-3xl font-bold text-brand">Women’s Wellness Assessment Coming Soon!</h2>
+    <p className="my-5">We’re working on something especially for you. Stay tuned!</p>
+    <a href="/" className={action}>Back to Home</a>
+  </div>
+}
+
+export default function Quiz({ content }) {
+  const landing = { ...quiz.content, ...content }
+  const { settings } = useSite()
+  const dialog = useRef(null)
+  const heading = useRef(null)
+  const [open, setOpen] = useState(false)
+  const [pay, setPay] = useState(false)
+  const [step, setStep] = useState(0)
+  const [answers, setAnswers] = useState({})
+  const [error, setError] = useState(false)
+  const branch = branches[answers[1]]?.[answers[2]] ?? []
+  const questions = [genderQuestion, ...intro, ...branch]
+  const question = questions[step]
+  const female = answers[0] === 1 && step > 0
+  const concern = step >= 2 ? intro[0].options[answers[1]] : null
+
+  useEffect(() => {
+    const modal = dialog.current
+    if (open && !pay && !modal.open) modal.showModal()
+    else if ((!open || pay) && modal.open) modal.close()
+  }, [open, pay])
+  useEffect(() => { if (open && !pay) heading.current?.focus() }, [step, open, pay])
+
+  function select(index) {
+    if (answers[step] === index) return
+    setAnswers(previous => ({
+      ...(step <= 2 ? Object.fromEntries(Object.entries(previous).filter(([key]) => Number(key) < step)) : previous),
+      [step]: index,
+    }))
+    setError(false)
+  }
+
+  return <div className="font-poppins">
+    <SiteHeader />
+    <main className="quiz-landing px-5 py-12 font-inter md:pt-[90px] md:pb-20">
+      <div className="mx-auto grid max-w-[1140px] items-center gap-8 md:grid-cols-2 md:gap-[60px]">
+        <div>
+          <h1 className="text-[34px] leading-[1.24] font-semibold text-ink lg:text-[50px]">
+            {landing.titleStart} <em className="text-pink">{landing.titleAccent}</em> {landing.titleEnd}
+          </h1>
+          <p className="mt-6 text-xl font-semibold text-brand">{landing.subtitle}</p>
+          <p className="mt-2.5 text-lg text-body md:text-xl">{landing.description}</p>
+          <div className="mt-5 grid grid-cols-2 gap-3 md:gap-5">
+            <div className="rounded-[30px] border border-pink bg-white/35 px-4 py-4">
+              <div className="flex items-center gap-3 font-bold text-pink"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#fbd4e5]"><Icon name="person" /></span><strong className="text-3xl md:text-5xl">650</strong></div>
+              <p className="mt-4 text-xs leading-5 text-body">Men identified they were <strong className="text-brand">not suffering</strong> — it was just a myth</p>
+            </div>
+            <div className="rounded-[30px] border border-[#32c52c] bg-[#f3fcef] px-4 py-4">
+              <div className="flex items-center gap-3 font-bold text-[#32c52c]"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#d7f4e4] text-green-700"><Icon name="check" /></span><strong className="text-3xl md:text-5xl">430</strong></div>
+              <p className="mt-4 text-xs leading-5 text-body">Men cured their problem after this</p>
+            </div>
+          </div>
+          <button type="button" className="pill-shadow mt-7 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-brand px-5 font-bold text-white" onClick={() => setOpen(true)}>
+            {step ? 'Continue Quiz' : landing.button} <Icon name="arrowRight" />
+          </button>
+        </div>
+        <img src={landing.image} alt={landing.imageAlt} width="529" height="468" fetchPriority="high" className="w-full rounded-[30px]" />
+      </div>
+    </main>
+    <SiteFooter />
+    <dialog ref={dialog} aria-label="MyFitYoga wellness quiz" onCancel={event => { event.preventDefault(); setOpen(false) }}
+      className="fixed inset-0 m-auto max-h-[94dvh] w-[min(95vw,720px)] overflow-y-auto rounded-[30px] border-4 border-brand bg-[#ffedf5] p-3 shadow-xl backdrop:bg-black/55 md:p-6">
+      <button type="button" aria-label="Close quiz" className="sticky top-0 z-10 ml-auto flex size-9 items-center justify-center rounded-full bg-black text-xl text-white" onClick={() => setOpen(false)}>×</button>
+      <div key={step} className="quiz-step overflow-hidden rounded-2xl bg-[#ffedf5] shadow-lg motion-safe:animate-[quiz-in_.22s_ease-out]">
+        {female ? <ComingSoon /> : question ? <>
+          <Banner concern={concern} logo={settings.logo} />
+          <div className="space-y-3 p-5">
+            {step > 0 && <div className="flex items-center gap-3 text-sm text-brand"><span>{step} of {questions.length - 1}</span><progress aria-label="Quiz progress" value={step} max={questions.length - 1} className="flex-1 accent-brand" /></div>}
+            <h3 ref={heading} tabIndex={-1} id="quiz-question" className="font-semibold text-slate-700">{question.label && question.label + '. '}{question.prompt}</h3>
+            {step <= 1 ? <div role="radiogroup" aria-labelledby="quiz-question" className="grid gap-2">
+              {question.options.map((option, i) => <label key={option} className="flex cursor-pointer gap-3 rounded-lg px-2 py-1 hover:bg-white/70"><input type="radio" name="quiz-answer" checked={answers[step] === i} onChange={() => select(i)} className="accent-brand" />{option}</label>)}
+            </div> : <select aria-labelledby="quiz-question" aria-invalid={error} value={answers[step] ?? ''} onChange={event => select(Number(event.target.value))} className="w-full rounded-lg border border-brand/40 bg-white p-3">
+              <option value="" disabled>Select an option</option>
+              {question.options.map((option, i) => <option value={i} key={option}>{option}</option>)}
+            </select>}
+            {error && <p role="alert" className="text-sm text-red-700">Select an option to continue.</p>}
+          </div>
+          <div className="flex justify-between bg-white p-4">
+            {step > 0 && <button type="button" className="px-3 text-brand" onClick={() => { setError(false); setStep(step - 1) }}>← Back</button>}
+            <button type="button" className={action + ' ml-auto'} onClick={() => answers[step] === undefined ? setError(true) : setStep(step + 1)}>{step === questions.length - 1 ? 'See My Recommended Plan' : 'Next'} →</button>
+          </div>
+        </> : <div className="rounded-3xl bg-linear-to-br from-[#ffc2d5] via-[#ffe7ef] to-[#ffc2d5] px-6 py-12 text-center">
+          <span aria-hidden="true" className="text-4xl">🧘</span>
+          <h2 ref={heading} tabIndex={-1} className="my-6 text-2xl font-bold text-[#795d43]">We Recommend You Starting With a 1:1 Consultation</h2>
+          <p>Get a Personalised Consultation with a Men’s Wellness Specialist Today.</p>
+          <p className="my-8 font-bold text-green-800">Special Offer: Get your consultation for just ₹{quizPlan.price}.</p>
+          <button type="button" className={action} onClick={() => setPay(true)}>Click Here To Pay</button>
+          <button type="button" className="mx-auto mt-4 block text-brand" onClick={() => setStep(step - 1)}>← Back</button>
+        </div>}
+      </div>
+    </dialog>
+    {pay && <Checkout plan={quizPlan} close={() => setPay(false)} />}
+  </div>
+}
