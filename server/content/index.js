@@ -2,11 +2,12 @@ import { erectile, premature, stamina } from './condition.js'
 import { recorded, consultation } from './catalogue.js'
 import wellness from './men-wellness-course.js'
 import quiz from './quiz.js'
+import { mensFertility, weightManagement } from './programmes.js'
 import home from './home.js'
 import live from './live.js'
 import { privacy, refund } from './policies.js'
 import thankYou from './thank-you.js'
 import settings from './settings.js'
 
-export const defaultPages = [home, quiz, live, recorded, consultation, wellness, premature, erectile, stamina, thankYou, privacy, refund]
+export const defaultPages = [home, quiz, live, recorded, consultation, wellness, premature, erectile, stamina, weightManagement, mensFertility, thankYou, privacy, refund]
 export const defaultSettings = settings

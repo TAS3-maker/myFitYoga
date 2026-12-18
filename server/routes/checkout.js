@@ -31,12 +31,13 @@ async function resolvePlan(page, planId, classTime) {
   if (page === 'quiz' && planId === quizPlan.planId && classTime === 'Self-paced') return quizPlan
   const template = defaultPages.find(item => item.slug === page && item.type === 'condition')
   if (!template) throw fail(400, 'Please refresh and select an available plan and class.')
-  const record = upgradePricing(await Page.findOneAndUpdate(
+  const saved = await Page.findOneAndUpdate(
     { slug: page }, { $setOnInsert: template }, { upsert: true, returnDocument: 'after' },
-  ).lean())
+  ).lean()
+  const record = upgradePricing(saved?.type === 'programme' ? template : saved)
   const pricing = record?.content.pricing
   const matches = pricing && allPlans(pricing).filter(item => item.planId === planId)
-  const recorded = pricing?.recordedPlans?.some(plan => plan.planId === planId)
+  const recorded = matches?.[0]?.selfPaced || pricing?.recordedPlans?.some(plan => plan.planId === planId)
   if (matches?.length !== 1 || (recorded ? classTime !== 'Self-paced' : !record.content.timings.batches.some(batch => batch.time === classTime)))
     throw fail(400, 'Please refresh and select an available plan and class.')
   return matches[0]

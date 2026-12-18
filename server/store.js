@@ -26,10 +26,14 @@ function localPolicyUrl(href) {
   return match ? '/' + match[1] : href
 }
 
-const legacyCourse = 'https://www.myfityoga.com/men-wellness-course#section-h0Syc6Sf-J'
-const localiseCourses = cards => {
+const cardUrls = new Map([
+  ['https://www.myfityoga.com/men-wellness-course#section-h0Syc6Sf-J', coursePath],
+  ['https://www.myfityoga.com/healthy-weight-management', '/healthy-weight-management'],
+  ['https://www.myfityoga.com/mens-fertility', '/mens-fertility'],
+])
+const localiseCards = cards => {
   for (const card of cards) {
-    if (card.href === legacyCourse) card.href = coursePath
+    card.href = cardUrls.get(card.href) ?? card.href
   }
 }
 
@@ -44,15 +48,16 @@ const defaultPage = slug => defaultPages.find(page => page.slug === slug)
 
 export async function getPage(slug) {
   const saved = databaseReady() ? await Page.findOne({ slug }).lean() : null
+  if (saved?.type === 'programme') return defaultPage(slug) ?? null
   if (saved?.type === 'home') {
     for (const section of saved.content.programmes) {
       for (const group of [section.men, section.women]) {
-        localiseCourses(group.cards)
+        localiseCards(group.cards)
         group.href = catalogueUrls.get(group.href) ?? group.href
       }
     }
   }
-  if (saved?.slug === 'recorded-courses') localiseCourses(saved.content.men.cards)
+  if (saved?.type === 'live' || saved?.slug === 'recorded-courses') localiseCards(saved.content.men.cards)
   if (saved?.type === 'condition' && defaultPage(slug)?.content.hero.courseHref) {
     saved.content.hero.courseHref ??= coursePath
   }

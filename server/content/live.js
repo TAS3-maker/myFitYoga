@@ -29,9 +29,9 @@ export default {
       cards: [
         { title: 'Premature Ejaculation', description: 'Build better control, improve confidence long-term sexual wellness.', image: cards.warrior, button: 'Live Classes', href: '/premature-ejaculation' },
         { title: 'Erectile Dysfunction', description: 'Support natural strength, blood flow and overall performance.', image: cards.bridge, button: 'Live Classes', href: '/erectile-dysfunction' },
-        { title: 'Healthy Weight Management', description: 'Burn fat, build strength and stay active with a guided yoga routine.', image: cards.squat, button: 'Live Classes', href: 'https://www.myfityoga.com/healthy-weight-management' },
+        { title: 'Healthy Weight Management', description: 'Burn fat, build strength and stay active with a guided yoga routine.', image: cards.squat, button: 'Live Classes', href: '/healthy-weight-management' },
         { title: 'Low Stamina', description: 'Improve energy, endurance and physical performance naturally.', image: cards.balance, button: 'Live Classes', href: '/stamina-yoga' },
-        { title: "Men's Fertility", description: 'Support reproductive wellness and overall hormonal balance.', image: cards.meditation, button: 'Live Classes', href: 'https://www.myfityoga.com/mens-fertility' },
+        { title: "Men's Fertility", description: 'Support reproductive wellness and overall hormonal balance.', image: cards.meditation, button: 'Live Classes', href: '/mens-fertility' },
       ],
     },
     women: {
