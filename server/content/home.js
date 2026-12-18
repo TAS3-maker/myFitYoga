@@ -1,5 +1,5 @@
 import { A, F, SITE } from './cdn.js'
-import { cards, femaleIcon, instagram, maleIcon } from './shared.js'
+import { cards, coursePath, femaleIcon, instagram, maleIcon } from './shared.js'
 
 const mountains = `${F}6b09689497aa287f935294cb/frame-2147224482-1.png`
 const testimonial = path => ({ label: 'Success story video', video: `${F}${path}`, poster: '' })
@@ -95,8 +95,8 @@ export default {
           button: 'Browse All Courses',
           href: '/recorded-courses',
           cards: [
-            { title: "Men's Wellness Course – Hinglish", description: 'Apni health aur intimate wellness ko behtar samajhne ke liye seekhein yoga, breathing aur relaxation techniques, woh bhi apni bhasha mein.', image: cards.courseHinglish, button: 'Men’s Recorded Courses', href: `${SITE}/men-wellness-course#section-h0Syc6Sf-J` },
-            { title: "Men's Wellness Course – English", description: "Learn practical yoga, breathing and relaxation techniques to support men's intimate wellness and build healthier daily habits.", image: cards.courseEnglish, button: 'Men’s Recorded Courses', href: `${SITE}/men-wellness-course#section-h0Syc6Sf-J` },
+            { title: "Men's Wellness Course – Hinglish", description: 'Apni health aur intimate wellness ko behtar samajhne ke liye seekhein yoga, breathing aur relaxation techniques, woh bhi apni bhasha mein.', image: cards.courseHinglish, button: 'Men’s Recorded Courses', href: coursePath },
+            { title: "Men's Wellness Course – English", description: "Learn practical yoga, breathing and relaxation techniques to support men's intimate wellness and build healthier daily habits.", image: cards.courseEnglish, button: 'Men’s Recorded Courses', href: coursePath },
           ],
         },
         women: {

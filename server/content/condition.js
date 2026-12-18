@@ -1,5 +1,5 @@
 import { A } from './cdn.js'
-import { instagram } from './shared.js'
+import { coursePath, instagram } from './shared.js'
 
 const asset = name => `${A}${name}`
 const item = (title, description, icon) => ({ title, description, icon: asset(icon) })
@@ -63,6 +63,7 @@ function conditionPage({ slug, name, seo, offer, hero, images, plans, starter, t
         backgroundMobile: asset('6a857e011bffba0c7e3db322.png'),
         badge: '100% private & confidential',
         secondary: 'Free consultation call',
+        ...(hero.course ? { courseHref: coursePath } : {}),
         ...hero,
       },
       explainer: {

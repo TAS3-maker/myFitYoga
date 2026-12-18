@@ -1,8 +1,10 @@
 import { createHash } from 'node:crypto'
 
+export const allPlans = pricing => [...pricing.plans, ...pricing.starterPlans, ...(pricing.recordedPlans ?? [])]
+
 export function upgradePricing(page) {
   if (page?.type !== 'condition') return page
-  for (const plan of [...page.content.pricing.plans, ...page.content.pricing.starterPlans]) {
+  for (const plan of allPlans(page.content.pricing)) {
     if (!plan.paymentUrl) continue
     const identity = plan.paymentUrl.split('?')[0]
     plan.planId ??= createHash('sha256').update(page.slug + ':' + identity).digest('hex').slice(0, 24)
@@ -12,7 +14,7 @@ export function upgradePricing(page) {
 }
 
 export function catalogProblem(content) {
-  const plans = [...content.pricing.plans, ...content.pricing.starterPlans]
+  const plans = allPlans(content.pricing)
   const ids = new Set()
   for (const plan of plans) {
     if (!/^[a-zA-Z0-9-]{1,64}$/.test(plan.planId) || ids.has(plan.planId)) return 'Each plan needs a unique identifier.'

@@ -1,5 +1,6 @@
 import { F } from './cdn.js'
 
+export const coursePath = '/men-wellness-course#section-h0Syc6Sf-J'
 export const maleIcon = `${F}6b052c2dd50d9db796bc4382/group-1597881058-2.png`
 export const femaleIcon = `${F}6b067f0da5ed2a404c0e2c98/group-1597881059-1.svg`
 

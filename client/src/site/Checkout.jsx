@@ -42,7 +42,7 @@ export default function Checkout({ plan, batches, close }) {
     for (const [key, value] of Object.entries(draft.current.customer || {})) {
       if (form.current.elements[key]) form.current.elements[key].value = value
     }
-    if (draft.current.classTime) form.current.elements.classTime.value = draft.current.classTime
+    if (form.current.elements.classTime && draft.current.classTime) form.current.elements.classTime.value = draft.current.classTime
     if (draft.current.payment) { setPending(true); setMessage('Payment received by Checkout. Check verification before paying again.') }
   }, [storageKey])
   function save(value) {
@@ -74,7 +74,7 @@ export default function Checkout({ plan, batches, close }) {
     if (lock.current || complete) return
     if (draft.current.payment) { lock.current = true; setBusy(true); return verify(draft.current) }
     const fields = Object.fromEntries(new FormData(form.current))
-    const { classTime, ...customer } = fields
+    const { classTime = 'Self-paced', ...customer } = fields
     customer.name = customer.name.trim()
     customer.email = customer.email.trim().toLowerCase()
     customer.phone = customer.phone.replace(/[\s()-]/g, '').replace(/^(?:\+91|91|0)(?=[6-9]\d{9}$)/, '')
@@ -83,7 +83,7 @@ export default function Checkout({ plan, batches, close }) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)) invalid.email = 'Enter a valid email address.'
     if (!/^[6-9]\d{9}$/.test(customer.phone)) invalid.phone = 'Enter a valid 10-digit Indian WhatsApp number.'
     if (!states.includes(customer.state)) invalid.state = 'Select your state.'
-    if (!batches.some(batch => batch.time === classTime)) invalid.classTime = 'Select an available class time.'
+    if (batches && !batches.some(batch => batch.time === classTime)) invalid.classTime = 'Select an available class time.'
     setErrors(invalid)
     if (Object.keys(invalid).length) return form.current.elements[Object.keys(invalid)[0]].focus()
     lock.current = true; setBusy(true); setMessage('')
@@ -115,7 +115,7 @@ export default function Checkout({ plan, batches, close }) {
   }
   const fields = [
     ['name', 'Full name', 'text', 'name', 80], ['email', 'Email address', 'email', 'email', 120],
-    ['phone', 'WhatsApp number', 'tel', 'tel-national', 18], ['classTime', 'Preferred class time', batches.map(batch => batch.time)],
+    ['phone', 'WhatsApp number', 'tel', 'tel-national', 18], ...(batches ? [['classTime', 'Preferred class time', batches.map(batch => batch.time)]] : []),
     ['state', 'State', states],
   ]
   return <dialog ref={dialog} aria-labelledby="checkout-title" onCancel={event => { event.preventDefault(); if (!busy) close() }}

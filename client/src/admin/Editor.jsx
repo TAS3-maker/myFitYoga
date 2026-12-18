@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
 
-const names = { seo: 'Search engine details', faq: 'FAQ', cta: 'Button', href: 'Link', starterPlans: 'Starter plans', openAfterSeconds: 'Open after (seconds, 0 = never)', bio: 'About', men: 'Men', women: 'Women', explainer: 'Program video', why: 'Why us', p: 'Page' }
+const names = { seo: 'Search engine details', faq: 'FAQ', cta: 'Button', href: 'Link', recordedPlans: 'Recorded course plans', starterPlans: 'Starter plans', openAfterSeconds: 'Open after (seconds, 0 = never)', bio: 'About', men: 'Men', women: 'Women', explainer: 'Program video', why: 'Why us', p: 'Page' }
 const label = key => names[key] ?? key.replace(/([A-Z])/g, ' $1').replace(/^./, letter => letter.toUpperCase()).replace(/ Url$/, ' link')
 const isImage = key => /^(image|icon|logo|poster|background|footerLogo)$/.test(key) || /(Icon|background)(Mobile)?$/.test(key) || key === 'backgroundMobile'
 const iconNames = ['arrow', 'bolt', 'calendar', 'check', 'heart', 'leaf', 'play', 'person', 'star', 'video', 'sun']

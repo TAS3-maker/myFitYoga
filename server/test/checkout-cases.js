@@ -27,11 +27,12 @@ export async function exerciseCheckout(call) {
   try {
     await Promise.all([Buyer.init(), CheckoutOrder.init(), PaymentAttempt.init(), WebhookDelivery.init()])
     for (const page of defaultPages.filter(page => page.type === 'condition')) {
-      await Page.updateOne({ slug: page.slug }, { $set: page }, { upsert: true })
-      const plans = [...page.content.pricing.plans, ...page.content.pricing.starterPlans]
+      if (page.slug === 'men-wellness-course') await Page.deleteOne({ slug: page.slug })
+      else await Page.updateOne({ slug: page.slug }, { $set: page }, { upsert: true })
+      const plans = [...page.content.pricing.plans, ...page.content.pricing.starterPlans, ...(page.content.pricing.recordedPlans ?? [])]
       for (const plan of plans) {
         const customer = { name: 'Test Buyer', email: 'test@example.invalid', phone: '9000000000', state: 'Punjab' }
-        const body = { page: page.slug, planId: plan.planId, intent: randomUUID(), amount: 1, customer, classTime: page.content.timings.batches[0].time }
+        const body = { page: page.slug, planId: plan.planId, intent: randomUUID(), amount: 1, customer, classTime: page.content.pricing.recordedPlans?.includes(plan) ? 'Self-paced' : page.content.timings.batches[0].time }
         const visitor = '192.0.2.' + (orders.length + 1)
         const post = (url, body, headers) => call('/api/checkout/' + url, { method: 'POST', body, headers: { 'x-forwarded-for': visitor, ...headers } })
         assert.equal((await post('orders', { ...body, planId: 'missing' })).status, 400)
@@ -73,8 +74,8 @@ export async function exerciseCheckout(call) {
         assert.equal(await PaymentAttempt.countDocuments({ paymentId: payment.id }), 1)
       }
     }
-    assert.equal(orders.length, 13)
-    assert.equal(await CheckoutOrder.countDocuments({ status: 'PAID' }), 13)
+    assert.equal(orders.length, 19)
+    assert.equal(await CheckoutOrder.countDocuments({ status: 'PAID' }), 19)
     assert.equal(await Buyer.countDocuments(), 1)
   } finally { axios.defaults.adapter = adapter }
 }

@@ -16,7 +16,7 @@ function CallLink({ label, className }) {
   return <a href={telLink(settings.phone)} onClick={() => track('call', label)} className={`${light} ${className}`}><Icon name="phone" />{label}</a>
 }
 
-function TopBar({ offer, header }) {
+function TopBar({ offer, header, joinHref }) {
   const { settings } = useSite()
   return (
     <div className="sticky top-0 z-30">
@@ -37,7 +37,7 @@ function TopBar({ offer, header }) {
           <img src={settings.logo} alt="MyFitYoga" width="138" height="44" className="h-auto w-[124px] md:w-[138px]" />
           <nav aria-label="Contact and enrolment" className="flex gap-[39px]">
             <CallLink label={header.call} className="w-[159px] max-md:hidden" />
-            <a href="#plans" className={`${solid} px-[19px] max-md:min-h-[42px] md:w-[144px]`}>{header.join}</a>
+            <a href={joinHref} className={`${solid} px-[19px] max-md:min-h-[42px] md:w-[144px]`}>{header.join}</a>
           </nav>
         </div>
       </header>
@@ -45,7 +45,7 @@ function TopBar({ offer, header }) {
   )
 }
 
-function Hero({ hero }) {
+function Hero({ hero, joinHref }) {
   const { openPopup } = useSite()
   return (
     <section className={`relative isolate overflow-hidden bg-[#5a2138] px-2.5 pt-10 pb-20 text-center text-white md:pt-[100px] ${hero.course ? 'md:pb-[99px]' : 'md:pb-20'}`}>
@@ -58,21 +58,25 @@ function Hero({ hero }) {
       <h2 className="mt-5 text-[25px] leading-[1.3] font-bold md:mt-[11px]">{hero.subtitle}</h2>
       <p className="mt-[19px] text-lg leading-[1.3] whitespace-pre-line max-md:hidden">{hero.description}</p>
       <div className="mt-9 flex justify-center gap-2.5 md:mt-10">
-        <a href="#plans" className={`${solid} px-1.5 max-md:flex-1 md:px-9`}><span className="md:hidden">{hero.primaryMobile || hero.primary}</span><span className="max-md:hidden">{hero.primary}</span></a>
+        <a href={joinHref} className={`${solid} px-1.5 max-md:flex-1 md:px-9`}><span className="md:hidden">{hero.primaryMobile || hero.primary}</span><span className="max-md:hidden">{hero.primary}</span></a>
         <button type="button" onClick={openPopup} className={`${light} px-1.5 max-md:flex-1 md:px-8`}><Icon name="phone" className="max-md:hidden" />{hero.secondary}</button>
       </div>
-      {hero.course && <a href="#plans" className={`${solid} mt-[30px] min-w-[195px] px-4 md:px-9`}>{hero.course}</a>}
+      {hero.course && <a href={hero.courseHref} className={`${solid} mt-[30px] min-w-[195px] px-4 md:px-9`}>{hero.course}</a>}
     </section>
   )
 }
 
-function Explainer({ content }) {
+function Explainer({ content, recordedPlans }) {
+  const [selected, select] = useState(null)
   return (
-    <section aria-labelledby="explainer-title" className="px-2.5 pt-[30px] pb-5 text-center md:px-5">
+    <section id={recordedPlans ? "section-h0Syc6Sf-J" : undefined} aria-labelledby="explainer-title" className="px-2.5 pt-[30px] pb-5 text-center md:px-5">
       <div className="mx-auto max-w-[1170px]">
-        <h2 id="explainer-title" className={title}>{content.title}</h2>
-        <p className={subtitle}>{content.subtitle}</p>
-        <ExplainerVideo {...content} label={content.title} className="mt-5 aspect-video w-full rounded-[30px] bg-[#402233] object-cover" />
+        <h2 id="explainer-title" className={`${title} ${recordedPlans ? "mx-auto max-w-[790px]" : ""}`}>{content.title}</h2>
+        {recordedPlans ? <div className="mx-auto mt-10 grid max-w-[820px] gap-5 md:grid-cols-2">
+          {recordedPlans.map(plan => <PlanCard key={plan.planId} plan={plan} select={select} />)}
+          {selected && <Checkout plan={selected} close={() => select(null)} />}
+        </div> : <><p className={subtitle}>{content.subtitle}</p>
+        <ExplainerVideo {...content} label={content.title} className="mt-5 aspect-video w-full rounded-[30px] bg-[#402233] object-cover" /></>}
         <ul className="mt-5 grid gap-5 px-2.5 md:grid-cols-3 md:px-3">
           {content.highlights.map(item => (
             <li key={item.title} className="rounded-[20px] px-1 py-5 soft-shadow">
@@ -154,7 +158,7 @@ function Pricing({ content, batches }) {
         {selected && <Checkout plan={selected} batches={batches} close={() => select(null)} />}
         <h2 id="plans-title" className={title}>{content.title}</h2>
         <p className={subtitle}>{content.subtitle}</p>
-        <div className="mt-[30px] grid gap-5 md:grid-cols-3">{content.plans.map(plan => <PlanCard select={select} key={plan.planId} plan={plan} />)}</div>
+        <div className={`mt-[30px] grid gap-5 ${content.recordedPlans ? "mx-auto max-w-[772px] md:grid-cols-2" : "md:grid-cols-3"}`}>{content.plans.map(plan => <PlanCard select={select} key={plan.planId} plan={plan} />)}</div>
         {content.starterPlans.length > 0 && (
           <>
             <h2 className={`mt-[51px] ${title}`}>{content.starterTitle}</h2>
@@ -317,18 +321,19 @@ function Ticker({ text }) {
 }
 
 export default function Condition({ content }) {
+  const joinHref = content.pricing.recordedPlans ? "#section-h0Syc6Sf-J" : "#plans"
   return (
     <div className="bg-white font-open">
-      <TopBar offer={content.offer} header={content.header} />
+      <TopBar joinHref={joinHref} offer={content.offer} header={content.header} />
       <main>
-        <Hero hero={content.hero} />
-        <Explainer content={content.explainer} />
+        <Hero joinHref={joinHref} hero={content.hero} />
+        <Explainer recordedPlans={content.pricing.recordedPlans} content={content.explainer} />
         <Gallery images={content.gallery} />
         <Pricing content={content.pricing} batches={content.timings.batches} />
         <Timings content={content.timings} />
         <Benefits content={content.benefits} />
-        <Testimonials content={content.testimonials} />
-        <Reels content={content.instagram} className="bg-[#faf9f8] md:pt-[30px]" headingClass={title} textClass={subtitle} buttonClass="text-base" />
+        {content.testimonials && <Testimonials content={content.testimonials} />}
+        {content.instagram && <Reels content={content.instagram} className="bg-[#faf9f8] md:pt-[30px]" headingClass={title} textClass={subtitle} buttonClass="text-base" />}
         <Reviews content={content.reviews} />
         <Faq content={content.faq} />
       </main>

@@ -43,7 +43,7 @@ Run `npm run media:sync` while the GoHighLevel account is still active: after it
 1. Set `SITE_URL` to the `https://` address, `TRUST_PROXY=1` behind Nginx or a load balancer, and a strong `JWT_SECRET`.
 2. Serve it over HTTPS: the dashboard login cookie is only sent over HTTPS in production. To try production mode on plain HTTP, set `COOKIE_SECURE=false`.
 3. Keep `server/uploads` on permanent storage. Dashboard uploads are saved there.
-4. Before pointing `www.myfityoga.com` here, plan for pages that are not in this project yet but are linked from it: `/quiz`, `/quiz-page`, `/men-wellness-course`, `/healthy-weight-management`, `/mens-fertility`, `/privacy-policy`, and the `-p`, `-e`, `-s` privacy and refund pages.
+4. Before pointing `www.myfityoga.com` here, plan for pages that are not in this project yet but are linked from it: `/quiz`, `/quiz-page`, `/healthy-weight-management`, `/mens-fertility`, `/privacy-policy`, and the `-p`, `-e`, `-s` privacy and refund pages.
 
 
 ## Program checkout

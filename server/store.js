@@ -1,4 +1,5 @@
 import { upgradePricing } from './checkout-catalog.js'
+import { coursePath } from './content/shared.js'
 import mongoose from 'mongoose'
 import { mongoUri } from './config.js'
 import { defaultPages, defaultSettings } from './content/index.js'
@@ -25,6 +26,13 @@ function localPolicyUrl(href) {
   return match ? '/' + match[1] : href
 }
 
+const legacyCourse = 'https://www.myfityoga.com/men-wellness-course#section-h0Syc6Sf-J'
+const localiseCourses = cards => {
+  for (const card of cards) {
+    if (card.href === legacyCourse) card.href = coursePath
+  }
+}
+
 const catalogueUrls = new Map([
   ['https://www.myfityoga.com/recorded-courses', '/recorded-courses'],
   ['https://www.myfityoga.com/live-classes-273438', '/consultation'],
@@ -37,9 +45,14 @@ export async function getPage(slug) {
   if (saved?.type === 'home') {
     for (const section of saved.content.programmes) {
       for (const group of [section.men, section.women]) {
+        localiseCourses(group.cards)
         group.href = catalogueUrls.get(group.href) ?? group.href
       }
     }
+  }
+  if (saved?.slug === 'recorded-courses') localiseCourses(saved.content.men.cards)
+  if (saved?.type === 'condition' && defaultPage(slug)?.content.hero.courseHref) {
+    saved.content.hero.courseHref ??= coursePath
   }
   if (saved?.type === 'condition' && saved.content.footer) {
     const footer = saved.content.footer

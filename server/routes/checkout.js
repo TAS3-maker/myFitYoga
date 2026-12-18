@@ -4,7 +4,8 @@ import { rateLimit } from 'express-rate-limit'
 import Razorpay from 'razorpay'
 import { Buyer, CheckoutOrder, PaymentAttempt, WebhookDelivery } from '../payment-models.js'
 import { Page } from '../models.js'
-import { upgradePricing } from '../checkout-catalog.js'
+import { defaultPages } from '../content/index.js'
+import { allPlans, upgradePricing } from '../checkout-catalog.js'
 import { clean, customerFields } from '../payment-validation.js'
 
 const fail = (status, message) => Object.assign(new Error(message), { publicStatus: status })
@@ -31,10 +32,15 @@ async function createOrder(body) {
   const customer = customerFields(body.customer)
   if (!customer || !intentPattern.test(clean(intent)) || typeof page !== 'string' || typeof planId !== 'string'
       || typeof classTime !== 'string' || classTime.length > 200) throw fail(400, 'Check your details and selected class.')
-  const record = upgradePricing(await Page.findOne({ slug: page, type: 'condition' }).lean())
+  const template = defaultPages.find(item => item.slug === page && item.type === 'condition')
+  if (!template) throw fail(400, 'Please refresh and select an available plan and class.')
+  const record = upgradePricing(await Page.findOneAndUpdate(
+    { slug: page }, { $setOnInsert: template }, { upsert: true, returnDocument: 'after' },
+  ).lean())
   const pricing = record?.content.pricing
-  const matches = pricing && [...pricing.plans, ...pricing.starterPlans].filter(item => item.planId === planId)
-  if (matches?.length !== 1 || !record.content.timings.batches.some(batch => batch.time === classTime))
+  const matches = pricing && allPlans(pricing).filter(item => item.planId === planId)
+  const recorded = pricing?.recordedPlans?.some(plan => plan.planId === planId)
+  if (matches?.length !== 1 || (recorded ? classTime !== 'Self-paced' : !record.content.timings.batches.some(batch => batch.time === classTime)))
     throw fail(400, 'Please refresh and select an available plan and class.')
   const plan = matches[0]
   const amount = Math.round(plan.price * 100)
