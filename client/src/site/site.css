@@ -73,7 +73,7 @@ summary::-webkit-details-marker { display: none; }
 
 @media (min-width: 768px) {
   .quiz-landing {
-    background-image: url('/quiz/leaves-left.webp'), url('/quiz/leaves-right.webp'), url('/quiz/leaves-bottom.webp');
+    background-image: url('/media/quiz/leaves-left.webp'), url('/media/quiz/leaves-right.webp'), url('/media/quiz/leaves-bottom.webp');
     background-position: left top, right top, right bottom;
     background-repeat: no-repeat;
     background-size: min(11vw, 206px) auto, min(12vw, 210px) auto, min(15vw, 264px) auto;

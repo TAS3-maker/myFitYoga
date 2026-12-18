@@ -10,7 +10,9 @@ const branches = [[timingMarried, timingUnmarried], [erectionMarried, erectionUn
 const action = 'inline-flex rounded-full bg-brand px-7 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand'
 const genderQuestion = { prompt: 'Select your gender', options: ['Male', 'Female'] }
 
-function Banner({ concern, logo }) {
+function Banner({ concern, image, logo }) {
+  if (image) return <img src={image} alt={concern} width="624" height="351" className="block h-auto w-full" />
+
   return <div className="relative bg-linear-to-r from-[#ffd1e8] to-[#fff1f8] p-5 md:p-8">
     <img src={logo} alt="MyFitYoga" className="ml-auto w-20 rounded-full bg-white p-2" />
     <h2 className="max-w-lg font-inter text-3xl font-bold text-brand md:text-5xl">{concern || 'Take the 2-Minute Quiz'}</h2>
@@ -34,6 +36,7 @@ function ComingSoon() {
 
 export default function Quiz({ content }) {
   const landing = { ...quiz.content, ...content }
+  const concernImages = { ...quiz.content.concernImages, ...content.concernImages }
   const { settings } = useSite()
   const dialog = useRef(null)
   const heading = useRef(null)
@@ -47,6 +50,7 @@ export default function Quiz({ content }) {
   const question = questions[step]
   const female = answers[0] === 1 && step > 0
   const concern = step >= 2 ? intro[0].options[answers[1]] : null
+  const concernImage = concern && concernImages[['timing', 'erection', 'stamina'][answers[1]]]
 
   useEffect(() => {
     const modal = dialog.current
@@ -97,7 +101,7 @@ export default function Quiz({ content }) {
       <button type="button" aria-label="Close quiz" className="sticky top-0 z-10 ml-auto flex size-9 items-center justify-center rounded-full bg-black text-xl text-white" onClick={() => setOpen(false)}>×</button>
       <div key={step} className="quiz-step overflow-hidden rounded-2xl bg-[#ffedf5] shadow-lg motion-safe:animate-[quiz-in_.22s_ease-out]">
         {female ? <ComingSoon /> : question ? <>
-          <Banner concern={concern} logo={settings.logo} />
+          <Banner concern={concern} image={concernImage} logo={settings.logo} />
           <div className="space-y-3 p-5">
             {step > 0 && <div className="flex items-center gap-3 text-sm text-brand"><span>{step} of {questions.length - 1}</span><progress aria-label="Quiz progress" value={step} max={questions.length - 1} className="flex-1 accent-brand" /></div>}
             <h3 ref={heading} tabIndex={-1} id="quiz-question" className="font-semibold text-slate-700">{question.label && question.label + '. '}{question.prompt}</h3>

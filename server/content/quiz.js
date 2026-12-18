@@ -4,7 +4,12 @@ export default {
   slug: 'quiz', type: 'quiz', name: '2-Minute Quiz',
   seo: { title: '2-Minute Wellness Quiz | MyFitYoga', description: 'Take the MyFitYoga wellness assessment.' },
   content: {
-    image: '/quiz/consultation.webp',
+    image: '/media/quiz/consultation.webp',
+    concernImages: {
+      timing: '/media/quiz/timing.webp',
+      erection: '/media/quiz/erection.webp',
+      stamina: '/media/quiz/stamina.webp',
+    },
     imageAlt: 'A MyFitYoga consultant and student on a video call',
     titleStart: 'Kya aap apni',
     titleAccent: 'Bed Ki Performance',

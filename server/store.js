@@ -49,6 +49,13 @@ const defaultPage = slug => defaultPages.find(page => page.slug === slug)
 
 export async function getPage(slug) {
   const saved = databaseReady() ? await Page.findOne({ slug }).lean() : null
+  if (saved?.type === 'quiz') {
+    const defaults = defaultPage(slug)?.content
+    if (defaults) {
+      saved.content = { ...defaults, ...saved.content, concernImages: { ...defaults.concernImages, ...saved.content.concernImages } }
+      if (saved.content.image === '/quiz/consultation.webp') saved.content.image = defaults.image
+    }
+  }
   if (saved?.type === 'programme') return defaultPage(slug) ?? null
   if (saved?.type === 'home') {
     for (const section of saved.content.programmes) {
