@@ -104,6 +104,6 @@ Deploy the new application before persisting the conversion. During a rolling de
 # Browser push notifications
 
 1. Run `npx --no-install web-push generate-vapid-keys` and set `PUSH_PUBLIC_KEY` and `PUSH_PRIVATE_KEY` in the server environment. Set `PUSH_SUBJECT` to a contact URI such as `mailto:team@example.com`. Keep the key pair stable across deployments because subscriptions are tied to the public key.
-2. Use HTTPS in production. Localhost works for development. Eligible visitors see a notification prompt when the site loads. **Allow notifications** opens the browser permission dialog, and **Not now** dismisses the prompt for that session.
+2. Use HTTPS in production. Localhost works for development. Visitors can open notification settings from the bell icon in the site footer. **Allow notifications** opens the browser permission dialog.
 3. Open **Notifications** in the dashboard to send immediately, schedule a one-time broadcast, or repeat it daily. A daily schedule keeps the selected local time in the browser's time zone at creation. Use **Stop repeating** to end future sends. The history reports messages accepted by push providers, expired subscriptions and send failures.
 4. A long-running Node server polls MongoDB every five seconds. For serverless hosting, configure a recurring scheduler to call `GET /api/cron/push` with `Authorization: Bearer <CRON_SECRET>`. Each invocation processes up to 25 subscriptions, so configure its cadence for your desired delivery time and audience size.

@@ -90,8 +90,7 @@ export function SiteFooter() {
         <div className="text-center lg:text-left">
           <Photo src={settings.footerLogo} alt="MyFitYoga" width="212" height="67" className="h-auto w-full lg:w-[212px]" />
           <p className="mt-5 text-base leading-[1.3]">{footer.about}</p>
-          <PushOptIn />
-          <div className="mt-2.5 flex gap-2">
+          <div className="mt-4 flex flex-wrap justify-center gap-2 lg:justify-start">
             {Object.entries(socialIcons).map(([name, shape]) => {
               const icon = <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="size-4">{shape}</svg>
               const style = 'grid size-9 place-items-center rounded-full bg-[#3b3b3b] text-[#e8e8e8]'
@@ -100,6 +99,7 @@ export function SiteFooter() {
                 : <span key={name} className={style}>{icon}</span>
             })}
           </div>
+          <PushOptIn />
         </div>
         {footer.columns.map(column => (
           <div key={column.title} className="lg:pt-2.5">

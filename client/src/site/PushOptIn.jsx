@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react'
-
-const dismissedKey = 'mfy-push-dismissed'
-const optedOutKey = 'mfy-push-opted-out'
+import Icon from './Icon'
 
 async function updateSubscription(method, subscription) {
   const response = await fetch('/api/push/subscriptions', {
@@ -31,17 +29,17 @@ function usesCurrentKey(subscription, key) {
 
 export default function PushOptIn() {
   const [publicKey, setPublicKey] = useState(null)
+  const [checking, setChecking] = useState(true)
   const [enabled, setEnabled] = useState(false)
   const [promptOpen, setPromptOpen] = useState(false)
-  const [optedOut, setOptedOut] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
   useEffect(() => {
-    if (!window.isSecureContext || !('Notification' in window) || !('PushManager' in window) ||
-        !('serviceWorker' in navigator)) return
     let active = true
     async function load() {
+      if (!window.isSecureContext || !('Notification' in window) || !('PushManager' in window) ||
+          !('serviceWorker' in navigator)) return
       const response = await fetch('/api/push/config')
       if (!response.ok) return
       const { publicKey } = await response.json()
@@ -52,28 +50,10 @@ export default function PushOptIn() {
       const subscribed = Boolean(subscription) && usesCurrentKey(subscription, applicationServerKey(publicKey))
       setEnabled(subscribed)
       setPublicKey(publicKey)
-      let dismissed = false
-      let turnedOff = false
-      try {
-        dismissed = sessionStorage.getItem(dismissedKey) === '1'
-        turnedOff = localStorage.getItem(optedOutKey) === '1'
-      } catch {
-        // The prompt still works when browser storage is unavailable.
-      }
-      setOptedOut(turnedOff)
-      setPromptOpen(!subscribed && !dismissed && !turnedOff && Notification.permission !== 'denied')
     }
-    load().catch(() => {})
+    load().catch(() => {}).finally(() => { if (active) setChecking(false) })
     return () => { active = false }
   }, [])
-
-  if (!publicKey) return null
-
-  function dismiss() {
-    setPromptOpen(false)
-    setMessage('')
-    try { sessionStorage.setItem(dismissedKey, '1') } catch {}
-  }
 
   async function toggle() {
     setBusy(true)
@@ -96,8 +76,6 @@ export default function PushOptIn() {
           await subscription.unsubscribe()
         }
         setEnabled(false)
-        setOptedOut(true)
-        try { localStorage.setItem(optedOutKey, '1') } catch {}
         setMessage('Notifications turned off.')
       } else {
         const key = applicationServerKey(publicKey)
@@ -125,9 +103,6 @@ export default function PushOptIn() {
           throw error
         }
         setEnabled(true)
-        setPromptOpen(false)
-        setOptedOut(false)
-        try { localStorage.removeItem(optedOutKey) } catch {}
         setMessage('Notifications turned on.')
       }
     } catch (error) {
@@ -137,25 +112,25 @@ export default function PushOptIn() {
     }
   }
 
-  return <>
-    {promptOpen && <aside aria-labelledby="push-prompt-title" className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-4 z-40 rounded-2xl border border-brand/15 bg-white p-5 text-left text-ink shadow-xl sm:right-6 sm:left-auto sm:w-88">
-      <h2 id="push-prompt-title" className="text-base font-semibold">Get MyFitYoga notifications</h2>
-      <p className="mt-1 text-sm text-body">Get updates about yoga classes and MyFitYoga news.</p>
-      {message && <p role="status" className="mt-3 text-sm text-brand">{message}</p>}
-      <div className="mt-4 flex flex-wrap justify-end gap-2">
-        <button type="button" onClick={dismiss} disabled={busy} className="rounded-full px-4 py-2 text-sm font-medium text-body hover:bg-rose disabled:opacity-60">
-          Not now
-        </button>
-        <button type="button" onClick={toggle} disabled={busy} className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
-          {busy ? 'Enabling…' : 'Allow notifications'}
-        </button>
-      </div>
-    </aside>}
-    {(enabled || optedOut) && <div className="mt-4">
-      <button type="button" onClick={enabled ? toggle : () => { setMessage(''); setPromptOpen(true) }} disabled={busy} className="rounded-full border border-current px-4 py-2 text-sm text-white hover:bg-white/10 disabled:opacity-60">
-        {busy ? 'Updating…' : enabled ? 'Turn off notifications' : 'Enable notifications'}
-      </button>
-      {!promptOpen && message && <p role="status" className="mt-2 text-xs text-white">{message}</p>}
+  return <div className="mt-3">
+    <button type="button" id="push-preferences-toggle"
+      aria-expanded={promptOpen} aria-controls={promptOpen ? 'push-preferences' : undefined}
+      onClick={() => setPromptOpen(open => !open)}
+      className="inline-flex min-h-11 items-center gap-2.5 rounded-full pr-2.5 text-sm font-medium text-[#e8e8e8] hover:bg-white/10">
+      <span className="grid size-9 place-items-center rounded-full bg-[#3b3b3b]"><Icon name="bell" /></span>
+      Notifications
+      <span aria-hidden="true" className={`size-1.5 border-r border-b border-current ${promptOpen ? 'rotate-[225deg]' : 'rotate-45'}`} />
+    </button>
+    {promptOpen && <div id="push-preferences" role="region" aria-labelledby="push-preferences-toggle"
+      className="mx-auto mt-2 max-w-xs rounded-xl bg-[#3b3b3b] p-3 text-left text-sm text-[#e8e8e8]">
+      <p>{checking ? 'Checking availability…' : publicKey
+        ? 'Updates about yoga classes and MyFitYoga news.'
+        : 'Push notifications are unavailable in this browser.'}</p>
+      {message && <p role="status" className="mt-2 text-xs leading-relaxed">{message}</p>}
+      {publicKey && <button type="button" onClick={toggle} disabled={busy}
+        className="mt-3 min-h-10 w-full rounded-full bg-brand px-3 text-sm font-semibold text-white disabled:opacity-60">
+        {busy ? 'Updating…' : enabled ? 'Turn off notifications' : 'Allow notifications'}
+      </button>}
     </div>}
-  </>
+  </div>
 }
