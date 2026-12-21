@@ -42,9 +42,9 @@ function Group({ group, women, consultation }) {
       <h2 className={`font-inter text-[22px] font-medium md:min-w-[295px] ${accent}`}>{group.title}</h2>
       <p className="text-body">{group.description}</p>
     </div>
-    <div className={`mx-auto grid gap-[30px] ${consultation ? 'md:grid-cols-3' : 'max-w-[834px] md:grid-cols-2'}`}>
+    <div className={`mx-auto grid gap-[30px] ${consultation ? (group.cards.length === 1 ? 'max-w-[360px]' : 'md:grid-cols-3') : 'max-w-[834px] md:grid-cols-2'}`}>
       {group.cards.map(card => <article key={card.title} className="flex flex-col overflow-hidden rounded-[30px] bg-white card-shadow">
-        <Photo src={card.image} alt={card.title} className="h-[250px] w-full object-cover" />
+        <Photo src={card.image} alt={consultation ? '' : card.title} className={`h-[250px] w-full ${consultation ? 'bg-[#898d8e] object-contain object-bottom' : 'object-cover'}`} />
         <div className="flex grow flex-col items-start p-5">
           <h3 className="text-xl leading-7 font-medium text-ink">{card.title}</h3>
           <p className="mt-2.5 mb-5 leading-[23px] text-body">{card.description}</p>

@@ -1,6 +1,6 @@
 import { upgradePricing } from './checkout-catalog.js'
 import { defaultExplainerSources } from './content/condition.js'
-import { coursePath } from './content/shared.js'
+import { cards, coursePath } from './content/shared.js'
 import mongoose from 'mongoose'
 import { mongoUri } from './config.js'
 import { defaultPages, defaultSettings } from './content/index.js'
@@ -57,6 +57,23 @@ export async function getPage(slug) {
     }
   }
   if (saved?.type === 'programme') return defaultPage(slug) ?? null
+  if (saved?.slug === 'consultation') {
+    const defaults = defaultPage(slug).content
+    const previousPortraits = [cards.warrior, cards.bridge, cards.squat]
+    for (const card of saved.content.men.cards) {
+      const index = defaults.men.cards.findIndex(item => item.title === card.title)
+      if (index === -1) continue
+      const replacement = defaults.men.cards[index]
+      if (card.image === previousPortraits[index]) card.image = replacement.image
+      if (card.href === replacement.href.replace('#consultation', '#plans')) card.href = replacement.href
+    }
+    const previousWomenCards = [cards.womanSeated, cards.womanBoat, cards.womanSquat]
+    const women = saved.content.women
+    if (women.cards.length === previousWomenCards.length &&
+        previousWomenCards.every(image => women.cards.some(card => card.image === image && !card.href))) {
+      women.cards = defaults.women.cards
+    }
+  }
   if (saved?.type === 'home') {
     const men = saved.content.hero.men
     if (men.image === 'https://files.leadconnectorhq.com/file/6b22634f96391cdf191cd534/07111f83-6838-4c4b-93fc-986c6ab63cfd.png') {

@@ -136,7 +136,7 @@ function Gallery({ images }) {
 function PlanCard({ plan, wide, select }) {
   const { track } = useSite()
   return (
-    <article className={`flex flex-col items-start rounded-[20px] bg-white p-5 text-left soft-shadow ${plan.featured ? 'border-[2.7px] border-brand' : ''} ${wide ? 'md:w-[376px]' : ''}`}>
+    <article id={plan.name === '1:1 Consultation' ? 'consultation' : undefined} className={`flex scroll-mt-28 flex-col items-start rounded-[20px] bg-white p-5 text-left soft-shadow ${plan.featured ? 'border-[2.7px] border-brand' : ''} ${wide ? 'md:w-[376px]' : ''}`}>
       <p className="min-w-[44px] rounded-[20px] bg-blush px-2.5 py-2.5 text-center text-xs leading-[1.3] font-semibold text-brand">{plan.badge}</p>
       <h3 className="mt-[15px] font-montserrat text-xl leading-[1.3] font-semibold text-black">{plan.name}</h3>
       <p className="mt-2 flex items-baseline gap-1 text-lg text-muted">

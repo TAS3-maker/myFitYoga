@@ -1,6 +1,5 @@
 import home from './home.js'
 import live from './live.js'
-import { cards } from './shared.js'
 
 const programme = home.content.programmes[1]
 const background = live.content.hero.background
@@ -26,6 +25,7 @@ export const recorded = {
 }
 
 const booking = (title, description, image, href = '') => ({ title, description, image, button: 'Book Consultation', href })
+const [mandeep, gurdeep, aarti, sunil] = home.content.coaches.cards
 
 export const consultation = {
   slug: 'consultation', type: 'catalogue', name: 'Consultation',
@@ -39,16 +39,14 @@ export const consultation = {
     men: { icon: programme.men.icon, background: live.content.men.background, title: 'Men’s Consultation',
       description: "Get expert guidance for men's wellness, performance and overall vitality.",
       cards: [
-        booking('Premature Ejaculation', 'Discuss your concerns and get a personalised yoga plan to build better control and confidence.', cards.warrior, '/premature-ejaculation#plans'),
-        booking('Erectile Dysfunction', 'Get expert guidance and a customised yoga plan to improve strength and performance.', cards.bridge, '/erectile-dysfunction#plans'),
-        booking('Low Stamina & Men’s Fertility', 'Improve your stamina, energy and overall reproductive wellness with a personalised yoga plan.', cards.squat, '/stamina-yoga#plans'),
+        booking('Premature Ejaculation', 'Discuss your concerns and get a personalised yoga plan to build better control and confidence.', mandeep.image, '/premature-ejaculation#consultation'),
+        booking('Erectile Dysfunction', 'Get expert guidance and a customised yoga plan to improve strength and performance.', gurdeep.image, '/erectile-dysfunction#consultation'),
+        booking('Low Stamina & Men’s Fertility', 'Improve your stamina, energy and overall reproductive wellness with a personalised yoga plan.', sunil.image, '/stamina-yoga#consultation'),
       ] },
     women: { icon: programme.women.icon, background: live.content.women.background, title: 'Women’s Consultation',
       description: "Get personalised yoga guidance for women's hormonal, reproductive & overall wellness.",
       cards: [
-        booking('PCOS / PCOD Consultation', 'Understand your hormonal health better and get a customised yoga plan to manage PCOS/PCOD naturally.', cards.womanSeated),
-        booking('Pregnancy Wellness', 'Get safe and expert guidance on prenatal yoga to stay active, comfortable and healthy throughout your pregnancy.', cards.womanBoat),
-        booking("Women's Weight Loss", 'Discuss your fitness goals and get a personalised yoga plan to manage weight in a healthy and sustainable way.', cards.womanSquat),
+        booking(`Consultation with ${aarti.name}`, 'Discuss PCOS / PCOD, pregnancy wellness or healthy weight management and get personalised yoga guidance.', aarti.image),
       ] },
     callout: { title: 'Not Sure Which Consultation to Book?', description: 'Talk to our experts and get the right recommendation for your needs.',
       image: home.content.hero.features[2].icon, button: 'Book Consultation', href: '' },
