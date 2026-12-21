@@ -11,27 +11,29 @@ const lead = 'mx-auto mt-5 max-w-[790px] text-lg leading-[29px] text-body'
 function HeroPanel({ panel, women }) {
   const colour = women ? 'text-[#8a1245]' : 'text-[#0a2f73]'
   return (
-    <article className={`relative h-[235px] overflow-hidden rounded-t-[28px] border border-white/60 bg-gradient-to-b md:h-[367px] ${women
-      ? 'rounded-tl-[80px] from-[#f8cee0]/35 to-[#f8cee0]/60 md:rounded-tl-[140px]'
-      : 'rounded-tr-[80px] from-[#d3e4f0]/35 to-[#d3e4f0]/60 md:rounded-tr-[140px]'}`}>
-      <img src={panel.image} alt={women ? 'Woman practicing yoga' : 'Man practicing yoga'} fetchPriority="low" decoding="async"
-        className={`absolute bottom-3 h-[190px] w-40 object-contain object-bottom md:h-[250px] md:w-[227px] ${women ? 'left-1 md:left-5' : 'right-1 md:right-5'}`} />
-      <div className={`absolute top-[22px] md:top-[30px] ${women ? 'left-[169px] md:right-6 md:left-auto md:w-[227px]' : 'left-4 md:left-[25px] md:w-[227px]'}`}>
-        <p className={`inline-flex h-7 items-center gap-2 rounded-full py-[3px] pr-3 pl-[3px] text-[10.5px] font-medium text-white md:h-[42px] md:gap-2.5 md:pr-[22px] md:pl-[5px] md:text-[15px] ${women ? 'bg-pink' : 'bg-[#0b3d91]'}`}>
-          <span className="rounded-full bg-white p-px"><img src={panel.badgeIcon} alt="" width="30" height="30" className="size-5 md:size-[30px]" /></span>{panel.badge}
+    <article className={`@container relative aspect-[560/367] min-w-0 overflow-hidden rounded-t-[clamp(14px,2vw,28px)] border border-white/60 bg-gradient-to-b ${women
+      ? 'rounded-tl-[25%] from-[#f8cee0]/35 to-[#f8cee0]/60'
+      : 'rounded-tr-[25%] from-[#d3e4f0]/35 to-[#d3e4f0]/60'}`}>
+      <div className={`absolute top-[8%] z-10 w-[40%] ${women ? 'right-[4%]' : 'left-[5%]'}`}>
+        <p className={`inline-flex h-[7.5cqw] items-center gap-[1.5cqw] whitespace-nowrap rounded-full pr-[3cqw] pl-[1cqw] text-[2.7cqw] font-medium text-white ${women ? 'bg-pink' : 'bg-[#0b3d91]'}`}>
+          <span className="rounded-full bg-white p-px"><img src={panel.badgeIcon} alt="" width="30" height="30" className="size-[5.3cqw]" /></span>{panel.badge}
         </p>
-        <h2 className={`mt-3 font-playfair text-2xl leading-[27px] font-bold md:mt-[17px] md:text-[44px] md:leading-[49.3px] ${colour}`}>
+        <h2 className={`mt-[3cqw] font-playfair text-[7.8cqw] leading-[1.12] font-bold ${colour}`}>
           {panel.title.map(line => <span key={line} className="block">{line}</span>)}
         </h2>
-        <ul className="mt-3.5 flex gap-2 md:mt-[22px] md:gap-0">
+        <ul className="mt-[3.8cqw] flex">
           {panel.points.map(point => (
-            <li key={point.label} className={`w-[68px] text-center text-[10.5px] leading-tight font-medium md:w-[92px] md:text-sm md:leading-[17.5px] ${colour}`}>
-              <span className="mx-auto mb-[5px] grid size-[30px] place-items-center rounded-full bg-white shadow-[0_2px_8px_#00000014] md:mb-2 md:size-10"><img src={point.icon} alt="" className="size-[18px] md:size-6" /></span>
+            <li key={point.label} className={`w-[16.5cqw] text-center text-[2.5cqw] leading-tight font-medium ${colour}`}>
+              <span className="mx-auto mb-[1.3cqw] grid size-[7cqw] place-items-center rounded-full bg-white shadow-[0_2px_8px_#00000014]"><img src={point.icon} alt="" className="size-[4.2cqw]" /></span>
               {point.label}
             </li>
           ))}
         </ul>
       </div>
+      <img src={panel.image} alt={women ? 'Woman practicing yoga' : 'Man practicing yoga'} fetchPriority="low" decoding="async"
+        className={`absolute bottom-[4%] object-contain object-bottom ${women
+          ? 'left-[2%] h-[72%] w-[53%]'
+          : 'right-[1%] h-[69%] w-[65%]'}`} />
     </article>
   )
 }
@@ -46,7 +48,7 @@ function Hero({ hero }) {
         <em className="text-[#0b3d91]">{hero.titleMen}</em> &amp; <em className="text-[#e0457b]">{hero.titleWomen}</em> <span className="text-[#8a1245]">{hero.titleEnd}</span>
       </h1>
       <p className="mx-auto mt-3.5 max-w-[760px] px-4 text-[13px] leading-[1.6] text-[#555a6e] md:text-[15px]">{hero.description}</p>
-      <div className="mx-auto mt-[22px] grid max-w-[1160px] gap-[22px] px-3.5 text-left md:mt-[30px] md:grid-cols-2 md:gap-10 md:px-0">
+      <div className="mx-auto mt-[22px] grid max-w-[680px] gap-[22px] px-3.5 text-left md:mt-[30px] md:max-w-[1200px] md:grid-cols-2 xl:gap-10 xl:px-5">
         <HeroPanel panel={hero.men} />
         <HeroPanel panel={hero.women} women />
       </div>

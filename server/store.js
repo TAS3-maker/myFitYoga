@@ -58,6 +58,10 @@ export async function getPage(slug) {
   }
   if (saved?.type === 'programme') return defaultPage(slug) ?? null
   if (saved?.type === 'home') {
+    const men = saved.content.hero.men
+    if (men.image === 'https://files.leadconnectorhq.com/file/6b22634f96391cdf191cd534/07111f83-6838-4c4b-93fc-986c6ab63cfd.png') {
+      men.image = defaultPage(slug).content.hero.men.image
+    }
     for (const section of saved.content.programmes) {
       for (const group of [section.men, section.women]) {
         localiseCards(group.cards)

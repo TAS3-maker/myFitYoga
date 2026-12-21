@@ -25,7 +25,7 @@ export default {
         badge: "Men's Wellness",
         badgeIcon: maleIcon,
         title: ['Yoga for', "Men's", 'Wellness'],
-        image: `${F}6b22634f96391cdf191cd534/07111f83-6838-4c4b-93fc-986c6ab63cfd.png`,
+        image: '/media/home-mens-yoga-lunge.webp',
         points: [
           { label: 'Better Stamina', icon: `${F}6b0532d5d40dd20617e28ad2/group-1597881038-1.png` },
           { label: 'Improved Performance', icon: `${F}6b0532d5d40dd20617e28ac8/group-1597881040-1.png` },
