@@ -1,6 +1,7 @@
 import { faArrowRight } from '@fortawesome/free-solid-svg-icons/faArrowRight'
 import { faArrowRightLong } from '@fortawesome/free-solid-svg-icons/faArrowRightLong'
 import { faBell } from '@fortawesome/free-solid-svg-icons/faBell'
+import { faBellSlash } from '@fortawesome/free-solid-svg-icons/faBellSlash'
 import { faBolt } from '@fortawesome/free-solid-svg-icons/faBolt'
 import { faCalendarDays } from '@fortawesome/free-solid-svg-icons/faCalendarDays'
 import { faCheck } from '@fortawesome/free-solid-svg-icons/faCheck'
@@ -20,7 +21,7 @@ import { faInstagram } from '@fortawesome/free-brands-svg-icons/faInstagram'
 import { faWhatsapp } from '@fortawesome/free-brands-svg-icons/faWhatsapp'
 
 const icons = {
-  arrow: faArrowRightLong, arrowRight: faArrowRight, bell: faBell, bolt: faBolt, calendar: faCalendarDays, tick: faCheck,
+  arrow: faArrowRightLong, arrowRight: faArrowRight, bell: faBell, bellOff: faBellSlash, bolt: faBolt, calendar: faCalendarDays, tick: faCheck,
   check: faCircleCheck, play: faCirclePlay, heart: faHeart, leaf: faLeaf, pin: faLocationDot, lock: faLock,
   person: faPersonDress, phone: faPhone, star: faStar, video: faVideo, close: faXmark,
   facebook: faFacebookF, instagram: faInstagram, whatsapp: faWhatsapp,

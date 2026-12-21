@@ -1,5 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import Icon from './Icon'
+
+const optOutKey = 'mfy-push-opted-out'
+const dismissKey = 'mfy-push-toast-dismissed'
+
+function canShowToast() {
+  try {
+    return !localStorage.getItem(optOutKey) && !sessionStorage.getItem(dismissKey)
+  }
+  catch { return true }
+}
 
 async function updateSubscription(method, subscription) {
   const response = await fetch('/api/push/subscriptions', {
@@ -28,65 +38,125 @@ function usesCurrentKey(subscription, key) {
 }
 
 export default function PushOptIn() {
-  const [publicKey, setPublicKey] = useState(null)
+  const [push, setPush] = useState(null)
+  const [setupHint, setSetupHint] = useState('')
   const [checking, setChecking] = useState(true)
   const [enabled, setEnabled] = useState(false)
-  const [promptOpen, setPromptOpen] = useState(false)
+  const [footerFeedback, setFooterFeedback] = useState(false)
+  const [showToast, setShowToast] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
+  const updating = useRef(false)
+  const ready = Boolean(push)
 
   useEffect(() => {
     let active = true
     async function load() {
+      const appleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+      const standalone = navigator.standalone || window.matchMedia('(display-mode: standalone)').matches
+      if (appleMobile && !standalone) {
+        setSetupHint('On iPhone or iPad, open Safari and choose Share → Add to Home Screen. Open MyFitYoga from its new icon, then use this bell to allow notifications.')
+        return
+      }
       if (!window.isSecureContext || !('Notification' in window) || !('PushManager' in window) ||
-          !('serviceWorker' in navigator)) return
+          !('serviceWorker' in navigator)) {
+        setSetupHint('Notifications aren’t available here. Open MyFitYoga in your regular browser. On iPhone or iPad, Home Screen notifications require iOS or iPadOS 16.4 or later.')
+        return
+      }
       const response = await fetch('/api/push/config')
       if (!response.ok) return
       const { publicKey } = await response.json()
       if (!publicKey) return
-      const registration = await navigator.serviceWorker.getRegistration('/')
-      const subscription = await registration?.pushManager.getSubscription()
+      const key = applicationServerKey(publicKey)
+      await navigator.serviceWorker.register('/push-worker.js', { scope: '/' })
+      const registration = await navigator.serviceWorker.ready
+      const subscription = await registration.pushManager.getSubscription()
       if (!active) return
-      const subscribed = Boolean(subscription) && usesCurrentKey(subscription, applicationServerKey(publicKey))
-      setEnabled(subscribed)
-      setPublicKey(publicKey)
+      setEnabled(Boolean(subscription) && usesCurrentKey(subscription, key))
+      setPush({ registration, key, subscription })
+      if (!subscription && Notification.permission === 'default' && canShowToast()) setShowToast(true)
     }
-    load().catch(() => {}).finally(() => { if (active) setChecking(false) })
+    load().catch(() => {
+      if (active) setSetupHint('MyFitYoga couldn’t prepare notifications. Refresh the page and try again.')
+    }).finally(() => { if (active) setChecking(false) })
     return () => { active = false }
   }, [])
 
+  const syncPermission = useEffectEvent(async () => {
+    if (updating.current) return
+    if (Notification.permission === 'denied') {
+      setShowToast(false)
+      setEnabled(false)
+      if (push.subscription) setPush({ ...push, subscription: null })
+      return
+    }
+    if (Notification.permission !== 'granted' || enabled) return
+    try { if (localStorage.getItem(optOutKey)) return } catch {}
+    await toggle()
+  })
+
+  useEffect(() => {
+    if (!ready) return
+    let active = true
+    let permission
+    function check() {
+      if (active && document.visibilityState === 'visible') syncPermission()
+    }
+    navigator.permissions?.query({ name: 'notifications' }).then(result => {
+      if (!active) return
+      permission = result
+      permission.addEventListener('change', check)
+    }).catch(() => {})
+    document.addEventListener('visibilitychange', check)
+    window.addEventListener('focus', check)
+    check()
+    return () => {
+      active = false
+      permission?.removeEventListener('change', check)
+      document.removeEventListener('visibilitychange', check)
+      window.removeEventListener('focus', check)
+    }
+  }, [ready])
+
   async function toggle() {
+    if (updating.current) return
+    updating.current = true
     setBusy(true)
     setMessage('')
+    let { registration, key, subscription } = push
     try {
-      if (!enabled && await Notification.requestPermission() !== 'granted') {
-        setMessage('Allow notifications in your browser settings to subscribe.')
-        return
-      }
-      try {
-        await navigator.serviceWorker.register('/push-worker.js', { scope: '/' })
-      } catch {
-        throw new Error('MyFitYoga’s notification worker could not load. Refresh the page and try again.')
-      }
-      const registration = await navigator.serviceWorker.ready
-      let subscription = await registration.pushManager.getSubscription()
       if (enabled) {
         if (subscription) {
           await updateSubscription('DELETE', subscription)
           await subscription.unsubscribe()
         }
+        setPush({ registration, key, subscription: null })
         setEnabled(false)
+        try { localStorage.setItem(optOutKey, '1') } catch {}
         setMessage('Notifications turned off.')
       } else {
-        const key = applicationServerKey(publicKey)
+        const permission = Notification.permission === 'default'
+          ? await Notification.requestPermission()
+          : Notification.permission
+        if (permission !== 'granted') {
+          if (permission === 'denied') setMessage('Allow notifications for MyFitYoga in your browser or device settings, then try again.')
+          setShowToast(false)
+          try { sessionStorage.setItem(dismissKey, '1') } catch {}
+          return
+        }
         if (!usesCurrentKey(subscription, key)) {
           await subscription.unsubscribe()
           subscription = null
+          setPush({ registration, key, subscription })
         }
         const alreadySubscribed = Boolean(subscription)
         try {
           subscription ??= await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key })
         } catch (error) {
+          if (error.name === 'NotAllowedError' || Notification.permission === 'denied') {
+            throw new Error('Allow notifications for MyFitYoga in your browser or device settings, then try again.')
+          }
           if (error.name === 'AbortError') {
             const isBrave = await navigator.brave?.isBrave?.().catch(() => false)
             if (isBrave) {
@@ -102,35 +172,53 @@ export default function PushOptIn() {
           if (!alreadySubscribed) await subscription.unsubscribe()
           throw error
         }
+        setPush({ registration, key, subscription })
         setEnabled(true)
+        setShowToast(false)
+        try { localStorage.removeItem(optOutKey) } catch {}
         setMessage('Notifications turned on.')
       }
     } catch (error) {
       setMessage(error.message || 'Could not update notifications.')
     } finally {
+      updating.current = false
       setBusy(false)
     }
   }
 
   return <div className="mt-3">
-    <button type="button" id="push-preferences-toggle"
-      aria-expanded={promptOpen} aria-controls={promptOpen ? 'push-preferences' : undefined}
-      onClick={() => setPromptOpen(open => !open)}
-      className="inline-flex min-h-11 items-center gap-2.5 rounded-full pr-2.5 text-sm font-medium text-[#e8e8e8] hover:bg-white/10">
-      <span className="grid size-9 place-items-center rounded-full bg-[#3b3b3b]"><Icon name="bell" /></span>
-      Notifications
-      <span aria-hidden="true" className={`size-1.5 border-r border-b border-current ${promptOpen ? 'rotate-[225deg]' : 'rotate-45'}`} />
+    <button type="button" aria-label="Notifications" aria-pressed={enabled} disabled={busy}
+      title={enabled ? 'Turn off notifications' : 'Allow notifications'}
+      onClick={() => {
+        setShowToast(false)
+        setFooterFeedback(true)
+        if (push) toggle()
+      }}
+      className={`relative inline-grid size-11 place-items-center rounded-full text-lg hover:brightness-125 disabled:opacity-60 ${enabled
+        ? 'bg-brand text-white' : 'bg-[#3b3b3b] text-[#e8e8e8]'}`}>
+      <Icon name={enabled ? 'bell' : 'bellOff'} />
+      {enabled && <span aria-hidden="true" className="pointer-events-none absolute inset-[9px] rounded-full border-x border-white/70" />}
     </button>
-    {promptOpen && <div id="push-preferences" role="region" aria-labelledby="push-preferences-toggle"
-      className="mx-auto mt-2 max-w-xs rounded-xl bg-[#3b3b3b] p-3 text-left text-sm text-[#e8e8e8]">
-      <p>{checking ? 'Checking availability…' : publicKey
-        ? 'Updates about yoga classes and MyFitYoga news.'
-        : 'Push notifications are unavailable in this browser.'}</p>
-      {message && <p role="status" className="mt-2 text-xs leading-relaxed">{message}</p>}
-      {publicKey && <button type="button" onClick={toggle} disabled={busy}
-        className="shine mt-3 min-h-10 w-full rounded-full bg-brand px-3 text-sm font-semibold text-white disabled:opacity-60">
-        {busy ? 'Updating…' : enabled ? 'Turn off notifications' : 'Allow notifications'}
-      </button>}
-    </div>}
+    {showToast && <aside aria-label="Notification invitation"
+      className="push-toast fixed inset-x-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 ml-auto flex max-w-sm gap-3 rounded-xl border border-brand/20 bg-white p-4 text-left text-ink shadow-xl">
+      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-rose text-brand"><Icon name="bell" /></span>
+      <div className="min-w-0">
+        <p className="text-sm font-semibold">Get yoga class updates</p>
+        {message && <p role="status" className="mt-1 text-xs leading-relaxed text-body">{message}</p>}
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => toggle()} disabled={busy}
+            className="rounded-full bg-brand px-3 py-2 text-xs font-semibold text-white disabled:opacity-60">
+            {busy ? 'Updating…' : 'Allow notifications'}
+          </button>
+          <button type="button" disabled={busy} className="rounded-full px-3 py-2 text-xs font-medium text-body hover:bg-rose"
+            onClick={() => { setShowToast(false); try { sessionStorage.setItem(dismissKey, '1') } catch {} }}>
+            Not now
+          </button>
+        </div>
+      </div>
+    </aside>}
+    {footerFeedback && <p role="status" className="mt-2 text-xs leading-relaxed text-[#e8e8e8]">
+      {push ? message : checking ? 'Checking availability…' : setupHint || 'MyFitYoga notifications are currently unavailable.'}
+    </p>}
   </div>
 }

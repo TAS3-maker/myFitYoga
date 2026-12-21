@@ -3,7 +3,7 @@ self.addEventListener('push', event => {
   if (!event.data) return
   const { title, body, url, id } = event.data.json()
   event.waitUntil(self.registration.showNotification(title, {
-    body, icon: '/favicon.svg', tag: id, data: { url },
+    body, icon: '/media/app-icon-192.png', tag: id, data: { url },
   }))
 })
 

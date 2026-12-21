@@ -56,10 +56,14 @@ button { cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
+  .push-toast { animation: push-toast-in .24s ease-out both; }
   .shine:not(:disabled)::after { animation: shine 4s ease-in-out infinite; }
   .group:nth-child(even) .shine::after { animation-delay: .65s; }
   .ticker { animation: ticker 45s linear infinite; }
   .ticker:hover { animation-play-state: paused; }
+}
+@keyframes push-toast-in {
+  from { opacity: 0; transform: translateY(1rem); }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 @keyframes shine { 35%, to { transform: translateX(200%); } }
