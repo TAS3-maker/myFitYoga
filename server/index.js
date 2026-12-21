@@ -3,6 +3,7 @@ import { assertConfig, port, production, root } from './config.js'
 import { createApp } from './app.js'
 import { useVite } from './render.js'
 import { connect } from './store.js'
+import { drainPush } from './push.js'
 
 assertConfig()
 connect()
@@ -15,4 +16,5 @@ if (!production) {
 }
 
 const app = await createApp(vite)
+setInterval(() => drainPush().catch(error => console.error('Push queue:', error.message)), 5000).unref()
 app.listen(port, () => console.log(`MyFitYoga: http://localhost:${port}  |  Dashboard: http://localhost:${port}/admin`))

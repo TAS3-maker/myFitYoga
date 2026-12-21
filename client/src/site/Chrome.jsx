@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useSite } from './context'
 import Icon from './Icon'
 import { Photo } from './media'
+import PushOptIn from './PushOptIn'
 
 function QuizNav({ item, mobile, onNavigate }) {
   return <details className="relative" onPointerEnter={event => {
@@ -89,6 +90,7 @@ export function SiteFooter() {
         <div className="text-center lg:text-left">
           <Photo src={settings.footerLogo} alt="MyFitYoga" width="212" height="67" className="h-auto w-full lg:w-[212px]" />
           <p className="mt-5 text-base leading-[1.3]">{footer.about}</p>
+          <PushOptIn />
           <div className="mt-2.5 flex gap-2">
             {Object.entries(socialIcons).map(([name, shape]) => {
               const icon = <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="size-4">{shape}</svg>

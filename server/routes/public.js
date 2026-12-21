@@ -2,9 +2,15 @@ import { Router, json } from 'express'
 import { rateLimit } from 'express-rate-limit'
 import { Event, Lead } from '../models.js'
 import { databaseReady, slugs } from '../store.js'
+import { pushConfig, subscribePush, unsubscribePush } from '../push.js'
 
 export const publicApi = Router()
 publicApi.use(json({ limit: '10kb' }))
+
+const pushLimit = rateLimit({ windowMs: 60_000, limit: 20, standardHeaders: true, legacyHeaders: false })
+publicApi.get('/push/config', pushConfig)
+publicApi.post('/push/subscriptions', pushLimit, subscribePush)
+publicApi.delete('/push/subscriptions', pushLimit, unsubscribePush)
 
 publicApi.get('/health', (_request, response) => {
   response.status(databaseReady() ? 200 : 503).json({ status: databaseReady() ? 'ok' : 'degraded', database: databaseReady() })

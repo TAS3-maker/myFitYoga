@@ -10,6 +10,7 @@ import { adminApi } from './routes/admin.js'
 import { publicApi } from './routes/public.js'
 import { databaseReady, homeSlug, publicPagePath, slugs } from './store.js'
 import { Upload } from './models.js'
+import { runPushCron } from './push.js'
 
 const clientDir = path.join(root, 'client')
 const distDir = path.join(clientDir, 'dist')
@@ -64,6 +65,7 @@ export async function createApp(vite, { serverless = false, adminHtml } = {}) {
 
   app.use('/api/checkout', checkoutApi)
   app.use('/api/admin', adminApi)
+  app.get('/api/cron/push', runPushCron)
   app.use('/api', publicApi)
   app.use('/api', (_request, response) => response.status(404).json({ error: 'Not found.' }))
 

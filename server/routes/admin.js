@@ -17,6 +17,7 @@ import { clearCache, renderPage } from '../render.js'
 import { publicPagePath, databaseReady, getPage, getSettings, slugs } from '../store.js'
 import { findProblem } from '../validate.js'
 import { today } from './public.js'
+import { cancelPush, createPush, listPush } from '../push.js'
 
 const COOKIE = 'mfy_admin'
 const cookieOptions = { httpOnly: true, sameSite: 'strict', secure: production && process.env.COOKIE_SECURE !== 'false', path: '/api/admin' }
@@ -65,6 +66,9 @@ adminApi.use(async (request, response, next) => {
 })
 
 adminApi.get('/me', (request, response) => response.json({ email: request.admin.email }))
+adminApi.get('/push', listPush)
+adminApi.post('/push', createPush)
+adminApi.delete('/push/:id', cancelPush)
 
 adminApi.put('/password', async (request, response) => {
   const { current = '', next = '' } = request.body ?? {}
