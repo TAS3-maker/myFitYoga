@@ -6,7 +6,24 @@ async function updateSubscription(method, subscription) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(subscription),
   })
-  if (!response.ok) throw new Error('Could not update notifications. Please try again.')
+  if (!response.ok) {
+    const result = await response.json().catch(() => ({}))
+    throw new Error(result.error || 'MyFitYoga could not save your notification preference. Please try again.')
+  }
+}
+
+function applicationServerKey(value) {
+  const base64 = value.replace(/-/g, '+').replace(/_/g, '/')
+  const key = Uint8Array.from(atob(base64), character => character.charCodeAt(0))
+  if (key.length !== 65 || key[0] !== 4) throw new Error('MyFitYoga’s notification key is invalid.')
+  return key
+}
+
+function usesCurrentKey(subscription, key) {
+  const previousKey = subscription?.options.applicationServerKey
+  if (!previousKey) return true
+  const bytes = new Uint8Array(previousKey)
+  return bytes.length === key.length && bytes.every((byte, index) => byte === key[index])
 }
 
 export default function PushOptIn() {
@@ -27,7 +44,7 @@ export default function PushOptIn() {
       const registration = await navigator.serviceWorker.getRegistration('/')
       const subscription = await registration?.pushManager.getSubscription()
       if (!active) return
-      setEnabled(Boolean(subscription))
+      setEnabled(Boolean(subscription) && usesCurrentKey(subscription, applicationServerKey(publicKey)))
       setPublicKey(publicKey)
     }
     load().catch(() => {})
@@ -44,7 +61,11 @@ export default function PushOptIn() {
         setMessage('Allow notifications in your browser settings to subscribe.')
         return
       }
-      await navigator.serviceWorker.register('/push-worker.js')
+      try {
+        await navigator.serviceWorker.register('/push-worker.js', { scope: '/' })
+      } catch {
+        throw new Error('MyFitYoga’s notification worker could not load. Refresh the page and try again.')
+      }
       const registration = await navigator.serviceWorker.ready
       let subscription = await registration.pushManager.getSubscription()
       if (enabled) {
@@ -55,8 +76,20 @@ export default function PushOptIn() {
         setEnabled(false)
         setMessage('Notifications turned off.')
       } else {
+        const key = applicationServerKey(publicKey)
+        if (!usesCurrentKey(subscription, key)) {
+          await subscription.unsubscribe()
+          subscription = null
+        }
         const alreadySubscribed = Boolean(subscription)
-        subscription ??= await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: publicKey })
+        try {
+          subscription ??= await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key })
+        } catch (error) {
+          if (error.name === 'AbortError') {
+            throw new Error('Your browser’s push service could not register this device. Try again in a regular browser window or on another network.')
+          }
+          throw error
+        }
         try {
           await updateSubscription('POST', subscription)
         } catch (error) {
