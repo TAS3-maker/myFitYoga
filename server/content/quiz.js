@@ -1,4 +1,5 @@
 export const quizPlan = { planId: 'quiz-consultation', name: '1:1 Consultation', price: 49 }
+export const femaleQuizPlan = { ...quizPlan, price: 48 }
 
 export default {
   slug: 'quiz', type: 'quiz', name: '2-Minute Quiz',

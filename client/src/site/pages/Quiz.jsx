@@ -3,7 +3,7 @@ import Checkout from '../Checkout'
 import { SiteHeader, SiteFooter } from '../Chrome'
 import { useSite } from '../context'
 import Icon from '../Icon'
-import quiz, { quizPlan } from '../../../../server/content/quiz.js'
+import quiz, { femaleQuizPlan, quizPlan } from '../../../../server/content/quiz.js'
 import { intro, timingMarried, timingUnmarried, erectionMarried, erectionUnmarried, staminaMarried, staminaUnmarried } from './quizQuestions'
 import { womenBranch, womenIntro } from './womenQuizQuestions'
 
@@ -28,6 +28,7 @@ function Banner({ concern, image, logo, title }) {
 
 export default function Quiz({ content }) {
   const female = Boolean(content.quizTitle)
+  const consultation = female ? femaleQuizPlan : quizPlan
   const landing = female ? content : { ...quiz.content, ...content }
   const concernImages = { ...quiz.content.concernImages, ...content.concernImages }
   const { settings } = useSite()
@@ -147,12 +148,12 @@ export default function Quiz({ content }) {
           <p>{female
             ? (checkPrenatal ? landing.prenatalCheck : landing.recommendations[answers[0]])
             : 'Get a Personalised Consultation with a Men’s Wellness Specialist Today.'}</p>
-          <p className="my-8 font-bold text-green-800">Special Offer: Get your consultation for just ₹{quizPlan.price}.</p>
+          <p className="my-8 font-bold text-green-800">Special Offer: Get your consultation for just ₹{consultation.price}.</p>
           <button type="button" className={action} onClick={() => setPay(true)}>{female ? landing.resultButton : 'Click Here To Pay'}</button>
           <button type="button" className="mx-auto mt-4 block text-brand" onClick={back}>← Back</button>
         </div>}
       </div>
     </dialog>
-    {pay && <Checkout plan={quizPlan} close={() => setPay(false)} />}
+    {pay && <Checkout plan={consultation} close={() => setPay(false)} />}
   </div>
 }
