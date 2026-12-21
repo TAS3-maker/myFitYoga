@@ -89,7 +89,18 @@ export default function Quiz({ content }) {
           </h1>
           <p className="mt-6 text-xl font-semibold text-brand">{landing.subtitle}</p>
           <p className="mt-2.5 text-lg text-body md:text-xl">{landing.description}</p>
-          {!female && <div className="mt-5 grid grid-cols-2 gap-3 md:gap-5">
+          {female ? <ul className="mt-5 grid grid-cols-2 gap-3 md:gap-4">
+            {landing.highlights.map(({ icon, value, label }, index) => <li key={label}
+              className={`flex flex-col justify-center rounded-[24px] border px-2 py-3 text-center md:rounded-[30px] md:px-4 md:py-4 ${index === 0
+                ? 'border-[#e86e9e] bg-[#fff0f5] text-[#c80055]'
+                : 'border-[#67aa46] bg-[#f7faeb] text-[#168600]'}`}>
+              <div className="flex items-center justify-center gap-2 leading-none md:gap-4">
+                <Icon name={icon} className="text-[29px] md:text-[38px]" />
+                <strong className="text-3xl whitespace-nowrap md:text-[40px]">{value}</strong>
+              </div>
+              <p className="mx-auto mt-2 max-w-44 text-xs leading-snug font-medium text-ink md:text-sm">{label}</p>
+            </li>)}
+          </ul> : <div className="mt-5 grid grid-cols-2 gap-3 md:gap-5">
             <div className="rounded-[30px] border border-pink bg-white/35 px-4 py-4">
               <div className="flex items-center gap-3 font-bold text-pink"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#fbd4e5]"><Icon name="person" /></span><strong className="text-3xl md:text-5xl">650</strong></div>
               <p className="mt-4 text-xs leading-5 text-body">Men identified they were <strong className="text-brand">not suffering</strong> — it was just a myth</p>

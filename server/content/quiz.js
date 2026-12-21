@@ -32,6 +32,10 @@ export const femaleQuiz = {
     titleEnd: 'ko lekar unsure hain?',
     subtitle: 'Take the 2-Minute Quiz',
     description: 'PCOS, period pain, weight changes ya hormonal health?',
+    highlights: [
+      { icon: 'uterus', value: '650', label: 'Women have already taken this quiz' },
+      { icon: 'growth', value: '430', label: 'Women cured their problems with yoga' },
+    ],
     button: 'Take Quiz Now',
     resultTitle: 'Start with a 1:1 Consultation',
     resultButton: 'Click Here To Pay',

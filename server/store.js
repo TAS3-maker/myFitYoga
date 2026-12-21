@@ -59,6 +59,11 @@ export async function getPage(slug) {
   if (saved?.slug === 'quiz-female') {
     const defaults = defaultPage(slug)
     if (saved.content.comingSoonTitle) return { ...saved, seo: defaults.seo, content: defaults.content }
+    if (!saved.content.highlights || (saved.content.highlights.length === 2 &&
+        saved.content.highlights[0].label === 'Wellness topics to explore' &&
+        saved.content.highlights[1].label === 'Find your yoga starting point')) {
+      saved.content.highlights = defaults.content.highlights
+    }
     delete saved.content.resultHref
     if (saved.content.button === 'Find Your Yoga Programme') saved.content.button = defaults.content.button
     if (saved.content.resultTitle === 'Your recommended starting point') saved.content.resultTitle = defaults.content.resultTitle
