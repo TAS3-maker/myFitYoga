@@ -8,8 +8,7 @@ import { production, root, siteUrl, uploadsDir } from './config.js'
 import { getDocument } from './render.js'
 import { adminApi } from './routes/admin.js'
 import { publicApi } from './routes/public.js'
-import { databaseReady, homeSlug, publicPagePath } from './store.js'
-import { publicSlugs } from './public-pages.js'
+import { databaseReady, homeSlug, publicPagePath, slugs } from './store.js'
 import { Upload } from './models.js'
 
 const clientDir = path.join(root, 'client')
@@ -70,7 +69,7 @@ export async function createApp(vite, { serverless = false, adminHtml } = {}) {
 
   app.get('/robots.txt', (_request, response) => response.type('text').send(`User-agent: *\nDisallow: /admin\nDisallow: /api\nSitemap: ${siteUrl}/sitemap.xml\n`))
   app.get('/sitemap.xml', (_request, response) => response.type('application/xml').send(
-    `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${publicSlugs.map(slug => `<url><loc>${siteUrl}${publicPagePath(slug)}</loc></url>`).join('')}</urlset>`,
+    `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${slugs.map(slug => `<url><loc>${siteUrl}${publicPagePath(slug)}</loc></url>`).join('')}</urlset>`,
   ))
   if (serverless) {
     app.get('/uploads/:name', async (request, response) => {
@@ -95,10 +94,8 @@ export async function createApp(vite, { serverless = false, adminHtml } = {}) {
     response.redirect(301, '/' + query)
   })
 
-  app.get([...publicSlugs.map(publicPagePath), '/thank-you'], async (request, response) => {
-    const slug = request.path.replace(/^\/|\/$/g, '').toLowerCase() || homeSlug
-    const file = await getDocument(slug)
-    if (slug === 'thank-you') response.set('X-Robots-Tag', 'noindex')
+  app.get(slugs.map(publicPagePath), async (request, response) => {
+    const file = await getDocument(request.path.replace(/^\/|\/$/g, '') || homeSlug)
     response.set({ 'Cache-Control': 'no-cache', ETag: file.etag }).type('html')
     if (request.get('If-None-Match') === file.etag) return response.status(304).end()
     sendBest(request, response, file)

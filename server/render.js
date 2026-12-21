@@ -6,7 +6,6 @@ import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
 import { production, root, siteUrl } from './config.js'
 import { resolveMedia } from './media.js'
 import { getPage, getSettings, publicPagePath } from './store.js'
-import { disableHiddenLinks } from './public-pages.js'
 
 const clientDir = path.join(root, 'client')
 const distDir = path.join(clientDir, 'dist')
@@ -48,12 +47,11 @@ async function loadBuild() {
 }
 
 /** Renders a page to a complete document. Also used to check edits before they are saved. */
-export async function renderPage(page, settings, { publicView = false } = {}) {
-  const resolved = {
+export async function renderPage(page, settings) {
+  const data = {
     page: { type: page.type, content: resolveMedia(page.content) },
     settings: resolveMedia(settings),
   }
-  const data = publicView ? disableHiddenLinks(resolved) : resolved
   const json = JSON.stringify(data).replace(/</g, '\\u003c')
   const hero = data.page.content.hero ?? {}
   const canonical = `${siteUrl}${publicPagePath(page.slug)}`
@@ -116,7 +114,7 @@ export async function getDocument(slug) {
   if (cache.has(slug)) return cache.get(slug)
   const page = await getPage(slug)
   if (!page) return null
-  const html = await renderPage(page, await getSettings(), { publicView: true })
+  const html = await renderPage(page, await getSettings())
   const buffer = Buffer.from(html)
   const result = {
     plain: buffer,
