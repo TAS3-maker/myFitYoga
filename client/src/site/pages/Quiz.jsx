@@ -8,7 +8,7 @@ import { intro, timingMarried, timingUnmarried, erectionMarried, erectionUnmarri
 import { womenBranch, womenIntro } from './womenQuizQuestions'
 
 const branches = [[timingMarried, timingUnmarried], [erectionMarried, erectionUnmarried], [staminaMarried, staminaUnmarried]]
-const action = 'inline-flex rounded-full bg-brand px-7 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand'
+const action = 'shine inline-flex rounded-full bg-brand px-7 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand'
 
 function Banner({ concern, image, logo, title }) {
   if (image) return <img src={image} alt={concern} width="624" height="351" className="block h-auto w-full" />
@@ -110,7 +110,7 @@ export default function Quiz({ content }) {
               <p className="mt-4 text-xs leading-5 text-body">Men cured their problem after this</p>
             </div>
           </div>}
-          <button type="button" className="pill-shadow mt-7 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-brand px-5 font-bold text-white" onClick={() => setOpen(true)}>
+          <button type="button" className="shine pill-shadow mt-7 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-brand px-5 font-bold text-white" onClick={() => setOpen(true)}>
             {step ? 'Continue Quiz' : landing.button} <Icon name="arrowRight" />
           </button>
         </div>

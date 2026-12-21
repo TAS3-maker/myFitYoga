@@ -11,30 +11,35 @@ const lead = 'mx-auto mt-5 max-w-[790px] text-lg leading-[29px] text-body'
 function HeroPanel({ panel, women }) {
   const colour = women ? 'text-[#8a1245]' : 'text-[#0a2f73]'
   return (
-    <article className={`@container relative aspect-[560/367] min-w-0 overflow-hidden rounded-t-[clamp(14px,2vw,28px)] border border-white/60 bg-gradient-to-b ${women
+    <a href={women ? '#live-women' : '#live-men'} aria-label={panel.badge}
+      className={`@container group relative block aspect-[560/367] min-w-0 overflow-hidden rounded-t-[clamp(14px,2vw,28px)] border border-white/60 bg-gradient-to-b ${women
       ? 'rounded-tl-[25%] from-[#f8cee0]/35 to-[#f8cee0]/60'
       : 'rounded-tr-[25%] from-[#d3e4f0]/35 to-[#d3e4f0]/60'}`}>
       <div className={`absolute top-[8%] z-10 w-[40%] ${women ? 'right-[4%]' : 'left-[5%]'}`}>
-        <a href={women ? '#live-women' : '#live-men'} className={`inline-flex h-[7.5cqw] items-center gap-[1.5cqw] whitespace-nowrap rounded-full pr-[3cqw] pl-[1cqw] text-[2.7cqw] font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 ${women ? 'bg-pink' : 'bg-[#0b3d91]'}`}>
-          <span className="rounded-full bg-white p-px"><img src={panel.badgeIcon} alt="" width="30" height="30" className="size-[5.3cqw]" /></span>{panel.badge}
-        </a>
-        <h2 className={`mt-[3cqw] font-playfair text-[7.8cqw] leading-[1.12] font-bold ${colour}`}>
+        <h2 className={`font-playfair text-[7.8cqw] leading-[1.12] font-bold ${colour}`}>
           {panel.title.map(line => <span key={line} className="block">{line}</span>)}
         </h2>
-        <ul className="mt-[3.8cqw] flex">
-          {panel.points.map(point => (
-            <li key={point.label} className={`w-[16.5cqw] text-center text-[2.5cqw] leading-tight font-medium ${colour}`}>
-              <span className="mx-auto mb-[1.3cqw] grid size-[7cqw] place-items-center rounded-full bg-white shadow-[0_2px_8px_#00000014]"><img src={point.icon} alt="" className="size-[4.2cqw]" /></span>
-              {point.label}
-            </li>
-          ))}
-        </ul>
       </div>
+      <ul className={`absolute z-10 flex ${women
+        ? 'top-[35.3cqw] right-[11%]'
+        : 'top-[4%] left-[64%] -translate-x-1/2 md:top-[35.3cqw] md:left-[5%] md:translate-x-0'}`}>
+        {panel.points.map(point => (
+          <li key={point.label} className={`w-[16.5cqw] text-center text-[2.5cqw] leading-tight font-medium ${colour}`}>
+            <span className="mx-auto mb-[1.3cqw] grid size-[7cqw] place-items-center rounded-full bg-white shadow-[0_2px_8px_#00000014]"><img src={point.icon} alt="" className="size-[4.2cqw]" /></span>
+            {point.label}
+          </li>
+        ))}
+      </ul>
+      <span className={`absolute z-10 ${women ? 'right-[4%] bottom-[5%]' : 'bottom-[18%] left-[5%] md:bottom-[5%]'}`}>
+        <span className={`shine flex h-[8cqw] items-center gap-[1.5cqw] whitespace-nowrap rounded-full pr-[3cqw] pl-[1cqw] text-[2.7cqw] font-medium text-white group-hover:brightness-110 ${women ? 'bg-pink' : 'bg-[#0b3d91]'}`}>
+          <span className="rounded-full bg-white p-px"><img src={panel.badgeIcon} alt="" width="30" height="30" className="size-[5.3cqw]" /></span>{panel.badge}
+        </span>
+      </span>
       <img src={panel.image} alt={women ? 'Woman practicing yoga' : 'Man practicing yoga'} fetchPriority="low" decoding="async"
         className={`absolute bottom-[4%] object-contain object-bottom ${women
           ? 'left-[2%] h-[72%] w-[53%]'
           : 'right-[1%] h-[69%] w-[65%]'}`} />
-    </article>
+    </a>
   )
 }
 
@@ -69,8 +74,12 @@ function Hero({ hero }) {
 function ProgrammeCard({ card, women, narrow }) {
   const { openPopup } = useSite()
   return (
-    <article className={`flex flex-col overflow-hidden rounded-[30px] bg-white card-shadow ${narrow ? 'md:w-[390px]' : 'md:w-[347px]'}`}>
-      <Photo src={card.image} alt={card.title} width="332" height="230" className="h-[250px] w-full object-cover" />
+    <article className={`group relative flex min-w-0 flex-col overflow-hidden rounded-[30px] bg-white card-shadow ${narrow ? 'md:w-[390px]' : 'md:w-[347px]'}`}>
+      {women || !card.href
+        ? <button type="button" onClick={openPopup} aria-label={card.title} className="card-hit-area" />
+        : <a href={card.href} aria-label={card.title} className="card-hit-area" />}
+      <Photo src={card.image} alt={card.title} width="332" height="230"
+        className={`aspect-[4/3] h-auto w-full object-contain md:h-[250px] md:aspect-auto ${women ? 'bg-rose' : 'bg-ice'}`} />
       <div className="flex grow flex-col items-start px-2.5 pt-5 pb-5 md:px-[15px]">
         <div className="md:px-[5px]">
           <h3 className="text-xl leading-7 font-medium text-ink">{card.title}</h3>
@@ -80,15 +89,15 @@ function ProgrammeCard({ card, women, narrow }) {
           <ul className="mt-auto flex flex-wrap gap-2.5 pt-5">
             {card.tags.map(tag => (
               <li key={tag.label}>
-                <button type="button" onClick={openPopup} className="inline-flex h-[34px] items-center gap-[5px] rounded-[20px] bg-rose px-2.5 text-sm text-black"><Icon name={tag.icon} className="text-brand" />{tag.label}</button>
+                <span className="shine inline-flex min-h-[34px] items-center gap-[5px] rounded-[20px] bg-rose px-2.5 text-sm text-black group-hover:brightness-95"><Icon name={tag.icon} className="text-brand" />{tag.label}</span>
               </li>
             ))}
           </ul>
         ) : (
           <div className="mt-auto pt-7">
-            <a href={card.href} className="inline-flex min-h-[47px] items-center rounded-[30px] bg-ice px-[25px] py-1 text-center text-lg font-medium text-navy pill-shadow md:min-h-[33px] md:text-base">
+            <span className="shine inline-flex min-h-[47px] items-center rounded-[30px] bg-ice px-[25px] py-1 text-center text-lg font-medium text-navy pill-shadow group-hover:brightness-95 md:min-h-[33px] md:text-base">
               <span>{card.button} <Icon name="arrow" className="align-[-2px]" /></span>
-            </a>
+            </span>
           </div>
         )}
       </div>
@@ -107,10 +116,10 @@ function ProgrammeGroup({ group, women, id }) {
         </div>
         <p className="text-base leading-[29px] text-body md:max-w-[730px]">{group.description}</p>
       </div>
-      <div className={`mt-2.5 grid gap-5 text-left md:flex md:justify-center ${narrow ? 'md:gap-[30px]' : 'md:gap-[30px]'}`}>
+      <div className="mt-2.5 grid min-w-0 grid-cols-1 gap-5 text-left md:flex md:justify-center md:gap-[30px]">
         {group.cards.map(card => <ProgrammeCard key={card.title} card={card} women={women} narrow={narrow} />)}
       </div>
-      <a href={group.href} className="mt-[25px] inline-flex h-[47px] items-center rounded-[30px] bg-pink px-9 text-lg font-medium text-white pill-shadow md:h-[55px] md:text-base">{group.button}</a>
+      <a href={group.href} className="shine mt-[25px] inline-flex min-h-[47px] max-w-full items-center rounded-[30px] bg-pink px-6 py-2 text-lg font-medium text-white pill-shadow md:min-h-[55px] md:px-9 md:text-base">{group.button}</a>
     </div>
   )
 }
@@ -155,9 +164,9 @@ function Batches({ content }) {
             </h3>
             <ul className="mt-1.5 md:mt-5">
               {group.rows.map(row => (
-                <li key={row.name} className="grid grid-cols-[65px_1fr_46px] items-center gap-2.5 border-b border-[#f7eef2] py-3.5 text-[#444] last:border-0 md:grid-cols-[150px_1fr_68px] md:gap-5 md:py-6">
+                <li key={row.name} className="grid grid-cols-[65px_minmax(0,1fr)_46px] items-center gap-2.5 border-b border-[#f7eef2] py-3.5 text-[#444] last:border-0 md:grid-cols-[minmax(76px,1fr)_minmax(0,1.25fr)_52px] md:py-6 xl:grid-cols-[150px_minmax(0,1fr)_68px] xl:gap-5">
                   <span className="text-[13px] md:text-base">{row.time}</span>
-                  <span className="text-center text-sm md:text-base">{row.name}</span>
+                  <span className="wrap-break-word text-center text-sm md:text-base">{row.name}</span>
                   <span className="grid h-[30px] place-items-center rounded-full border border-[#ffc4d8] text-[11px] font-medium text-[#ff4f8b] md:h-[38px] md:text-base">{content.live}</span>
                 </li>
               ))}
@@ -188,7 +197,7 @@ function Why({ content }) {
 
 function Coaches({ content }) {
   const { openPopup } = useSite()
-  const style = 'mt-[45px] inline-flex h-[60px] items-center gap-1.5 rounded-[30px] border border-[#e5e5e5] bg-white px-9 text-lg font-medium text-black pill-shadow md:h-[57px] md:text-base'
+  const style = 'shine mt-[45px] inline-flex h-[60px] items-center gap-1.5 rounded-[30px] border border-[#e5e5e5] bg-white px-9 text-lg font-medium text-black pill-shadow md:h-[57px] md:text-base'
   const label = <>{content.button} <Icon name="arrowRight" /></>
   return (
     <section className="defer-render bg-rose px-5 py-[50px] text-center md:pt-[70px] md:pb-20">
@@ -259,7 +268,7 @@ function StartToday({ content }) {
         <h2 className="mt-2.5 text-[30px] leading-[48px] font-medium text-ink">{content.title}</h2>
         <p className="mt-2.5 text-base leading-[29px] text-body">{content.description}</p>
         {content.buttons.map((button, index) => (
-          <a key={index} href={button.href} className={`mx-2.5 mt-5 grid h-[57px] place-items-center rounded-[30px] text-lg font-medium ${index ? 'border border-[#cbd5e0] text-[#4a4a4a]' : 'bg-pink text-white'}`}>{button.label}</a>
+          <a key={index} href={button.href} className={`shine mx-2.5 mt-5 grid min-h-[57px] place-items-center rounded-[30px] px-3 py-1 text-center text-lg font-medium ${index ? 'border border-[#cbd5e0] text-[#4a4a4a]' : 'bg-pink text-white'}`}>{button.label}</a>
         ))}
         <ul className="mt-10 pl-5 text-base leading-8">{content.points.map(point => <li key={point} className="flex items-center gap-2"><Icon name="check" className="text-pink" />{point}</li>)}</ul>
       </div>

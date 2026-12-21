@@ -24,7 +24,7 @@ function QuizNav({ item, mobile, onNavigate }) {
 
 /** Header and footer shared by the Home and Live Classes pages. */
 export function SiteHeader() {
-  const { settings, openPopup, track } = useSite()
+  const { settings, track } = useSite()
   const [open, setOpen] = useState(false)
   return (
     <header className="sticky top-0 z-30 bg-white font-poppins lg:bg-white/25 lg:backdrop-blur-xl">
@@ -39,13 +39,9 @@ export function SiteHeader() {
             ))}
           </nav>
           <a href={settings.whatsappUrl} target="_blank" rel="noopener" onClick={() => track('whatsapp', 'header')}
-            className="mr-[26px] flex h-[35px] items-center gap-1 rounded-full border border-[#cbd5e0] px-5 text-sm font-medium text-[#4a4a4a] transition-transform hover:-translate-y-1">
+            className="shine flex h-[35px] items-center gap-1 rounded-full border border-[#cbd5e0] px-5 text-sm font-medium text-[#4a4a4a] transition-transform hover:-translate-y-1">
             <Icon name="whatsapp" />WhatsApp
           </a>
-          <button type="button" onClick={openPopup}
-            className="h-[33px] rounded-full bg-pink px-[25px] text-sm font-medium text-white shadow-[2px_2px_2px_#707070] transition-transform hover:-translate-y-1">
-            Join Now
-          </button>
         </div>
         <button type="button" aria-label={open ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={open} aria-controls="mobile-menu"
           onClick={() => setOpen(!open)} className="grid size-11 content-center justify-center gap-[5px] lg:hidden">
@@ -58,8 +54,7 @@ export function SiteHeader() {
             <a key={item.label} href={item.href} onClick={() => setOpen(false)} className="block border-b border-[#f0f0f0] py-3 text-[15px] font-medium text-[#333]">{item.label}</a>
           ))}
         </nav>
-        <a href={settings.whatsappUrl} onClick={() => track('whatsapp', 'menu')} className="mt-5 block rounded-[30px] border border-[#cbd5e1] py-2.5 text-center font-semibold text-[#555]">WhatsApp</a>
-        <button type="button" onClick={() => { setOpen(false); openPopup() }} className="mt-3 block w-full rounded-[30px] bg-[#ed2d72] py-2.5 font-semibold text-white">Join Now</button>
+        <a href={settings.whatsappUrl} onClick={() => track('whatsapp', 'menu')} className="shine mt-5 block rounded-[30px] border border-[#cbd5e1] py-2.5 text-center font-semibold text-[#555]">WhatsApp</a>
       </div>
     </header>
   )
@@ -86,7 +81,7 @@ export function SiteFooter() {
   }
   return (
     <footer className="bg-ink px-5 pt-10 text-[#909090]">
-      <div className="mx-auto grid max-w-[1160px] gap-x-9 gap-y-8 lg:grid-cols-[212px_214px_148px_158px_216px] lg:justify-between">
+      <div className="mx-auto grid max-w-[1160px] min-w-0 grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-[1.1fr_1.1fr_.8fr_.85fr_1.15fr] xl:gap-x-9">
         <div className="text-center lg:text-left">
           <Photo src={settings.footerLogo} alt="MyFitYoga" width="212" height="67" className="h-auto w-full lg:w-[212px]" />
           <p className="mt-5 text-base leading-[1.3]">{footer.about}</p>
@@ -105,14 +100,14 @@ export function SiteFooter() {
           <div key={column.title} className="lg:pt-2.5">
             <h2 className="px-[5px] text-lg leading-[1.3] font-medium text-white">{column.title}</h2>
             <ul className="mt-4 space-y-[19px] text-base leading-[1.35] font-medium text-[#848484]">
-              {column.links.map(link => <li key={link.label} className="lg:whitespace-nowrap"><FooterLink {...link} /></li>)}
+              {column.links.map(link => <li key={link.label}><FooterLink {...link} /></li>)}
             </ul>
           </div>
         ))}
       </div>
       <div className="mx-auto mt-10 flex max-w-[1160px] flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-4 pb-7">
         <p className="flex items-center gap-1 text-sm max-md:w-full max-md:justify-center"><Icon name="pin" />{footer.copyright}</p>
-        <div className="flex gap-x-[72px] text-base font-medium max-md:w-full max-md:justify-between max-md:px-5 lg:pr-8">
+        <div className="flex min-w-0 flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-medium max-md:w-full md:justify-start md:text-base lg:gap-x-10">
           {footer.legal.map(link => <FooterLink key={link.label} {...link} />)}
         </div>
       </div>

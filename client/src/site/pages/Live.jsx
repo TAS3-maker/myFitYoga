@@ -5,15 +5,18 @@ import { Backdrop, Photo } from '../media'
 
 function ClassCard({ card, tone }) {
   const { openPopup } = useSite()
-  const style = `mt-5 inline-flex h-[38px] w-[177px] items-center justify-center gap-1.5 rounded-[20px] border text-lg font-medium ${tone}`
+  const style = `shine mt-5 inline-flex min-h-[38px] max-w-full items-center justify-center gap-1.5 rounded-[20px] border px-4 py-1 text-lg font-medium group-hover:brightness-95 ${tone}`
   const label = <>{card.button} <Icon name="arrow" /></>
   return (
-    <article className="overflow-hidden rounded-[30px] bg-white card-shadow">
+    <article className="group relative min-w-0 overflow-hidden rounded-[30px] bg-white card-shadow">
+      {card.href
+        ? <a href={card.href} aria-label={`${card.button} · ${card.title}`} className="card-hit-area" />
+        : <button type="button" onClick={openPopup} aria-label={`${card.button} · ${card.title}`} className="card-hit-area" />}
       <Photo src={card.image} alt={card.title} width="332" height="230" className="h-[250px] w-full object-contain" />
       <div className="px-2.5 pt-2.5 pb-5 md:p-5">
         <h3 className="text-xl leading-7 font-medium text-ink">{card.title}</h3>
         <p className="mt-0 min-h-[46px] text-base leading-[23px] text-body md:mt-2.5">{card.description}</p>
-        {card.href ? <a href={card.href} className={style}>{label}</a> : <button type="button" onClick={openPopup} className={style}>{label}</button>}
+        <span className={style}>{label}</span>
       </div>
     </article>
   )
@@ -41,7 +44,7 @@ function Group({ id, content, accent, tone }) {
 
 export default function Live({ content }) {
   const { hero, men, women } = content
-  const choice = 'flex h-[50px] w-full max-w-[315px] items-center gap-[11px] rounded-full pl-[11px] font-inter text-xl font-medium text-white md:h-[61px] md:max-w-[322px] md:pl-[26px]'
+  const choice = 'shine flex h-[50px] w-full max-w-[315px] items-center gap-[11px] rounded-full pl-[11px] font-inter text-xl font-medium text-white md:h-[61px] md:max-w-[322px] md:pl-[26px]'
   return (
     <div className="font-poppins">
       <SiteHeader />

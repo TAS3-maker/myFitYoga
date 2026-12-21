@@ -11,7 +11,7 @@ export default function Reels({ content, headingClass, textClass, buttonClass, c
             <LazyVideo key={video.video} {...video} className="aspect-[9/16] w-full rounded-[20px] bg-[#eee] object-cover md:rounded-[26px]" />
           ))}
         </div>
-        <a href={content.link.href} target="_blank" rel="noopener" className={`inline-flex items-center justify-center rounded-full bg-brand px-8 py-3 font-semibold text-white md:px-[37px] ${buttonClass}`}>
+        <a href={content.link.href} target="_blank" rel="noopener" className={`shine inline-flex items-center justify-center rounded-full bg-brand px-8 py-3 font-semibold text-white md:px-[37px] ${buttonClass}`}>
           {content.link.label}
         </a>
       </div>

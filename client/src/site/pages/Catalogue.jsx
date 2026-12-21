@@ -3,11 +3,11 @@ import { useSite } from '../context'
 import { Backdrop, Photo } from '../media'
 import Icon from '../Icon'
 
-function Action({ item, className, children }) {
+function Action({ item, className, children, label }) {
   const { openPopup } = useSite()
   return item.href
-    ? <a className={className} href={item.href}>{children}</a>
-    : <button className={className} type="button" onClick={openPopup}>{children}</button>
+    ? <a className={className} href={item.href} aria-label={label}>{children}</a>
+    : <button className={className} type="button" onClick={openPopup} aria-label={label}>{children}</button>
 }
 
 function Hero({ hero, consultation }) {
@@ -43,14 +43,15 @@ function Group({ group, women, consultation }) {
       <p className="text-body">{group.description}</p>
     </div>
     <div className={`mx-auto grid gap-[30px] ${consultation ? (group.cards.length === 1 ? 'max-w-[360px]' : 'md:grid-cols-3') : 'max-w-[834px] md:grid-cols-2'}`}>
-      {group.cards.map(card => <article key={card.title} className="flex flex-col overflow-hidden rounded-[30px] bg-white card-shadow">
+      {group.cards.map(card => <article key={card.title} className="group relative flex min-w-0 flex-col overflow-hidden rounded-[30px] bg-white card-shadow">
+        <Action item={card} className="card-hit-area" label={`${card.button} · ${card.title}`} />
         <Photo src={card.image} alt={consultation ? '' : card.title} className={`h-[250px] w-full ${consultation ? 'bg-[#898d8e] object-contain object-bottom' : 'object-cover'}`} />
         <div className="flex grow flex-col items-start p-5">
           <h3 className="text-xl leading-7 font-medium text-ink">{card.title}</h3>
           <p className="mt-2.5 mb-5 leading-[23px] text-body">{card.description}</p>
-          <Action item={card} className={`mt-auto rounded-full px-5 py-1 font-medium ${accent} ${tint} ${consultation ? 'border text-lg' : women ? 'text-sm' : 'pill-shadow'}`}>
+          <span className={`shine mt-auto rounded-full px-5 py-1 font-medium group-hover:brightness-95 ${accent} ${tint} ${consultation ? 'border text-lg' : women ? 'text-sm' : 'pill-shadow'}`}>
             {women && !consultation && <Icon name="play" />} {card.button} {(consultation || !women) && <Icon name="arrow" />}
-          </Action>
+          </span>
         </div>
       </article>)}
     </div>
@@ -69,7 +70,7 @@ export default function Catalogue({ content }) {
         {callout && <section className="flex flex-wrap items-center justify-around gap-5 rounded-[38px] bg-linear-to-r from-[#f88db4] via-pink to-pink p-6 text-white md:min-h-40">
           <Photo src={callout.image} className="h-20 brightness-0 invert" />
           <div className="max-w-[535px]"><h2 className="text-[26px] font-semibold">{callout.title}</h2><p className="mt-1 text-lg">{callout.description}</p></div>
-          <Action item={callout} className="rounded-full border border-brand bg-rose px-6 py-2 font-medium text-brand"><Icon name="calendar" /> {callout.button} <Icon name="arrow" /></Action>
+          <Action item={callout} className="shine rounded-full border border-brand bg-rose px-6 py-2 font-medium text-brand"><Icon name="calendar" /> {callout.button} <Icon name="arrow" /></Action>
         </section>}
       </div>
     </main>

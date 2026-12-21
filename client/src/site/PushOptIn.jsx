@@ -128,7 +128,7 @@ export default function PushOptIn() {
         : 'Push notifications are unavailable in this browser.'}</p>
       {message && <p role="status" className="mt-2 text-xs leading-relaxed">{message}</p>}
       {publicKey && <button type="button" onClick={toggle} disabled={busy}
-        className="mt-3 min-h-10 w-full rounded-full bg-brand px-3 text-sm font-semibold text-white disabled:opacity-60">
+        className="shine mt-3 min-h-10 w-full rounded-full bg-brand px-3 text-sm font-semibold text-white disabled:opacity-60">
         {busy ? 'Updating…' : enabled ? 'Turn off notifications' : 'Allow notifications'}
       </button>}
     </div>}
