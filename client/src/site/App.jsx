@@ -4,6 +4,7 @@ import Popup from './Popup'
 
 export default function App({ Page, page, settings }) {
   const [popupOpen, setPopupOpen] = useState(false)
+  const [navigating, setNavigating] = useState(false)
   const openPopup = useCallback(() => setPopupOpen(true), [])
   const closePopup = useCallback(() => setPopupOpen(false), [])
   const site = useMemo(() => ({ settings, openPopup, track }), [settings, openPopup])
@@ -16,8 +17,35 @@ export default function App({ Page, page, settings }) {
     return () => clearTimeout(timer)
   }, [page.type, popup.openAfterSeconds, openPopup])
 
+  useEffect(() => {
+    let timer
+    function reset() {
+      clearTimeout(timer)
+      setNavigating(false)
+    }
+    function navigate(event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      const link = event.target.closest?.('a[href]')
+      if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return
+      const destination = new URL(link.href, location.href)
+      if (destination.origin !== location.origin ||
+          (destination.pathname === location.pathname && destination.search === location.search)) return
+      setNavigating(true)
+      clearTimeout(timer)
+      timer = setTimeout(reset, 10_000)
+    }
+    window.addEventListener('click', navigate)
+    window.addEventListener('pageshow', reset)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('click', navigate)
+      window.removeEventListener('pageshow', reset)
+    }
+  }, [])
+
   return (
     <SiteContext value={site}>
+      {navigating && <div className="route-loading" role="progressbar" aria-label="Loading page"><span /></div>}
       <Page content={page.content} />
       <Popup content={popup} form={settings.popupForm} logo={settings.logo} open={popupOpen} onClose={closePopup} />
     </SiteContext>

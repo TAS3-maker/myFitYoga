@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Loading from '../Loading'
 import { api } from './api'
 
 const names = { seo: 'Search engine details', faq: 'FAQ', cta: 'Button', href: 'Link', recordedPlans: 'Recorded course plans', starterPlans: 'Starter plans', openAfterSeconds: 'Open after (seconds, 0 = never)', bio: 'About', men: 'Men', women: 'Women', explainer: 'Program video', why: 'Why us', p: 'Page' }
@@ -30,7 +31,7 @@ function ImageField({ id, value, onChange }) {
       <div className="min-w-0 grow">
         <input id={id} className="field" value={value} onChange={event => onChange(event.target.value)} placeholder="Image address" />
         <label className="mt-1.5 inline-block cursor-pointer text-xs font-medium text-brand underline focus-within:outline-2">Upload an image<input type="file" accept="image/png,image/jpeg,image/webp,image/avif" onChange={upload} className="sr-only" /></label>
-        <span role="status" className="ml-3 text-xs text-soft">{message}</span>
+        <span className="ml-3 text-xs text-soft">{message === 'Uploading…' ? <Loading>Uploading…</Loading> : <span role="status">{message}</span>}</span>
       </div>
     </div>
   )
@@ -125,7 +126,7 @@ export default function Editor({ slug }) {
     change(await api(`${address}/original`))
   }
 
-  if (!page) return <p className={message?.bad ? 'text-red-700' : 'text-soft'}>{message?.text ?? 'Loading…'}</p>
+  if (!page) return <p className={message?.bad ? 'text-red-700' : 'text-soft'}>{message?.text ?? <Loading>Loading editor…</Loading>}</p>
   const { content } = page
   const simple = Object.entries(content).filter(([, value]) => typeof value !== 'object')
   const sections = Object.entries(content).filter(([, value]) => typeof value === 'object')
@@ -139,7 +140,7 @@ export default function Editor({ slug }) {
         <h1 className="mr-auto text-xl font-semibold">{slug ? page.name : 'Site settings'}</h1>
         {slug && <button type="button" onClick={restore} className="button-plain">Load original</button>}
         {slug && <a href={page.path} target="_blank" rel="noopener" className="button-plain">View page</a>}
-        <button type="button" onClick={save} disabled={!dirty || busy} className="button-main">{busy ? 'Saving…' : 'Save changes'}</button>
+        <button type="button" onClick={save} disabled={!dirty || busy} className="button-main">{busy ? <Loading>Saving…</Loading> : 'Save changes'}</button>
         <p role="status" className={`w-full ${message?.bad ? 'text-red-700' : 'text-green-800'} ${message ? '' : 'sr-only'}`}>{message?.text}</p>
       </div>
       <div className="mt-5 grid gap-3">

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Loading from '../Loading'
 import { api } from './api'
 
 export default function Login({ onDone }) {
@@ -23,7 +24,7 @@ export default function Login({ onDone }) {
         <label className="mt-6 block font-medium">Email<input className="field mt-1.5 font-normal" type="email" name="email" autoComplete="username" required /></label>
         <label className="mt-4 block font-medium">Password<input className="field mt-1.5 font-normal" type="password" name="password" autoComplete="current-password" required /></label>
         <p role="alert" className="min-h-7 pt-2 text-red-700">{error}</p>
-        <button disabled={busy} className="button-main w-full">{busy ? 'Signing in…' : 'Sign in'}</button>
+        <button disabled={busy} className="button-main w-full">{busy ? <Loading>Signing in…</Loading> : 'Sign in'}</button>
       </form>
     </main>
   )

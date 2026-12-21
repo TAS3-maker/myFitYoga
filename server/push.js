@@ -113,10 +113,10 @@ function isSitePath(value) {
   return typeof value === 'string' && value.length <= 500 && /^\/(?!\/)[^\\\x00-\x20]*$/.test(value)
 }
 
-export async function createPush(request, response) {
-  if (!details()) return response.status(503).json({ error: 'Configure Web Push before sending.' })
-  const { title, body, url = '/', scheduledAt, daily } = request.body ?? {}
+function parseCampaign(input, { requireSchedule = false } = {}) {
+  const { title, body, url = '/', scheduledAt, daily } = input ?? {}
   const now = new Date()
+  if (requireSchedule && !scheduledAt && daily === undefined) return { error: 'Choose a future send time.' }
   let time = scheduledAt ? new Date(scheduledAt) : now
   let recurrence
   if (daily !== undefined) {
@@ -129,17 +129,43 @@ export async function createPush(request, response) {
       if (time <= now) throw new RangeError()
       recurrence = { timeZone, time: localStart.toPlainTime().toString({ smallestUnit: 'minute' }) }
     } catch {
-      return response.status(400).json({ error: 'Choose a future start date and time for the daily schedule.' })
+      return { error: 'Choose a future start date and time for the daily schedule.' }
     }
   }
   if (typeof title !== 'string' || !title.trim() || title.length > 80 ||
       typeof body !== 'string' || !body.trim() || body.length > 240 ||
       !isSitePath(url) ||
       (scheduledAt && (typeof scheduledAt !== 'string' || !Number.isFinite(+time) || time <= now))) {
-    return response.status(400).json({ error: 'Enter a title, message, site path and a future time if scheduling.' })
+    return { error: 'Enter a title, message, site path and a future time if scheduling.' }
   }
-  const campaign = await Campaign.create({ title: title.trim(), body: body.trim(), url, scheduledAt: time, daily: recurrence })
+  return { fields: { title: title.trim(), body: body.trim(), url, scheduledAt: time }, recurrence }
+}
+
+export async function createPush(request, response) {
+  if (!details()) return response.status(503).json({ error: 'Configure Web Push before sending.' })
+  const { fields, recurrence, error } = parseCampaign(request.body)
+  if (error) return response.status(400).json({ error })
+  const campaign = await Campaign.create({ ...fields, daily: recurrence })
   response.status(201).json({ id: campaign.id })
+}
+
+export async function editPush(request, response) {
+  if (!mongoose.isValidObjectId(request.params.id)) return response.status(404).json({ error: 'Notification not found.' })
+  const revision = request.body?.updatedAt
+  if (typeof revision !== 'string' || !Number.isFinite(Date.parse(revision))) {
+    return response.status(400).json({ error: 'Refresh the notification before editing.' })
+  }
+  const { fields, recurrence, error } = parseCampaign(request.body, { requireSchedule: true })
+  if (error) return response.status(400).json({ error })
+  const result = await Campaign.updateOne({
+    _id: request.params.id, status: 'scheduled', updatedAt: new Date(revision),
+  }, recurrence
+    ? { $set: { ...fields, daily: recurrence } }
+    : { $set: fields, $unset: { daily: '' } })
+  if (!result.matchedCount) {
+    return response.status(409).json({ error: 'This notification changed or started sending. Close the editor and refresh its details.' })
+  }
+  response.status(204).end()
 }
 
 export async function cancelPush(request, response) {

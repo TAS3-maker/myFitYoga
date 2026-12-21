@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import Loading from '../Loading'
 import Icon from './Icon'
 
 const optOutKey = 'mfy-push-opted-out'
@@ -208,7 +209,7 @@ export default function PushOptIn() {
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => toggle()} disabled={busy}
             className="rounded-full bg-brand px-3 py-2 text-xs font-semibold text-white disabled:opacity-60">
-            {busy ? 'Updating…' : 'Allow notifications'}
+            {busy ? <Loading>Updating…</Loading> : 'Allow notifications'}
           </button>
           <button type="button" disabled={busy} className="rounded-full px-3 py-2 text-xs font-medium text-body hover:bg-rose"
             onClick={() => { setShowToast(false); try { sessionStorage.setItem(dismissKey, '1') } catch {} }}>
@@ -217,8 +218,9 @@ export default function PushOptIn() {
         </div>
       </div>
     </aside>}
-    {footerFeedback && <p role="status" className="mt-2 text-xs leading-relaxed text-[#e8e8e8]">
-      {push ? message : checking ? 'Checking availability…' : setupHint || 'MyFitYoga notifications are currently unavailable.'}
+    {footerFeedback && <p className="mt-2 text-xs leading-relaxed text-[#e8e8e8]">
+      {busy || checking ? <Loading>{busy ? 'Updating…' : 'Checking availability…'}</Loading>
+        : <span role="status">{push ? message : setupHint || 'MyFitYoga notifications are currently unavailable.'}</span>}
     </p>}
   </div>
 }

@@ -1,4 +1,5 @@
 @import "tailwindcss" source(none);
+@import "../loading.css";
 @source "./";
 
 @font-face { font-family: Poppins; font-weight: 400; font-display: swap; src: url("@fontsource/poppins/files/poppins-latin-400-normal.woff2") format("woff2"); }
@@ -52,16 +53,20 @@ button { cursor: pointer; }
 }
 .card-hit-area { position: absolute; inset: 0; z-index: 10; border-radius: inherit; }
 .card-hit-area:focus-visible { outline-offset: -4px; }
+.route-loading { position: fixed; inset: 0 0 auto; z-index: 60; height: 3px; background: var(--color-blush); pointer-events: none; }
+.route-loading span { display: block; width: 35%; height: 100%; background: var(--color-brand); }
 .ticker { position: absolute; left: 0; top: 0; }
 summary::-webkit-details-marker { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
+  .route-loading span { animation: route-loading 1s ease-in-out infinite alternate; }
   .push-toast { animation: push-toast-in .24s ease-out both; }
   .shine:not(:disabled)::after { animation: shine 4s ease-in-out infinite; }
   .group:nth-child(even) .shine::after { animation-delay: .65s; }
   .ticker { animation: ticker 45s linear infinite; }
   .ticker:hover { animation-play-state: paused; }
 }
+@keyframes route-loading { to { transform: translateX(185%); } }
 @keyframes push-toast-in {
   from { opacity: 0; transform: translateY(1rem); }
 }

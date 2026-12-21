@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Loading from '../Loading'
 import { api } from './api'
 
 const number = new Intl.NumberFormat('en-IN')
@@ -34,8 +35,23 @@ function BarChart({ title, days, field }) {
 export default function Overview() {
   const [days, setDays] = useState(14)
   const [stats, setStats] = useState(null)
+  const [loadedDays, setLoadedDays] = useState(null)
   const [error, setError] = useState('')
-  useEffect(() => { api(`/stats?days=${days}`).then(setStats, problem => setError(problem.message)) }, [days])
+  useEffect(() => {
+    let active = true
+    api(`/stats?days=${days}`).then(result => {
+      if (!active) return
+      setStats(result)
+      setError('')
+      setLoadedDays(days)
+    }, problem => {
+      if (active) {
+        setError(problem.message)
+        setLoadedDays(days)
+      }
+    })
+    return () => { active = false }
+  }, [days])
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -45,6 +61,7 @@ export default function Overview() {
         </label>
       </div>
       {error && <p role="alert" className="mt-4 text-red-700">{error}</p>}
+      {loadedDays !== days && <p className="mt-4 text-soft"><Loading>Loading dashboard activity…</Loading></p>}
       {stats && (
         <>
           <dl className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-5">

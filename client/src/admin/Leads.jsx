@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import Loading from '../Loading'
 import { api, formatDate } from './api'
 
 const statuses = ['new', 'contacted', 'joined', 'closed']
@@ -10,13 +11,33 @@ export default function Leads() {
   const [pages, setPages] = useState([])
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
+  const [loadedQuery, setLoadedQuery] = useState(null)
+  const [pendingChanges, setPendingChanges] = useState(0)
+  const request = useRef(0)
   const query = new URLSearchParams(filter).toString()
+  const loading = loadedQuery !== query || pendingChanges > 0
 
-  const load = useCallback(() => api(`/leads?${query}`).then(result => { setData(result); setError('') }, problem => setError(problem.message)), [query])
-  useEffect(() => { load() }, [load])
+  const load = useCallback(() => {
+    const current = ++request.current
+    return api(`/leads?${query}`).then(result => {
+      if (current === request.current) { setData(result); setError('') }
+    }, problem => {
+      if (current === request.current) setError(problem.message)
+    }).finally(() => {
+      if (current === request.current) setLoadedQuery(query)
+    })
+  }, [query])
+  useEffect(() => {
+    load()
+    return () => { request.current += 1 }
+  }, [load])
   useEffect(() => { api('/pages').then(setPages, () => {}) }, [])
   const change = changes => setFilter(current => ({ ...current, p: 1, ...changes }))
-  const run = action => action.then(load, problem => setError(problem.message))
+  const run = action => {
+    setPendingChanges(count => count + 1)
+    return action.then(load, problem => setError(problem.message))
+      .finally(() => setPendingChanges(count => count - 1))
+  }
   const pageName = slug => pages.find(page => page.slug === slug)?.name ?? slug
 
   return (
@@ -32,7 +53,8 @@ export default function Leads() {
         <button className="button-plain">Search</button>
       </form>
       {error && <p role="alert" className="mt-4 text-red-700">{error}</p>}
-      <div className="panel mt-4 overflow-x-auto">
+      {loading && <p className="mt-4 text-soft"><Loading>Loading leads…</Loading></p>}
+      <div className="panel mt-4 overflow-x-auto" aria-busy={loading}>
         <table className="w-full min-w-[860px]">
           <thead className="text-xs text-soft"><tr>{['Received', 'Phone', 'City', 'Page', 'Status', 'Notes', ''].map(label => <th key={label} className="px-4 py-3 text-left font-medium">{label}</th>)}</tr></thead>
           <tbody className="divide-y divide-line border-t border-line">

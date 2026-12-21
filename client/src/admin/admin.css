@@ -1,4 +1,5 @@
 @import "tailwindcss" source(none);
+@import "../loading.css";
 @source "./";
 @font-face { font-family: Poppins; font-weight: 400; font-display: swap; src: url("@fontsource/poppins/files/poppins-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: Poppins; font-weight: 500; font-display: swap; src: url("@fontsource/poppins/files/poppins-latin-500-normal.woff2") format("woff2"); }

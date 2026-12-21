@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './admin.css'
+import Loading from '../Loading'
 import { api, setSignedOutHandler } from './api'
 import Editor from './Editor'
 import Leads from './Leads'
@@ -38,7 +39,7 @@ function Dashboard() {
     api('/me').then(setAdmin, () => setAdmin(null))
   }, [])
 
-  if (admin === undefined) return <p className="p-10 text-center text-soft">Loading…</p>
+  if (admin === undefined) return <p className="p-10 text-center text-soft"><Loading>Loading dashboard…</Loading></p>
   if (!admin) return <Login onDone={setAdmin} />
 
   const follow = event => {

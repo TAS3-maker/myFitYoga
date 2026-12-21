@@ -1,0 +1,17 @@
+.loading-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+}
+.loading-spinner {
+  flex: none;
+  width: .95em;
+  height: .95em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loading-spinner { animation: loading-spin .7s linear infinite; }
+}
+@keyframes loading-spin { to { transform: rotate(360deg); } }

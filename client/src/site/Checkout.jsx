@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import Loading from '../Loading'
 import { states } from '../../../server/payment-validation.js'
 
 let loading
@@ -131,7 +132,7 @@ export default function Checkout({ plan, batches, close }) {
           {errors[key] && <span role="alert" className="text-red-700">{errors[key]}</span>}
         </label>)}</fieldset>
       <footer className="sticky bottom-0 grid gap-2 border-t bg-white p-4"><p role="status">{message}</p><div className="flex items-center justify-between">
-        <strong>₹{plan.price.toLocaleString('en-IN')}</strong>{!complete && <button disabled={busy} className="shine rounded-xl bg-brand px-5 py-3 text-white">{busy ? 'Please wait…' : pending ? 'Check payment status' : 'Proceed to Pay'}</button>}</div></footer>
+        <strong>₹{plan.price.toLocaleString('en-IN')}</strong>{!complete && <button disabled={busy} className="shine rounded-xl bg-brand px-5 py-3 text-white">{busy ? <Loading>{pending ? 'Checking payment…' : 'Preparing checkout…'}</Loading> : pending ? 'Check payment status' : 'Proceed to Pay'}</button>}</div></footer>
     </form></dialog>
 }
 
