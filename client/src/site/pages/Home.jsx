@@ -15,9 +15,9 @@ function HeroPanel({ panel, women }) {
       ? 'rounded-tl-[25%] from-[#f8cee0]/35 to-[#f8cee0]/60'
       : 'rounded-tr-[25%] from-[#d3e4f0]/35 to-[#d3e4f0]/60'}`}>
       <div className={`absolute top-[8%] z-10 w-[40%] ${women ? 'right-[4%]' : 'left-[5%]'}`}>
-        <p className={`inline-flex h-[7.5cqw] items-center gap-[1.5cqw] whitespace-nowrap rounded-full pr-[3cqw] pl-[1cqw] text-[2.7cqw] font-medium text-white ${women ? 'bg-pink' : 'bg-[#0b3d91]'}`}>
+        <a href={women ? '#live-women' : '#live-men'} className={`inline-flex h-[7.5cqw] items-center gap-[1.5cqw] whitespace-nowrap rounded-full pr-[3cqw] pl-[1cqw] text-[2.7cqw] font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 ${women ? 'bg-pink' : 'bg-[#0b3d91]'}`}>
           <span className="rounded-full bg-white p-px"><img src={panel.badgeIcon} alt="" width="30" height="30" className="size-[5.3cqw]" /></span>{panel.badge}
-        </p>
+        </a>
         <h2 className={`mt-[3cqw] font-playfair text-[7.8cqw] leading-[1.12] font-bold ${colour}`}>
           {panel.title.map(line => <span key={line} className="block">{line}</span>)}
         </h2>
@@ -96,10 +96,10 @@ function ProgrammeCard({ card, women, narrow }) {
   )
 }
 
-function ProgrammeGroup({ group, women }) {
+function ProgrammeGroup({ group, women, id }) {
   const narrow = group.cards.length === 2
   return (
-    <div className={`relative mt-[30px] rounded-[40px] px-2.5 pt-2.5 pb-[21px] ${women ? 'bg-rose' : 'bg-ice'}`}>
+    <div id={id} className={`relative mt-[30px] scroll-mt-28 rounded-[40px] px-2.5 pt-2.5 pb-[21px] ${women ? 'bg-rose' : 'bg-ice'}`}>
       <div className="mx-auto flex max-w-[1110px] flex-wrap items-center justify-between gap-x-5 px-2.5 pb-5 text-left md:min-h-[69px] md:flex-nowrap md:px-0 md:pb-[5px]">
         <div className="flex items-center gap-2.5">
           <Photo src={group.icon} width="56" height="56" className="size-9 md:size-14" />
@@ -123,8 +123,8 @@ function Programmes({ section, id }) {
       <h2 className={`mx-auto mt-2.5 max-w-[800px] ${heading}`}>{section.title} <span className="text-brand md:inline-block">{section.titleAccent}</span></h2>
       <p className={`${lead} max-md:text-base max-md:leading-[29px]`}>{section.description}</p>
       <div className="mx-auto -mt-2.5 max-w-[1140px] md:mt-0">
-        <ProgrammeGroup group={section.men} />
-        <ProgrammeGroup group={section.women} women />
+        <ProgrammeGroup group={section.men} id={`${id}-men`} />
+        <ProgrammeGroup group={section.women} id={`${id}-women`} women />
       </div>
     </section>
   )
