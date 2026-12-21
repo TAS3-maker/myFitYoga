@@ -12,12 +12,14 @@ export default function Notifications() {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
+  const [page, setPage] = useState(1)
+  const [refreshVersion, setRefreshVersion] = useState(0)
 
   useEffect(() => {
     let active = true
     async function refresh() {
       try {
-        const next = await api('/push')
+        const next = await api('/push?page=' + page)
         if (active) setData(next)
       } catch (error) {
         if (active) setError(error.message)
@@ -26,7 +28,7 @@ export default function Notifications() {
     refresh()
     const timer = setInterval(refresh, 5000)
     return () => { active = false; clearInterval(timer) }
-  }, [])
+  }, [page, refreshVersion])
 
   function field(name) {
     return { value: form[name], onChange: event => setForm({ ...form, [name]: event.target.value }) }
@@ -43,7 +45,7 @@ export default function Notifications() {
       await api('/push', { method: 'POST', body: { ...form, scheduledAt, daily } })
       setForm(initial)
       setNotice(daily ? 'Daily notification scheduled.' : scheduledAt ? 'Notification scheduled.' : 'Notification queued for sending.')
-      setData(await api('/push'))
+      setRefreshVersion(version => version + 1)
     } catch (error) {
       setError(error.message)
     } finally {
@@ -58,7 +60,23 @@ export default function Notifications() {
     try {
       await api('/push/' + campaign._id, { method: 'DELETE' })
       setNotice(campaign.daily?.timeZone ? 'Daily schedule stopped.' : 'Notification cancelled.')
-      setData(await api('/push'))
+      setRefreshVersion(version => version + 1)
+    } catch (error) {
+      setError(error.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function clearHistory() {
+    setBusy(true)
+    setNotice('')
+    setError('')
+    try {
+      const { cleared } = await api('/push/history', { method: 'DELETE' })
+      setNotice(cleared === 1 ? '1 history entry cleared.' : `${cleared} history entries cleared.`)
+      setPage(1)
+      setRefreshVersion(version => version + 1)
     } catch (error) {
       setError(error.message)
     } finally {
@@ -92,9 +110,31 @@ export default function Notifications() {
       </button>
     </form>
 
-    <h2 className="mt-8 mb-3 text-lg font-semibold">Notification history</h2>
-    {data && (data.campaigns.length ? <ul className="panel divide-y divide-line">
-      {data.campaigns.map(campaign => <li key={campaign._id} className="grid gap-3 p-4 sm:grid-cols-[1fr_auto]">
+    {data?.active.length > 0 && <section className="mt-8" aria-labelledby="active-notifications">
+      <h2 id="active-notifications" className="mb-3 text-lg font-semibold">Active notifications</h2>
+      <CampaignList campaigns={data.active} busy={busy} onCancel={cancel} />
+    </section>}
+
+    <section className="mt-8" aria-labelledby="notification-history">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 id="notification-history" className="text-lg font-semibold">Notification history</h2>
+        <button type="button" className="button-plain" disabled={busy || !data?.total} onClick={clearHistory}>Clear history</button>
+      </div>
+      {data && (data.history.length
+        ? <CampaignList campaigns={data.history} />
+        : <p className="panel p-4 text-soft">No completed or cancelled notifications.</p>)}
+      {data?.pages > 1 && <nav aria-label="Notification history pages" className="mt-3 flex flex-wrap items-center justify-end gap-3">
+        <button type="button" className="button-plain" disabled={data.page === 1} onClick={() => setPage(data.page - 1)}>Previous</button>
+        <span aria-live="polite" className="text-sm text-soft">Page {data.page} of {data.pages}</span>
+        <button type="button" className="button-plain" disabled={data.page === data.pages} onClick={() => setPage(data.page + 1)}>Next</button>
+      </nav>}
+    </section>
+  </>
+}
+
+function CampaignList({ campaigns, busy, onCancel }) {
+  return <ul className="panel divide-y divide-line">
+      {campaigns.map(campaign => <li key={campaign._id} className="grid gap-3 p-4 sm:grid-cols-[1fr_auto]">
         <div className="min-w-0 wrap-break-word">
           <h3 className="font-semibold">{campaign.title}</h3>
           <p className="text-soft">{campaign.body}</p>
@@ -111,12 +151,11 @@ export default function Notifications() {
         </div>
         <div className="flex items-center gap-3">
           <span className="rounded-full bg-blush px-3 py-1 text-xs capitalize text-brand">{campaign.status}</span>
-          {(campaign.status === 'scheduled' || (campaign.status === 'sending' && campaign.daily?.timeZone && !campaign.repeatStoppedAt)) &&
-            <button type="button" className="button-plain" disabled={busy} onClick={() => cancel(campaign)}>
+          {onCancel && (campaign.status === 'scheduled' || (campaign.status === 'sending' && campaign.daily?.timeZone && !campaign.repeatStoppedAt)) &&
+            <button type="button" className="button-plain" disabled={busy} onClick={() => onCancel(campaign)}>
               {campaign.daily?.timeZone ? 'Stop repeating' : 'Cancel'}
             </button>}
         </div>
       </li>)}
-    </ul> : <p className="panel p-4 text-soft">No notifications yet.</p>)}
-  </>
+    </ul>
 }

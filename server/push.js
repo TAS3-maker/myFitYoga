@@ -25,6 +25,7 @@ const campaignSchema = new Schema({
   failed: { type: Number, default: 0 },
   daily: { timeZone: String, time: String },
   repeatStoppedAt: Date,
+  historyClearedAt: Date,
   lastRun: {
     finishedAt: Date,
     accepted: Number,
@@ -33,6 +34,7 @@ const campaignSchema = new Schema({
   },
 }, { timestamps: true })
 campaignSchema.index({ status: 1, scheduledAt: 1 })
+campaignSchema.index({ status: 1, historyClearedAt: 1, createdAt: -1, _id: -1 })
 const Campaign = mongoose.model('PushCampaign', campaignSchema)
 
 const providers = [
@@ -76,13 +78,26 @@ export async function unsubscribePush(request, response) {
   response.status(204).end()
 }
 
-export async function listPush(_request, response) {
-  const [subscribers, active, history] = await Promise.all([
+const historyFilter = { status: { $in: ['finished', 'cancelled'] }, historyClearedAt: null }
+const historyPageSize = 10
+
+export async function listPush(request, response) {
+  const requestedPage = Number(request.query.page)
+  const [subscribers, active, total] = await Promise.all([
     Subscription.countDocuments(),
-    Campaign.find({ status: { $in: ['scheduled', 'sending'] } }).select('-cursor -leaseUntil').sort({ scheduledAt: 1 }).lean(),
-    Campaign.find({ status: { $in: ['finished', 'cancelled'] } }).select('-cursor -leaseUntil').sort({ createdAt: -1 }).limit(50).lean(),
+    Campaign.find({ status: { $in: ['scheduled', 'sending'] } }).select('-cursor -leaseUntil').sort({ scheduledAt: 1, _id: 1 }).lean(),
+    Campaign.countDocuments(historyFilter),
   ])
-  response.json({ configured: Boolean(details()), subscribers, campaigns: [...active, ...history] })
+  const pages = Math.max(1, Math.ceil(total / historyPageSize))
+  const page = Number.isSafeInteger(requestedPage) ? Math.max(1, Math.min(requestedPage, pages)) : 1
+  const history = await Campaign.find(historyFilter).select('-cursor -leaseUntil').sort({ createdAt: -1, _id: -1 })
+    .skip((page - 1) * historyPageSize).limit(historyPageSize).lean()
+  response.json({ configured: Boolean(details()), subscribers, active, history, page, pages, total })
+}
+
+export async function archivePushHistory() {
+  const result = await Campaign.updateMany(historyFilter, { $set: { historyClearedAt: new Date() } })
+  return result.modifiedCount
 }
 
 function isSitePath(value) {
