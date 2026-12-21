@@ -22,10 +22,27 @@ export default {
 
 export const femaleQuiz = {
   slug: 'quiz-female', type: 'quiz', name: 'Women’s Wellness Quiz',
-  seo: { title: 'Women’s Wellness Quiz | MyFitYoga', description: 'The MyFitYoga women’s wellness assessment is coming soon.' },
+  seo: { title: 'Women’s Wellness Quiz | MyFitYoga', description: 'Explore personalised yoga guidance for menstrual wellness, pregnancy, fitness and menopause.' },
   content: {
-    comingSoonTitle: 'Women’s Wellness Assessment Coming Soon!',
-    comingSoonDescription: 'We’re working on something especially for you. Stay tuned!',
-    button: 'Back to Home',
+    quizTitle: 'MyFitYoga – Women’s Wellness Quiz',
+    image: '/media/quiz/women-wellness.webp',
+    imageAlt: 'A woman seated on a yoga mat with her hands over her chest and abdomen',
+    titleStart: 'Kya aap apni',
+    titleAccent: 'women’s health',
+    titleEnd: 'ko lekar unsure hain?',
+    subtitle: 'Take the 2-Minute Quiz',
+    description: 'PCOS, period pain, weight changes ya hormonal health?',
+    button: 'Take Quiz Now',
+    resultTitle: 'Start with a 1:1 Consultation',
+    resultButton: 'Click Here To Pay',
+    recommendations: [
+      'Discuss your PCOS / PCOD concerns and wellness goals with a yoga instructor.',
+      'Explore gentle movement and relaxation with guidance tailored to your menstrual wellness goals.',
+      'Discuss gentle prenatal yoga with an instructor who can work within your healthcare provider’s advice.',
+      'Explore a yoga routine that fits your activity level and healthy weight management goals.',
+      'Discuss a yoga routine focused on the movement, strength and relaxation goals you chose.',
+      'Start with a yoga consultation to choose a routine that fits your wellness goals.',
+    ],
+    prenatalCheck: 'Check with your healthcare provider before starting prenatal yoga. Share any activity restrictions with your instructor.',
   },
 }

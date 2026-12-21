@@ -1,4 +1,4 @@
-import { A, F, SITE } from './cdn.js'
+import { A, F } from './cdn.js'
 import { cards, coursePath, femaleIcon, instagram, maleIcon } from './shared.js'
 
 const mountains = `${F}6b09689497aa287f935294cb/frame-2147224482-1.png`
@@ -211,8 +211,8 @@ export default {
       title: 'Your health journey starts today.',
       description: "Whether you're looking to lose weight, reduce stress, recover from pain, or simply build a healthier lifestyle — YOGASATU has a program designed for you.",
       buttons: [
-        { label: 'Take Free Assessment', href: `${SITE}/quiz` },
-        { label: 'Take Free Assessment', href: `${SITE}/quiz` },
+        { label: 'Take Quiz Now', href: '/quiz-female' },
+        { label: 'Take the Men’s Quiz', href: '/quiz' },
       ],
       points: ['Beginner Friendly', 'Flexible Timings', 'Expert Teachers', 'WhatsApp Support'],
     },

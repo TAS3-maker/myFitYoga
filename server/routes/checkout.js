@@ -4,7 +4,7 @@ import { rateLimit } from 'express-rate-limit'
 import Razorpay from 'razorpay'
 import { Buyer, CheckoutOrder, PaymentAttempt, WebhookDelivery } from '../payment-models.js'
 import { Page } from '../models.js'
-import { quizPlan } from '../content/quiz.js'
+import quiz, { femaleQuiz, quizPlan } from '../content/quiz.js'
 import { defaultPages } from '../content/index.js'
 import { allPlans, upgradePricing } from '../checkout-catalog.js'
 import { clean, customerFields } from '../payment-validation.js'
@@ -28,7 +28,7 @@ const summary = order => ({ order_id: order.gatewayOrder, amount: order.amount, 
   key: process.env.RAZORPAY_KEY_ID, description: order.planName, ...paymentStatus(order) })
 
 async function resolvePlan(page, planId, classTime) {
-  if (page === 'quiz' && planId === quizPlan.planId && classTime === 'Self-paced') return quizPlan
+  if ((page === quiz.slug || page === femaleQuiz.slug) && planId === quizPlan.planId && classTime === 'Self-paced') return quizPlan
   const template = defaultPages.find(item => item.slug === page && item.type === 'condition')
   if (!template) throw fail(400, 'Please refresh and select an available plan and class.')
   const saved = await Page.findOneAndUpdate(

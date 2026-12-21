@@ -5,17 +5,18 @@ import { useSite } from '../context'
 import Icon from '../Icon'
 import quiz, { quizPlan } from '../../../../server/content/quiz.js'
 import { intro, timingMarried, timingUnmarried, erectionMarried, erectionUnmarried, staminaMarried, staminaUnmarried } from './quizQuestions'
+import { womenBranch, womenIntro } from './womenQuizQuestions'
 
 const branches = [[timingMarried, timingUnmarried], [erectionMarried, erectionUnmarried], [staminaMarried, staminaUnmarried]]
 const action = 'inline-flex rounded-full bg-brand px-7 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand'
 
-function Banner({ concern, image, logo }) {
+function Banner({ concern, image, logo, title }) {
   if (image) return <img src={image} alt={concern} width="624" height="351" className="block h-auto w-full" />
 
   return <div className="relative bg-linear-to-r from-[#ffd1e8] to-[#fff1f8] p-5 md:p-8">
     <img src={logo} alt="MyFitYoga" className="ml-auto w-20 rounded-full bg-white p-2" />
-    <h2 className="max-w-lg font-inter text-3xl font-bold text-brand md:text-5xl">{concern || 'Take the 2-Minute Quiz'}</h2>
-    {!concern && <>
+    <h2 className="max-w-lg font-inter text-3xl font-bold text-brand md:text-5xl">{concern || title || 'Take the 2-Minute Quiz'}</h2>
+    {!concern && !title && <>
       <p className="mt-4 text-lg">Get clarity and find the right solution with yoga</p>
       <div className="mt-5 grid grid-cols-2 gap-3">
         <div className="rounded-lg border border-brand/40 bg-white p-3 text-xs"><strong className="block text-2xl text-brand">650</strong> Men identified their concern was a myth</div>
@@ -25,20 +26,9 @@ function Banner({ concern, image, logo }) {
   </div>
 }
 
-function ComingSoon({ content }) {
-  return <><SiteHeader /><main className="quiz-landing px-5 py-16"><div className="mx-auto max-w-2xl rounded-3xl bg-linear-to-br from-[#ffd1e8] to-white px-6 py-12 text-center">
-    <h2 className="text-3xl font-bold text-brand">{content.comingSoonTitle}</h2>
-    <p className="my-5">{content.comingSoonDescription}</p>
-    <a href="/" className={action}>{content.button}</a>
-  </div></main><SiteFooter /></>
-}
-
 export default function Quiz({ content }) {
-  return content.comingSoonTitle ? <ComingSoon content={content} /> : <MaleQuiz content={content} />
-}
-
-function MaleQuiz({ content }) {
-  const landing = { ...quiz.content, ...content }
+  const female = Boolean(content.quizTitle)
+  const landing = female ? content : { ...quiz.content, ...content }
   const concernImages = { ...quiz.content.concernImages, ...content.concernImages }
   const { settings } = useSite()
   const dialog = useRef(null)
@@ -48,11 +38,14 @@ function MaleQuiz({ content }) {
   const [step, setStep] = useState(0)
   const [answers, setAnswers] = useState({})
   const [error, setError] = useState(false)
-  const branch = branches[answers[0]]?.[answers[1]] ?? []
-  const questions = [...intro, ...branch]
+  const openingQuestions = female ? womenIntro : intro
+  const branch = female ? womenBranch(answers[0], answers[1]) : branches[answers[0]]?.[answers[1]] ?? []
+  const questions = [...openingQuestions, ...branch]
+  const questionCount = female && !branch.length ? womenIntro.length + womenBranch(0, 0).length : questions.length
   const question = questions[step]
-  const concern = step >= 1 ? intro[0].options[answers[0]] : null
-  const concernImage = concern && concernImages[['timing', 'erection', 'stamina'][answers[0]]]
+  const concern = step >= 1 ? openingQuestions[0].options[answers[0]] : null
+  const concernImage = !female && concern && concernImages[['timing', 'erection', 'stamina'][answers[0]]]
+  const checkPrenatal = female && answers[0] === 2 && (answers[2] !== 0 || answers[4] !== 0 || answers[6] !== 1)
 
   useEffect(() => {
     const modal = dialog.current
@@ -80,7 +73,7 @@ function MaleQuiz({ content }) {
           </h1>
           <p className="mt-6 text-xl font-semibold text-brand">{landing.subtitle}</p>
           <p className="mt-2.5 text-lg text-body md:text-xl">{landing.description}</p>
-          <div className="mt-5 grid grid-cols-2 gap-3 md:gap-5">
+          {!female && <div className="mt-5 grid grid-cols-2 gap-3 md:gap-5">
             <div className="rounded-[30px] border border-pink bg-white/35 px-4 py-4">
               <div className="flex items-center gap-3 font-bold text-pink"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#fbd4e5]"><Icon name="person" /></span><strong className="text-3xl md:text-5xl">650</strong></div>
               <p className="mt-4 text-xs leading-5 text-body">Men identified they were <strong className="text-brand">not suffering</strong> — it was just a myth</p>
@@ -89,12 +82,12 @@ function MaleQuiz({ content }) {
               <div className="flex items-center gap-3 font-bold text-[#32c52c]"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#d7f4e4] text-green-700"><Icon name="check" /></span><strong className="text-3xl md:text-5xl">430</strong></div>
               <p className="mt-4 text-xs leading-5 text-body">Men cured their problem after this</p>
             </div>
-          </div>
+          </div>}
           <button type="button" className="pill-shadow mt-7 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-brand px-5 font-bold text-white" onClick={() => setOpen(true)}>
             {step ? 'Continue Quiz' : landing.button} <Icon name="arrowRight" />
           </button>
         </div>
-        <img src={landing.image} alt={landing.imageAlt} width="529" height="468" fetchPriority="high" className="w-full rounded-[30px]" />
+        <img src={landing.image} alt={landing.imageAlt} width={female ? 598 : 529} height={female ? 411 : 468} fetchPriority="high" className="w-full rounded-[30px]" />
       </div>
     </main>
     <SiteFooter />
@@ -103,10 +96,10 @@ function MaleQuiz({ content }) {
       <button type="button" aria-label="Close quiz" className="sticky top-0 z-10 ml-auto flex size-9 items-center justify-center rounded-full bg-black text-xl text-white" onClick={() => setOpen(false)}>×</button>
       <div key={step} className="quiz-step overflow-hidden rounded-2xl bg-[#ffedf5] shadow-lg motion-safe:animate-[quiz-in_.22s_ease-out]">
         {question ? <>
-          <Banner concern={concern} image={concernImage} logo={settings.logo} />
+          <Banner concern={concern} image={concernImage} logo={settings.logo} title={landing.quizTitle} />
           <div className="space-y-3 p-5">
-            <div className="flex items-center gap-3 text-sm text-brand"><span>{step + 1} of {questions.length}</span><progress aria-label="Quiz progress" value={step + 1} max={questions.length} className="flex-1 accent-brand" /></div>
-            <h3 ref={heading} tabIndex={-1} id="quiz-question" className="font-semibold text-slate-700">{question.label && question.label + '. '}{question.prompt}</h3>
+            <div className="flex items-center gap-3 text-sm text-brand"><span>{step + 1} of {questionCount}</span><progress aria-label="Quiz progress" value={step + 1} max={questionCount} className="flex-1 accent-brand" /></div>
+            <h3 ref={heading} tabIndex={-1} id="quiz-question" className="font-semibold text-slate-700">{female ? `Q${step + 1}. ` : question.label && question.label + '. '}{question.prompt}</h3>
             {step === 0 ? <div role="radiogroup" aria-labelledby="quiz-question" className="grid gap-2">
               {question.options.map((option, i) => <label key={option} className="flex cursor-pointer gap-3 rounded-lg px-2 py-1 hover:bg-white/70"><input type="radio" name="quiz-answer" checked={answers[step] === i} onChange={() => select(i)} className="accent-brand" />{option}</label>)}
             </div> : <select aria-labelledby="quiz-question" aria-invalid={error} value={answers[step] ?? ''} onChange={event => select(Number(event.target.value))} className="w-full rounded-lg border border-brand/40 bg-white p-3">
@@ -121,10 +114,14 @@ function MaleQuiz({ content }) {
           </div>
         </> : <div className="rounded-3xl bg-linear-to-br from-[#ffc2d5] via-[#ffe7ef] to-[#ffc2d5] px-6 py-12 text-center">
           <span aria-hidden="true" className="text-4xl">🧘</span>
-          <h2 ref={heading} tabIndex={-1} className="my-6 text-2xl font-bold text-[#795d43]">We Recommend You Starting With a 1:1 Consultation</h2>
-          <p>Get a Personalised Consultation with a Men’s Wellness Specialist Today.</p>
+          <h2 ref={heading} tabIndex={-1} className="my-6 text-2xl font-bold text-[#795d43]">
+            {female ? landing.resultTitle : 'We Recommend You Starting With a 1:1 Consultation'}
+          </h2>
+          <p>{female
+            ? (checkPrenatal ? landing.prenatalCheck : landing.recommendations[answers[0]])
+            : 'Get a Personalised Consultation with a Men’s Wellness Specialist Today.'}</p>
           <p className="my-8 font-bold text-green-800">Special Offer: Get your consultation for just ₹{quizPlan.price}.</p>
-          <button type="button" className={action} onClick={() => setPay(true)}>Click Here To Pay</button>
+          <button type="button" className={action} onClick={() => setPay(true)}>{female ? landing.resultButton : 'Click Here To Pay'}</button>
           <button type="button" className="mx-auto mt-4 block text-brand" onClick={() => setStep(step - 1)}>← Back</button>
         </div>}
       </div>

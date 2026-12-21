@@ -56,6 +56,14 @@ export async function getPage(slug) {
       if (saved.content.image === '/quiz/consultation.webp') saved.content.image = defaults.image
     }
   }
+  if (saved?.slug === 'quiz-female') {
+    const defaults = defaultPage(slug)
+    if (saved.content.comingSoonTitle) return { ...saved, seo: defaults.seo, content: defaults.content }
+    delete saved.content.resultHref
+    if (saved.content.button === 'Find Your Yoga Programme') saved.content.button = defaults.content.button
+    if (saved.content.resultTitle === 'Your recommended starting point') saved.content.resultTitle = defaults.content.resultTitle
+    if (saved.content.resultButton === 'Explore Women’s Consultation') saved.content.resultButton = defaults.content.resultButton
+  }
   if (saved?.type === 'programme') return defaultPage(slug) ?? null
   if (saved?.slug === 'consultation') {
     const defaults = defaultPage(slug).content
@@ -75,6 +83,12 @@ export async function getPage(slug) {
     }
   }
   if (saved?.type === 'home') {
+    const quizButtons = defaultPage(slug).content.startToday.buttons
+    saved.content.startToday.buttons = saved.content.startToday.buttons.map((button, index) =>
+      button.label === 'Take Free Assessment' && ['/quiz', 'https://www.myfityoga.com/quiz'].includes(button.href)
+        ? quizButtons[index] ?? button
+        : button,
+    )
     const men = saved.content.hero.men
     if (men.image === 'https://files.leadconnectorhq.com/file/6b22634f96391cdf191cd534/07111f83-6838-4c4b-93fc-986c6ab63cfd.png') {
       men.image = defaultPage(slug).content.hero.men.image
