@@ -3,6 +3,24 @@ import { useSite } from './context'
 import Icon from './Icon'
 import { Photo } from './media'
 
+function QuizNav({ item, mobile, onNavigate }) {
+  return <details className="relative" onPointerEnter={event => {
+    if (!mobile && event.pointerType === 'mouse') event.currentTarget.open = true
+  }} onPointerLeave={event => {
+    if (!mobile && event.pointerType === 'mouse' && !event.currentTarget.contains(document.activeElement)) event.currentTarget.open = false
+  }} onBlur={event => {
+    if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false
+  }}>
+    <summary className={`cursor-pointer list-none hover:text-pink ${mobile ? 'border-b border-[#f0f0f0] py-3 text-[15px] font-medium' : 'px-2.5 py-[5px] text-sm leading-5'}`}>
+      {item.label} <span aria-hidden="true">▾</span>
+    </summary>
+    <div className={mobile ? 'pb-2 pl-4' : 'absolute left-0 top-full z-10 min-w-28 rounded-lg bg-white p-1 shadow-lg'}>
+      <a href={item.href} onClick={onNavigate} className="block rounded px-3 py-2 text-sm hover:bg-rose">Male</a>
+      <a href="/quiz-female" onClick={onNavigate} className="block rounded px-3 py-2 text-sm hover:bg-rose">Female</a>
+    </div>
+  </details>
+}
+
 /** Header and footer shared by the Home and Live Classes pages. */
 export function SiteHeader() {
   const { settings, openPopup, track } = useSite()
@@ -15,7 +33,7 @@ export function SiteHeader() {
         </a>
         <div className="hidden items-center lg:flex">
           <nav aria-label="Main" className="mr-[30px] flex">
-            {settings.nav.map(item => (
+            {settings.nav.map(item => item.href === '/quiz' ? <QuizNav key={item.label} item={item} /> : (
               <a key={item.label} href={item.href} className="px-2.5 py-[5px] text-sm leading-5 text-[#2c2c2c] hover:text-pink">{item.label}</a>
             ))}
           </nav>
@@ -35,7 +53,7 @@ export function SiteHeader() {
       </div>
       <div id="mobile-menu" hidden={!open} className="absolute inset-x-2.5 border-t border-[#eee] bg-white px-3.5 pb-3.5 shadow-lg lg:hidden">
         <nav aria-label="Mobile">
-          {settings.nav.map(item => (
+          {settings.nav.map(item => item.href === '/quiz' ? <QuizNav key={item.label} item={item} mobile onNavigate={() => setOpen(false)} /> : (
             <a key={item.label} href={item.href} onClick={() => setOpen(false)} className="block border-b border-[#f0f0f0] py-3 text-[15px] font-medium text-[#333]">{item.label}</a>
           ))}
         </nav>

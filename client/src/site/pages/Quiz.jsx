@@ -8,7 +8,6 @@ import { intro, timingMarried, timingUnmarried, erectionMarried, erectionUnmarri
 
 const branches = [[timingMarried, timingUnmarried], [erectionMarried, erectionUnmarried], [staminaMarried, staminaUnmarried]]
 const action = 'inline-flex rounded-full bg-brand px-7 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand'
-const genderQuestion = { prompt: 'Select your gender', options: ['Male', 'Female'] }
 
 function Banner({ concern, image, logo }) {
   if (image) return <img src={image} alt={concern} width="624" height="351" className="block h-auto w-full" />
@@ -26,15 +25,19 @@ function Banner({ concern, image, logo }) {
   </div>
 }
 
-function ComingSoon() {
-  return <div className="rounded-3xl bg-linear-to-br from-[#ffd1e8] to-white px-6 py-12 text-center">
-    <h2 className="text-3xl font-bold text-brand">Women’s Wellness Assessment Coming Soon!</h2>
-    <p className="my-5">We’re working on something especially for you. Stay tuned!</p>
-    <a href="/" className={action}>Back to Home</a>
-  </div>
+function ComingSoon({ content }) {
+  return <><SiteHeader /><main className="quiz-landing px-5 py-16"><div className="mx-auto max-w-2xl rounded-3xl bg-linear-to-br from-[#ffd1e8] to-white px-6 py-12 text-center">
+    <h2 className="text-3xl font-bold text-brand">{content.comingSoonTitle}</h2>
+    <p className="my-5">{content.comingSoonDescription}</p>
+    <a href="/" className={action}>{content.button}</a>
+  </div></main><SiteFooter /></>
 }
 
 export default function Quiz({ content }) {
+  return content.comingSoonTitle ? <ComingSoon content={content} /> : <MaleQuiz content={content} />
+}
+
+function MaleQuiz({ content }) {
   const landing = { ...quiz.content, ...content }
   const concernImages = { ...quiz.content.concernImages, ...content.concernImages }
   const { settings } = useSite()
@@ -45,12 +48,11 @@ export default function Quiz({ content }) {
   const [step, setStep] = useState(0)
   const [answers, setAnswers] = useState({})
   const [error, setError] = useState(false)
-  const branch = branches[answers[1]]?.[answers[2]] ?? []
-  const questions = [genderQuestion, ...intro, ...branch]
+  const branch = branches[answers[0]]?.[answers[1]] ?? []
+  const questions = [...intro, ...branch]
   const question = questions[step]
-  const female = answers[0] === 1 && step > 0
-  const concern = step >= 2 ? intro[0].options[answers[1]] : null
-  const concernImage = concern && concernImages[['timing', 'erection', 'stamina'][answers[1]]]
+  const concern = step >= 1 ? intro[0].options[answers[0]] : null
+  const concernImage = concern && concernImages[['timing', 'erection', 'stamina'][answers[0]]]
 
   useEffect(() => {
     const modal = dialog.current
@@ -62,7 +64,7 @@ export default function Quiz({ content }) {
   function select(index) {
     if (answers[step] === index) return
     setAnswers(previous => ({
-      ...(step <= 2 ? Object.fromEntries(Object.entries(previous).filter(([key]) => Number(key) < step)) : previous),
+      ...(step <= 1 ? Object.fromEntries(Object.entries(previous).filter(([key]) => Number(key) < step)) : previous),
       [step]: index,
     }))
     setError(false)
@@ -100,12 +102,12 @@ export default function Quiz({ content }) {
       className="fixed inset-0 m-auto max-h-[94dvh] w-[min(95vw,720px)] overflow-y-auto rounded-[30px] border-4 border-brand bg-[#ffedf5] p-3 shadow-xl backdrop:bg-black/55 md:p-6">
       <button type="button" aria-label="Close quiz" className="sticky top-0 z-10 ml-auto flex size-9 items-center justify-center rounded-full bg-black text-xl text-white" onClick={() => setOpen(false)}>×</button>
       <div key={step} className="quiz-step overflow-hidden rounded-2xl bg-[#ffedf5] shadow-lg motion-safe:animate-[quiz-in_.22s_ease-out]">
-        {female ? <ComingSoon /> : question ? <>
+        {question ? <>
           <Banner concern={concern} image={concernImage} logo={settings.logo} />
           <div className="space-y-3 p-5">
-            {step > 0 && <div className="flex items-center gap-3 text-sm text-brand"><span>{step} of {questions.length - 1}</span><progress aria-label="Quiz progress" value={step} max={questions.length - 1} className="flex-1 accent-brand" /></div>}
+            <div className="flex items-center gap-3 text-sm text-brand"><span>{step + 1} of {questions.length}</span><progress aria-label="Quiz progress" value={step + 1} max={questions.length} className="flex-1 accent-brand" /></div>
             <h3 ref={heading} tabIndex={-1} id="quiz-question" className="font-semibold text-slate-700">{question.label && question.label + '. '}{question.prompt}</h3>
-            {step <= 1 ? <div role="radiogroup" aria-labelledby="quiz-question" className="grid gap-2">
+            {step === 0 ? <div role="radiogroup" aria-labelledby="quiz-question" className="grid gap-2">
               {question.options.map((option, i) => <label key={option} className="flex cursor-pointer gap-3 rounded-lg px-2 py-1 hover:bg-white/70"><input type="radio" name="quiz-answer" checked={answers[step] === i} onChange={() => select(i)} className="accent-brand" />{option}</label>)}
             </div> : <select aria-labelledby="quiz-question" aria-invalid={error} value={answers[step] ?? ''} onChange={event => select(Number(event.target.value))} className="w-full rounded-lg border border-brand/40 bg-white p-3">
               <option value="" disabled>Select an option</option>

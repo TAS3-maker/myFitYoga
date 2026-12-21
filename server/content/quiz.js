@@ -19,3 +19,13 @@ export default {
     button: 'Take the Quiz Now',
   },
 }
+
+export const femaleQuiz = {
+  slug: 'quiz-female', type: 'quiz', name: 'Women’s Wellness Quiz',
+  seo: { title: 'Women’s Wellness Quiz | MyFitYoga', description: 'The MyFitYoga women’s wellness assessment is coming soon.' },
+  content: {
+    comingSoonTitle: 'Women’s Wellness Assessment Coming Soon!',
+    comingSoonDescription: 'We’re working on something especially for you. Stay tuned!',
+    button: 'Back to Home',
+  },
+}
