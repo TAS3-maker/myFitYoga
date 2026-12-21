@@ -41,11 +41,14 @@ export default function Quiz({ content }) {
   const openingQuestions = female ? womenIntro : intro
   const branch = female ? womenBranch(answers[0], answers[1]) : branches[answers[0]]?.[answers[1]] ?? []
   const questions = [...openingQuestions, ...branch]
-  const questionCount = female && !branch.length ? womenIntro.length + womenBranch(0, 0).length : questions.length
+  const prenatal = female && answers[0] === 2
+  const totalQuestions = female && !branch.length ? womenIntro.length + womenBranch(0, 0).length : questions.length
+  const questionCount = totalQuestions - Number(prenatal)
+  const questionNumber = step + 1 - Number(prenatal && step >= 2)
   const question = questions[step]
   const concern = step >= 1 ? openingQuestions[0].options[answers[0]] : null
   const concernImage = !female && concern && concernImages[['timing', 'erection', 'stamina'][answers[0]]]
-  const checkPrenatal = female && answers[0] === 2 && (answers[2] !== 0 || answers[4] !== 0 || answers[6] !== 1)
+  const checkPrenatal = prenatal && (answers[2] !== 0 || answers[4] !== 0 || answers[6] !== 1)
 
   useEffect(() => {
     const modal = dialog.current
@@ -61,6 +64,19 @@ export default function Quiz({ content }) {
       [step]: index,
     }))
     setError(false)
+  }
+
+  function next() {
+    if (answers[step] === undefined) {
+      setError(true)
+      return
+    }
+    setStep(prenatal && step === 0 ? 2 : step + 1)
+  }
+
+  function back() {
+    setError(false)
+    setStep(prenatal && step === 2 ? 0 : step - 1)
   }
 
   return <div className="font-poppins">
@@ -98,8 +114,8 @@ export default function Quiz({ content }) {
         {question ? <>
           <Banner concern={concern} image={concernImage} logo={settings.logo} title={landing.quizTitle} />
           <div className="space-y-3 p-5">
-            <div className="flex items-center gap-3 text-sm text-brand"><span>{step + 1} of {questionCount}</span><progress aria-label="Quiz progress" value={step + 1} max={questionCount} className="flex-1 accent-brand" /></div>
-            <h3 ref={heading} tabIndex={-1} id="quiz-question" className="font-semibold text-slate-700">{female ? `Q${step + 1}. ` : question.label && question.label + '. '}{question.prompt}</h3>
+            <div className="flex items-center gap-3 text-sm text-brand"><span>{questionNumber} of {questionCount}</span><progress aria-label="Quiz progress" value={questionNumber} max={questionCount} className="flex-1 accent-brand" /></div>
+            <h3 ref={heading} tabIndex={-1} id="quiz-question" className="font-semibold text-slate-700">{female ? `Q${questionNumber}. ` : question.label && question.label + '. '}{question.prompt}</h3>
             {step === 0 ? <div role="radiogroup" aria-labelledby="quiz-question" className="grid gap-2">
               {question.options.map((option, i) => <label key={option} className="flex cursor-pointer gap-3 rounded-lg px-2 py-1 hover:bg-white/70"><input type="radio" name="quiz-answer" checked={answers[step] === i} onChange={() => select(i)} className="accent-brand" />{option}</label>)}
             </div> : <select aria-labelledby="quiz-question" aria-invalid={error} value={answers[step] ?? ''} onChange={event => select(Number(event.target.value))} className="w-full rounded-lg border border-brand/40 bg-white p-3">
@@ -109,8 +125,8 @@ export default function Quiz({ content }) {
             {error && <p role="alert" className="text-sm text-red-700">Select an option to continue.</p>}
           </div>
           <div className="flex justify-between bg-white p-4">
-            {step > 0 && <button type="button" className="px-3 text-brand" onClick={() => { setError(false); setStep(step - 1) }}>← Back</button>}
-            <button type="button" className={action + ' ml-auto'} onClick={() => answers[step] === undefined ? setError(true) : setStep(step + 1)}>{step === questions.length - 1 ? 'See My Recommended Plan' : 'Next'} →</button>
+            {step > 0 && <button type="button" className="px-3 text-brand" onClick={back}>← Back</button>}
+            <button type="button" className={action + ' ml-auto'} onClick={next}>{step === questions.length - 1 ? 'See My Recommended Plan' : 'Next'} →</button>
           </div>
         </> : <div className="rounded-3xl bg-linear-to-br from-[#ffc2d5] via-[#ffe7ef] to-[#ffc2d5] px-6 py-12 text-center">
           <span aria-hidden="true" className="text-4xl">🧘</span>
@@ -122,7 +138,7 @@ export default function Quiz({ content }) {
             : 'Get a Personalised Consultation with a Men’s Wellness Specialist Today.'}</p>
           <p className="my-8 font-bold text-green-800">Special Offer: Get your consultation for just ₹{quizPlan.price}.</p>
           <button type="button" className={action} onClick={() => setPay(true)}>{female ? landing.resultButton : 'Click Here To Pay'}</button>
-          <button type="button" className="mx-auto mt-4 block text-brand" onClick={() => setStep(step - 1)}>← Back</button>
+          <button type="button" className="mx-auto mt-4 block text-brand" onClick={back}>← Back</button>
         </div>}
       </div>
     </dialog>
