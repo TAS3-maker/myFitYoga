@@ -17,7 +17,7 @@ import { clearCache, renderPage } from '../render.js'
 import { publicPagePath, databaseReady, getPage, getSettings, slugs } from '../store.js'
 import { findProblem } from '../validate.js'
 import { today } from './public.js'
-import { archivePushHistory, cancelPush, createPush, listPush } from '../push.js'
+import { archivePushHistory, archivePushHistoryEntry, cancelPush, createPush, listPush } from '../push.js'
 
 const COOKIE = 'mfy_admin'
 const cookieOptions = { httpOnly: true, sameSite: 'strict', secure: production && process.env.COOKIE_SECURE !== 'false', path: '/api/admin' }
@@ -71,6 +71,7 @@ adminApi.post('/push', createPush)
 adminApi.delete('/push/history', async (_request, response) => {
   response.json({ cleared: await archivePushHistory() })
 })
+adminApi.delete('/push/history/:id', archivePushHistoryEntry)
 adminApi.delete('/push/:id', cancelPush)
 
 adminApi.put('/password', async (request, response) => {

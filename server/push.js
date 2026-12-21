@@ -100,6 +100,13 @@ export async function archivePushHistory() {
   return result.modifiedCount
 }
 
+export async function archivePushHistoryEntry(request, response) {
+  if (!mongoose.isValidObjectId(request.params.id)) return response.status(404).json({ error: 'History entry not found.' })
+  const result = await Campaign.updateOne({ ...historyFilter, _id: request.params.id }, { $set: { historyClearedAt: new Date() } })
+  if (!result.modifiedCount) return response.status(404).json({ error: 'History entry not found.' })
+  response.status(204).end()
+}
+
 function isSitePath(value) {
   // Reject ambiguous paths that URL parsers could turn into a cross-origin link.
   // eslint-disable-next-line no-control-regex

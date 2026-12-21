@@ -84,6 +84,22 @@ export default function Notifications() {
     }
   }
 
+  async function deleteHistoryEntry(campaign) {
+    setBusy(true)
+    setNotice('')
+    setError('')
+    try {
+      await api('/push/history/' + campaign._id, { method: 'DELETE' })
+      setNotice('Notification removed from history.')
+      if (data.history.length === 1 && data.page > 1) setPage(data.page - 1)
+      setRefreshVersion(version => version + 1)
+    } catch (error) {
+      setError(error.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return <>
     <h1 className="text-2xl font-semibold">Push notifications</h1>
     <p className="mt-1 text-soft">{data ? `${data.subscribers} subscribed browsers` : 'Loading subscribers…'}</p>
@@ -121,7 +137,7 @@ export default function Notifications() {
         <button type="button" className="button-plain" disabled={busy || !data?.total} onClick={clearHistory}>Clear history</button>
       </div>
       {data && (data.history.length
-        ? <CampaignList campaigns={data.history} />
+        ? <CampaignList campaigns={data.history} busy={busy} onDelete={deleteHistoryEntry} />
         : <p className="panel p-4 text-soft">No completed or cancelled notifications.</p>)}
       {data?.pages > 1 && <nav aria-label="Notification history pages" className="mt-3 flex flex-wrap items-center justify-end gap-3">
         <button type="button" className="button-plain" disabled={data.page === 1} onClick={() => setPage(data.page - 1)}>Previous</button>
@@ -132,7 +148,7 @@ export default function Notifications() {
   </>
 }
 
-function CampaignList({ campaigns, busy, onCancel }) {
+function CampaignList({ campaigns, busy, onCancel, onDelete }) {
   return <ul className="panel divide-y divide-line">
       {campaigns.map(campaign => <li key={campaign._id} className="grid gap-3 p-4 sm:grid-cols-[1fr_auto]">
         <div className="min-w-0 wrap-break-word">
@@ -151,6 +167,8 @@ function CampaignList({ campaigns, busy, onCancel }) {
         </div>
         <div className="flex items-center gap-3">
           <span className="rounded-full bg-blush px-3 py-1 text-xs capitalize text-brand">{campaign.status}</span>
+          {onDelete && <button type="button" className="button-plain" disabled={busy}
+            aria-label={`Delete ${campaign.title} from history`} onClick={() => onDelete(campaign)}>Delete</button>}
           {onCancel && (campaign.status === 'scheduled' || (campaign.status === 'sending' && campaign.daily?.timeZone && !campaign.repeatStoppedAt)) &&
             <button type="button" className="button-plain" disabled={busy} onClick={() => onCancel(campaign)}>
               {campaign.daily?.timeZone ? 'Stop repeating' : 'Cancel'}
