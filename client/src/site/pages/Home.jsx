@@ -19,8 +19,12 @@ function HeroPanel({ panel, women }) {
         <h2 className={`font-playfair text-[7.8cqw] leading-[1.12] font-bold ${colour}`}>
           {panel.title.map(line => <span key={line} className="block">{line}</span>)}
         </h2>
-        <span className={`shine mt-[3cqw] flex h-[8cqw] shrink-0 items-center gap-[1.5cqw] whitespace-nowrap rounded-full pr-[3cqw] pl-[1cqw] text-[2.7cqw] font-medium text-white group-hover:brightness-110 md:mt-0 ${women ? 'bg-pink md:self-end' : 'bg-[#0b3d91]'}`}>
-          <span className="rounded-full bg-white p-px"><img src={panel.badgeIcon} alt="" width="30" height="30" className="size-[5.3cqw]" /></span>{panel.badge}
+        <span className={`shine mt-[3cqw] flex min-h-[9cqw] max-w-full shrink-0 items-center gap-[1cqw] rounded-full border border-white/60 py-[1cqw] pr-[1.75cqw] pl-[1cqw] text-[2.65cqw] leading-tight font-bold text-white transition-[filter] group-hover:brightness-110 md:mt-0 ${women
+          ? 'bg-linear-to-r from-[#bb0059] to-[#e61669] shadow-[0_4px_12px_#a3025340] md:self-end'
+          : 'bg-linear-to-r from-[#05275f] to-[#1459ac] shadow-[0_4px_12px_#072b673f]'}`}>
+          <span className="grid size-[5.8cqw] shrink-0 place-items-center rounded-full bg-white"><img src={panel.badgeIcon} alt="" width="30" height="30" className="size-[5.3cqw]" /></span>
+          <span className="min-w-0">{panel.badge}</span>
+          <Icon name="arrowRight" className="text-[2.4cqw]" />
         </span>
       </div>
       <ul className={`absolute z-10 flex -translate-x-1/2 md:top-[35.3cqw] md:translate-x-0 ${women
