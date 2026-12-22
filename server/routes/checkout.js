@@ -148,6 +148,24 @@ checkoutApi.post('/verify', async (req, res) => {
   if (payment.id !== razorpay_payment_id) throw fail(409, 'Payment reference mismatch.')
   res.json(await reconcile(order, payment, 'checkout'))
 })
+checkoutApi.post('/status', async (req, res) => {
+  const { intent } = req.body ?? {}
+  if (!intentPattern.test(clean(intent))) throw fail(400, 'Invalid order reference.')
+  const order = await CheckoutOrder.findOne({ intent })
+  if (!order?.gatewayOrder) throw fail(404, 'No Razorpay order was found for this checkout.')
+  if (order.status === 'PAID') return res.json(paymentStatus(order))
+  const { items } = await gateway().orders.fetchPayments(order.gatewayOrder)
+  const payments = items.filter(payment =>
+    paymentPattern.test(payment.id) && payment.order_id === order.gatewayOrder &&
+    Number(payment.amount) === order.amount && payment.currency === order.currency,
+  )
+  const payment = payments.find(item => item.status === 'captured') ?? payments.find(item => item.status === 'authorized')
+  if (payment) {
+    const result = await reconcile(order, payment, 'gateway-status')
+    return res.json(result.status === 'PAID' ? result : { status: 'AUTHORIZED' })
+  }
+  res.json({ status: payments.length && payments.every(item => item.status === 'failed') ? 'FAILED' : 'UNCONFIRMED' })
+})
 checkoutApi.post('/dismiss', async (req, res) => {
   if (!intentPattern.test(clean(req.body?.intent))) throw fail(400, 'Invalid order reference.')
   await CheckoutOrder.updateOne({ intent: req.body.intent, status: 'PENDING' }, { $set: { status: 'CANCELLED' } })

@@ -35,16 +35,22 @@ export default function Checkout({ plan, batches, close }) {
   const [errors, setErrors] = useState({})
   const [complete, setComplete] = useState(false)
   const [pending, setPending] = useState(false)
+  const [canCheck, setCanCheck] = useState(false)
+  const [checkingPayment, setCheckingPayment] = useState(false)
   const slug = window.location.pathname.replace(/^\/|\/$/g, '')
   const storageKey = 'checkout:' + slug + ':' + plan.planId
   useEffect(() => {
     dialog.current.showModal()
     try { draft.current = JSON.parse(sessionStorage.getItem(storageKey)) || {} } catch { /* optional browser storage */ }
+    setCanCheck(Boolean(draft.current.intent))
     for (const [key, value] of Object.entries(draft.current.customer || {})) {
       if (form.current.elements[key]) form.current.elements[key].value = value
     }
     if (form.current.elements.classTime && draft.current.classTime) form.current.elements.classTime.value = draft.current.classTime
-    if (draft.current.payment) { setPending(true); setMessage('Payment received by Checkout. Check verification before paying again.') }
+    if (draft.current.payment || draft.current.awaitingCapture) {
+      setPending(true)
+      setMessage('Check the existing payment before paying again.')
+    }
   }, [storageKey])
   function save(value) {
     draft.current = value
@@ -70,9 +76,38 @@ export default function Checkout({ plan, batches, close }) {
     } catch { setPending(true); setMessage('Confirmation is unavailable. Keep your reference ' + value.payment.razorpay_payment_id + ' and check again.') }
     finally { release() }
   }
+  async function checkPayment() {
+    const value = draft.current
+    if (lock.current || complete || !value.intent) return
+    lock.current = true
+    setBusy(true)
+    setCheckingPayment(true)
+    setMessage('')
+    try {
+      const result = await post('status', { intent: value.intent })
+      if (result.status === 'PAID') {
+        finishPayment(result.payment_id)
+      } else if (result.status === 'AUTHORIZED') {
+        save({ ...value, awaitingCapture: true })
+        setPending(true)
+        setMessage('Razorpay authorised this payment. It is waiting to be captured. Check again before paying.')
+      } else if (result.status === 'FAILED') {
+        save({ ...value, payment: undefined, awaitingCapture: undefined })
+        setPending(false)
+        setMessage('Razorpay reports that this payment failed. If your account was debited, check the transaction in Razorpay before paying again.')
+      } else {
+        setMessage('Razorpay has not confirmed a payment for this order yet. If you were debited, check again before paying.')
+      }
+    } catch (error) {
+      setMessage(error.message)
+    } finally {
+      setCheckingPayment(false)
+      release()
+    }
+  }
   async function submit(event) {
     event.preventDefault()
-    if (lock.current || complete) return
+    if (lock.current || complete || pending) return
     if (draft.current.payment) { lock.current = true; setBusy(true); return verify(draft.current) }
     const fields = Object.fromEntries(new FormData(form.current))
     const { classTime = 'Self-paced', ...customer } = fields
@@ -95,6 +130,7 @@ export default function Checkout({ plan, batches, close }) {
     try {
       await loadCheckout()
       const order = await post('orders', { page: slug, planId: plan.planId, customer, classTime, intent })
+      setCanCheck(true)
       if (order.status === 'PAID') return finishPayment(order.payment_id)
       if (order.amount !== Math.round(plan.price * 100)) throw new Error('The CMS price has changed. Refresh the page to review it before paying.')
       const showForm = () => { if (!dialog.current.open) dialog.current.showModal() }
@@ -131,8 +167,18 @@ export default function Checkout({ plan, batches, close }) {
             : <input name={key} type={type} required autoComplete={autoComplete} maxLength={maxLength} aria-invalid={!!errors[key]} className="w-full min-w-0 rounded-lg border p-3" />}
           {errors[key] && <span role="alert" className="text-red-700">{errors[key]}</span>}
         </label>)}</fieldset>
-      <footer className="sticky bottom-0 grid gap-2 border-t bg-white p-4"><p role="status">{message}</p><div className="flex items-center justify-between">
-        <strong>₹{plan.price.toLocaleString('en-IN')}</strong>{!complete && <button disabled={busy} className="shine rounded-xl bg-brand px-5 py-3 text-white">{busy ? <Loading>{pending ? 'Checking payment…' : 'Preparing checkout…'}</Loading> : pending ? 'Check payment status' : 'Proceed to Pay'}</button>}</div></footer>
+      <footer className="sticky bottom-0 grid gap-2 border-t bg-white p-4"><p role="status">{message}</p>
+        <div className="flex items-center justify-between gap-2">
+          <strong>₹{plan.price.toLocaleString('en-IN')}</strong>
+          {!complete && !pending && <button type="submit" disabled={busy} className="shine rounded-xl bg-brand px-5 py-3 text-white">
+            {busy && !checkingPayment ? <Loading>Preparing checkout…</Loading> : 'Proceed to Pay'}
+          </button>}
+        </div>
+        {!complete && canCheck && <button type="button" onClick={checkPayment} disabled={busy}
+          className="justify-self-end rounded-lg px-2 py-2 text-sm font-semibold text-brand disabled:opacity-60">
+          {checkingPayment || (busy && pending) ? <Loading>Checking payment…</Loading> : 'Check payment status'}
+        </button>}
+      </footer>
     </form></dialog>
 }
 
