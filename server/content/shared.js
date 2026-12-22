@@ -12,7 +12,7 @@ export const cards = {
   womanSquat: `${F}6b094ba66afbbd33f3635d42/frame-2147224477-4.png`,
   womanSeated: `${F}6b094ba63abd658855e27a8b/frame-2147224477-5.png`,
   courseEnglish: `${F}6b0ec8943abd658855868349/frame-2147224477-6.png`,
-  courseHinglish: `${F}6b0ec894ab9c968c9c41a3e5/frame-2147224477-7.png`,
+  courseHindi: `${F}6b0ec894ab9c968c9c41a3e5/frame-2147224477-7.png`,
   womanCalm: `${F}6b0ec894927691569cf390a0/frame-2147224477-8.png`,
   womanCobra: `${F}6b0ec92a8a390e466daae5cd/frame-2147224477-9.png`,
   bridge: `${F}6b0ec9a6eac38f3578930bac/frame-2147224477-10.png`,

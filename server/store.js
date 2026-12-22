@@ -1,4 +1,4 @@
-import { upgradePricing } from './checkout-catalog.js'
+import { hindiLabel, upgradePricing } from './checkout-catalog.js'
 import { defaultExplainerSources } from './content/condition.js'
 import { cards, coursePath } from './content/shared.js'
 import mongoose from 'mongoose'
@@ -34,6 +34,7 @@ const cardUrls = new Map([
 ])
 const localiseCards = cards => {
   for (const card of cards) {
+    card.title = hindiLabel(card.title)
     card.href = cardUrls.get(card.href) ?? card.href
   }
 }

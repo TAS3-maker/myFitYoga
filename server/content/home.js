@@ -95,7 +95,7 @@ export default {
           button: 'Browse All Courses',
           href: '/recorded-courses',
           cards: [
-            { title: "Men's Wellness Course – Hinglish", description: 'Apni health aur intimate wellness ko behtar samajhne ke liye seekhein yoga, breathing aur relaxation techniques, woh bhi apni bhasha mein.', image: cards.courseHinglish, button: 'Men’s Recorded Courses', href: coursePath },
+            { title: "Men's Wellness Course – Hindi", description: 'Apni health aur intimate wellness ko behtar samajhne ke liye seekhein yoga, breathing aur relaxation techniques, woh bhi apni bhasha mein.', image: cards.courseHindi, button: 'Men’s Recorded Courses', href: coursePath },
             { title: "Men's Wellness Course – English", description: "Learn practical yoga, breathing and relaxation techniques to support men's intimate wellness and build healthier daily habits.", image: cards.courseEnglish, button: 'Men’s Recorded Courses', href: coursePath },
           ],
         },

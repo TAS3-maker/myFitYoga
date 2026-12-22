@@ -41,7 +41,7 @@ export default {
     pricing: {
       ...base.pricing, title: 'Choose Live Classes Plan', plans: base.pricing.plans.slice(0, 2),
       recordedPlans: [
-        { ...recorded, name: 'Men Wellness Course (HinEnglish)', price: 599, planId: 'recorded-hinglish' },
+        { ...recorded, name: 'Men Wellness Course (Hindi)', price: 599, planId: 'recorded-hinglish' },
         { ...recorded, name: 'Men Wellness Course (English)', price: 597, planId: 'recorded-english' },
       ],
     },

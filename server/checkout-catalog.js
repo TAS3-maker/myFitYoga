@@ -1,10 +1,12 @@
 import { createHash } from 'node:crypto'
 
 export const allPlans = pricing => [...pricing.plans, ...pricing.starterPlans, ...(pricing.recordedPlans ?? [])]
+export const hindiLabel = label => label.replace(/\b(?:Hinglish|HinEnglish)\b/gi, 'Hindi')
 
 export function upgradePricing(page) {
   if (page?.type !== 'condition') return page
   for (const plan of allPlans(page.content.pricing)) {
+    plan.name = hindiLabel(plan.name)
     if (!plan.paymentUrl) continue
     const identity = plan.paymentUrl.split('?')[0]
     plan.planId ??= createHash('sha256').update(page.slug + ':' + identity).digest('hex').slice(0, 24)
