@@ -15,14 +15,17 @@ function HeroPanel({ panel, women }) {
       className={`@container group relative block aspect-[560/367] min-w-0 overflow-hidden rounded-t-[clamp(14px,2vw,28px)] border border-white/60 bg-gradient-to-b ${women
       ? 'rounded-tl-[25%] from-[#f8cee0]/35 to-[#f8cee0]/60'
       : 'rounded-tr-[25%] from-[#d3e4f0]/35 to-[#d3e4f0]/60'}`}>
-      <div className={`absolute top-[8%] z-10 w-[40%] ${women ? 'right-[4%]' : 'left-[5%]'}`}>
+      <div className={`absolute top-1/2 z-10 flex w-[40%] -translate-y-1/2 flex-col items-start md:top-[8%] md:bottom-[5%] md:translate-y-0 md:justify-between ${women ? 'right-[4%]' : 'left-[5%]'}`}>
         <h2 className={`font-playfair text-[7.8cqw] leading-[1.12] font-bold ${colour}`}>
           {panel.title.map(line => <span key={line} className="block">{line}</span>)}
         </h2>
+        <span className={`shine mt-[3cqw] flex h-[8cqw] shrink-0 items-center gap-[1.5cqw] whitespace-nowrap rounded-full pr-[3cqw] pl-[1cqw] text-[2.7cqw] font-medium text-white group-hover:brightness-110 md:mt-0 ${women ? 'bg-pink md:self-end' : 'bg-[#0b3d91]'}`}>
+          <span className="rounded-full bg-white p-px"><img src={panel.badgeIcon} alt="" width="30" height="30" className="size-[5.3cqw]" /></span>{panel.badge}
+        </span>
       </div>
-      <ul className={`absolute z-10 flex ${women
-        ? 'top-[35.3cqw] right-[11%]'
-        : 'top-[4%] left-[64%] -translate-x-1/2 md:top-[35.3cqw] md:left-[5%] md:translate-x-0'}`}>
+      <ul className={`absolute z-10 flex -translate-x-1/2 md:top-[35.3cqw] md:translate-x-0 ${women
+        ? 'top-[2%] left-[28%] md:right-[11%] md:left-auto'
+        : 'top-[4%] left-[64%] md:left-[5%]'}`}>
         {panel.points.map(point => (
           <li key={point.label} className={`w-[16.5cqw] text-center text-[2.5cqw] leading-tight font-medium ${colour}`}>
             <span className="mx-auto mb-[1.3cqw] grid size-[7cqw] place-items-center rounded-full bg-white shadow-[0_2px_8px_#00000014]"><img src={point.icon} alt="" className="size-[4.2cqw]" /></span>
@@ -30,15 +33,10 @@ function HeroPanel({ panel, women }) {
           </li>
         ))}
       </ul>
-      <span className={`absolute z-10 ${women ? 'right-[4%] bottom-[5%]' : 'bottom-[18%] left-[5%] md:bottom-[5%]'}`}>
-        <span className={`shine flex h-[8cqw] items-center gap-[1.5cqw] whitespace-nowrap rounded-full pr-[3cqw] pl-[1cqw] text-[2.7cqw] font-medium text-white group-hover:brightness-110 ${women ? 'bg-pink' : 'bg-[#0b3d91]'}`}>
-          <span className="rounded-full bg-white p-px"><img src={panel.badgeIcon} alt="" width="30" height="30" className="size-[5.3cqw]" /></span>{panel.badge}
-        </span>
-      </span>
       <img src={panel.image} alt={women ? 'Woman practicing yoga' : 'Man practicing yoga'} fetchPriority="low" decoding="async"
         className={`absolute bottom-[4%] object-contain object-bottom ${women
           ? 'left-[2%] h-[72%] w-[53%]'
-          : 'right-[1%] h-[69%] w-[65%]'}`} />
+          : 'right-[1%] h-[73%] w-[69%]'}`} />
     </a>
   )
 }
