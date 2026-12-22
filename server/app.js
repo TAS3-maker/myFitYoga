@@ -49,7 +49,7 @@ export async function createApp(vite, { serverless = false, adminHtml } = {}) {
     contentSecurityPolicy: production ? {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", 'https://checkout.razorpay.com', 'https://link.msgsndr.com/js/form_embed.js'],
+        scriptSrc: ["'self'", 'https://checkout.razorpay.com'],
         frameSrc: ["'self'", 'https://*.razorpay.com', 'https://api.leadconnectorhq.com'],
         connectSrc: ["'self'", 'https://*.razorpay.com', 'https://content.apisystem.tech'],
         styleSrc: ["'self'", "'unsafe-inline'"],
