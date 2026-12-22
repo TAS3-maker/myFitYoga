@@ -76,13 +76,16 @@ export default function Notifications() {
     try {
       const scheduledAt = mode === 'schedule' ? new Date(form.scheduledAt).toISOString() : undefined
       const daily = mode === 'daily' ? { firstAt: form.scheduledAt, timeZone: scheduleZone } : undefined
-      await api(editing ? '/push/' + editing._id : '/push', {
+      const result = await api(editing ? '/push/' + editing._id : '/push', {
         method: editing ? 'PATCH' : 'POST',
         body: { ...form, scheduledAt, daily, updatedAt: editing?.updatedAt },
       })
       if (editing) resetForm()
       else setForm(initial)
-      setNotice(editing ? 'Scheduled notification updated.' : daily ? 'Daily notification scheduled.' : scheduledAt ? 'Notification scheduled.' : 'Notification queued for sending.')
+      setNotice(editing ? 'Scheduled notification updated.' : daily ? 'Daily notification scheduled.' : scheduledAt ? 'Notification scheduled.'
+        : result.delivery === 'finished' ? 'Delivery attempt complete. Check history for results.'
+          : result.delivery === 'sending' ? 'Delivery started. Remaining subscribers are queued.'
+            : 'Notification queued for sending.')
       setRefreshVersion(version => version + 1)
     } catch (error) {
       setError(error.message)
@@ -102,6 +105,23 @@ export default function Notifications() {
     } catch (error) {
       setError(error.message)
     } finally {
+      setBusy(false)
+    }
+  }
+
+  async function sendNow(campaign) {
+    setBusy('Sending notification…')
+    setError('')
+    setNotice('')
+    try {
+      const { delivery } = await api('/push/' + campaign._id + '/send-now', { method: 'POST' })
+      setNotice(delivery === 'finished'
+        ? 'Delivery attempt complete. Check the delivery counts.'
+        : 'Batch complete. Use Continue sending to process the next batch now.')
+    } catch (error) {
+      setError(error.message)
+    } finally {
+      setRefreshVersion(version => version + 1)
       setBusy(false)
     }
   }
@@ -170,7 +190,7 @@ export default function Notifications() {
 
     {data?.active.length > 0 && <section className="mt-8" aria-labelledby="active-notifications">
       <h2 id="active-notifications" className="mb-3 text-lg font-semibold">Active notifications</h2>
-      <CampaignList campaigns={data.active} busy={busy} onCancel={cancel} onEdit={edit} />
+      <CampaignList campaigns={data.active} busy={busy} onCancel={cancel} onEdit={edit} onSendNow={sendNow} />
     </section>}
 
     <section className="mt-8" aria-labelledby="notification-history">
@@ -190,7 +210,7 @@ export default function Notifications() {
   </>
 }
 
-function CampaignList({ campaigns, busy, onCancel, onDelete, onEdit }) {
+function CampaignList({ campaigns, busy, onCancel, onDelete, onEdit, onSendNow }) {
   return <ul className="panel divide-y divide-line">
       {campaigns.map(campaign => <li key={campaign._id} className="grid gap-3 p-4 sm:grid-cols-[1fr_auto]">
         <div className="min-w-0 wrap-break-word">
@@ -209,6 +229,9 @@ function CampaignList({ campaigns, busy, onCancel, onDelete, onEdit }) {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <span className="rounded-full bg-blush px-3 py-1 text-xs capitalize text-brand">{campaign.status}</span>
+          {onSendNow && <button type="button" className="button-main" disabled={busy}
+            aria-label={`${campaign.status === 'sending' ? 'Continue sending' : 'Send now'} ${campaign.title}`}
+            onClick={() => onSendNow(campaign)}>{campaign.status === 'sending' ? 'Continue sending' : 'Send now'}</button>}
           {onDelete && <button type="button" className="button-plain" disabled={busy}
             aria-label={`Delete ${campaign.title} from history`} onClick={() => onDelete(campaign)}>Delete</button>}
           {onEdit && campaign.status === 'scheduled' && <button type="button" className="button-plain" disabled={busy}

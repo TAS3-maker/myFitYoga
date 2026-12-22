@@ -146,7 +146,15 @@ export async function createPush(request, response) {
   const { fields, recurrence, error } = parseCampaign(request.body)
   if (error) return response.status(400).json({ error })
   const campaign = await Campaign.create({ ...fields, daily: recurrence })
-  response.status(201).json({ id: campaign.id })
+  let delivery
+  if (!request.body?.scheduledAt && !recurrence) {
+    try {
+      delivery = await drainPush(campaign._id)
+    } catch (error) {
+      console.error('Immediate push attempt:', error.name)
+    }
+  }
+  response.status(201).json({ id: campaign.id, delivery })
 }
 
 export async function editPush(request, response) {
@@ -183,6 +191,15 @@ export async function cancelPush(request, response) {
   response.status(204).end()
 }
 
+export async function sendScheduledPush(request, response) {
+  const { id } = request.params
+  if (!mongoose.isValidObjectId(id)) return response.status(404).json({ error: 'Notification not found.' })
+  if (!details()) return response.status(503).json({ error: 'Configure Web Push before sending.' })
+  const delivery = await drainPush(new mongoose.Types.ObjectId(id), { sendNow: true })
+  if (!delivery) return response.status(409).json({ error: 'This notification is already being processed or is no longer queued.' })
+  response.json({ delivery })
+}
+
 async function deliver(subscription, campaign, vapidDetails) {
   const id = `${campaign._id}-${campaign.scheduledAt.getTime()}`
   const payload = JSON.stringify({ title: campaign.title, body: campaign.body, url: campaign.url, id })
@@ -207,15 +224,20 @@ function nextDailySend(campaign, now) {
   return new Date(next.epochMilliseconds)
 }
 
-export async function drainPush() {
+export async function drainPush(campaignId, { sendNow = false } = {}) {
   const vapidDetails = details()
   if (!vapidDetails || !databaseReady()) return
   const now = new Date()
   const leaseUntil = new Date(+now + 45_000)
+  const expedite = Boolean(campaignId && sendNow)
   const campaign = await Campaign.findOneAndUpdate({
-    scheduledAt: { $lte: now },
+    ...(campaignId && { _id: campaignId }),
+    ...(!expedite && { scheduledAt: { $lte: now } }),
     $or: [{ status: 'scheduled' }, { status: 'sending', leaseUntil: { $lte: now } }],
-  }, [{ $set: { status: 'sending', leaseUntil, startedAt: { $ifNull: ['$startedAt', now] } } }],
+  }, [{ $set: {
+    status: 'sending', leaseUntil, startedAt: { $ifNull: ['$startedAt', now] },
+    ...(expedite && { scheduledAt: { $min: ['$scheduledAt', now] } }),
+  } }],
   { sort: { scheduledAt: 1, _id: 1 }, returnDocument: 'after', updatePipeline: true }).lean()
   if (!campaign) return
 
@@ -231,11 +253,11 @@ export async function drainPush() {
   }
   const claim = { _id: campaign._id, leaseUntil }
   if (recipients.length === batchSize) {
-    await Campaign.updateOne(claim, {
+    const result = await Campaign.updateOne(claim, {
       $set: { cursor: recipients.at(-1)._id, leaseUntil: new Date(0) },
       $inc: counts,
     })
-    return
+    return result.matchedCount ? 'sending' : undefined
   }
   const finishedAt = new Date()
   if (campaign.daily?.timeZone && !campaign.repeatStoppedAt) {
@@ -253,12 +275,13 @@ export async function drainPush() {
       },
       $unset: { startedAt: '', leaseUntil: '', cursor: '' },
     })
-    if (result.modifiedCount) return
+    if (result.modifiedCount) return 'finished'
   }
-  await Campaign.updateOne(claim, {
+  const result = await Campaign.updateOne(claim, {
     $set: { status: 'finished', finishedAt },
     $inc: counts,
   })
+  return result.matchedCount ? 'finished' : undefined
 }
 
 export async function runPushCron(request, response) {
