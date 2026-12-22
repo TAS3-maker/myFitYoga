@@ -29,6 +29,9 @@ function Hero({ hero, consultation }) {
         <span className="max-w-[195px]">{feature.label}</span>
       </li>) : hero.features.map(label => <li key={label} className="w-1/2 border-r border-brand px-2 py-2 font-inter font-medium text-brand md:w-1/4 md:text-xl">{label}</li>)}
     </ul>
+    {consultation && <Action item={hero} className="shine pill-shadow mx-auto mt-7 inline-flex min-h-12 w-full max-w-[530px] items-center justify-center gap-2 rounded-full bg-brand px-5 py-3 font-semibold text-white">
+      {hero.button} <Icon name="arrowRight" />
+    </Action>}
   </section>
 }
 

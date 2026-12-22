@@ -73,6 +73,7 @@ export async function getPage(slug) {
   if (saved?.type === 'programme') return defaultPage(slug) ?? null
   if (saved?.slug === 'consultation') {
     const defaults = defaultPage(slug).content
+    saved.content.hero.button ??= defaults.hero.button
     const previousPortraits = [cards.warrior, cards.bridge, cards.squat]
     for (const card of saved.content.men.cards) {
       const index = defaults.men.cards.findIndex(item => item.title === card.title)

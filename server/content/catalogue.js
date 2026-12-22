@@ -32,7 +32,7 @@ export const consultation = {
   seo: { title: 'Personalised Yoga Consultation | MyFitYoga', description: consultationDescription },
   content: {
     hero: { background, badge: '1:1 Consultation', title: 'Get Personalised Yoga Guidance for',
-      accent: 'Your Health Goals', description: consultationDescription,
+      accent: 'Your Health Goals', description: consultationDescription, button: 'Get Free Consultation',
       features: home.content.hero.features.slice(0, 3).map(({ icon }, i) => ({
         icon, label: ['Expert Guidance', 'Personalised Yoga Plan', 'Holistic & Natural Approach'][i],
       })) },
