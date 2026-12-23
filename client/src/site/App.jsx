@@ -1,13 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { SiteContext, track } from './context'
 import Popup from './Popup'
 
 export default function App({ Page, page, settings }) {
   const [popupOpen, setPopupOpen] = useState(false)
   const [navigating, setNavigating] = useState(false)
-  const popupTimer = useRef(null)
   const openPopup = useCallback(() => {
-    clearTimeout(popupTimer.current)
     setPopupOpen(true)
   }, [])
   const closePopup = useCallback(() => setPopupOpen(false), [])
@@ -19,10 +17,7 @@ export default function App({ Page, page, settings }) {
 
   useEffect(() => {
     track('view')
-    if (page.type !== 'condition' || !(popup.openAfterSeconds > 0)) return undefined
-    popupTimer.current = setTimeout(openPopup, popup.openAfterSeconds * 1000)
-    return () => clearTimeout(popupTimer.current)
-  }, [page.type, popup.openAfterSeconds, openPopup])
+  }, [])
 
   useEffect(() => {
     let timer

@@ -27,7 +27,7 @@ export default {
     button: 'Get A Free Call',
     note: 'Talk to our expert and get personalised guidance for a healthier, more confident you.',
     thanks: 'Thank you! Our wellness consultant will call you shortly.',
-    openAfterSeconds: 5,
+    openAfterSeconds: 0,
   },
   footer: {
     about: 'Helping people build healthier lives through expert-led yoga programs designed for every stage of life.',
