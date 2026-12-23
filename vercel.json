@@ -20,7 +20,7 @@
   "rewrites": [
     { "source": "/assets/(.*)", "destination": { "service": "client" } },
     { "source": "/media/(.*)", "destination": { "service": "client" } },
-    { "source": "/favicon.svg", "destination": { "service": "client" } },
+    { "source": "/favicon.png", "destination": { "service": "client" } },
     { "source": "/site.webmanifest", "destination": { "service": "client" } },
     { "source": "/push-worker.js", "destination": { "service": "client" } },
     { "source": "/(.*)", "destination": { "service": "server" } }

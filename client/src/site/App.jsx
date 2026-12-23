@@ -57,8 +57,8 @@ export default function App({ Page, page, settings }) {
       {whatsappUrl && (
         <a href={whatsappUrl} aria-label={`${whatsappButtonLabel} on WhatsApp`}
           className={`fixed right-4 z-30 flex flex-col items-center gap-1 rounded-full font-poppins hover:brightness-90 ${whatsappPosition}`}>
-          <span className="grid size-14 place-items-center rounded-full bg-brand shadow-lg">
-            <img src="/favicon.svg" alt="" width="32" height="32" className="rounded-full bg-white" />
+          <span className="grid size-14 place-items-center rounded-full bg-white shadow-lg">
+            <img src="/favicon.png" alt="" width="32" height="32" className="rounded-full bg-white" />
           </span>
           <span className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-brand shadow-md">{whatsappButtonLabel}</span>
         </a>
