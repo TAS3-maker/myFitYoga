@@ -18,13 +18,13 @@ const clock = asset('6a7339c6ee50b30ddcd73bd8.svg')
 
 const plan = {
   month: (price, planId) => ({
-    badge: 'Starter', name: '1 Month Program', price, originalPrice: 1500, featured: false,
+    badge: 'Starter', name: '1 Month Program', months: 1, price, originalPrice: 1500, featured: false,
     description: 'Build the foundation — breath control, pelvic strength and daily routine.',
     features: ['Daily live sessions (Mon–Sat)', 'Breathwork for stamina & control', 'Pelvic floor + core strengthening', 'Private, camera-optional batches', 'Flexible timing'],
     button: 'Join Now', planId,
   }),
   quarter: (price, planId) => ({
-    badge: `Best value · Save ₹${4500 - price}`, name: '3 Month Program', price, originalPrice: 4500, featured: true,
+    badge: `Best value · Save ₹${4500 - price}`, name: '3 Month Program', months: 3, price, originalPrice: 4500, featured: true,
     description: 'The full transformation — real, lasting change in stamina and confidence.',
     features: ['Everything in the 1 month plan', 'Flexible timing', 'Monthly 1:1 progress review', 'Diet & lifestyle guidance', 'WhatsApp support with your coach'],
     button: 'Join Now', planId,
@@ -58,7 +58,7 @@ const batches = {
 
 function conditionPage({ slug, name, seo, offer, hero, images, plans, starter, timings, benefits, faq, closing, ticker, explainerStream }) {
   return {
-    slug, type: 'condition', name, seo, monthlyPlanId: plans[0].planId,
+    slug, type: 'condition', name, seo,
     content: {
       offer: offer
         ? {
@@ -91,7 +91,7 @@ function conditionPage({ slug, name, seo, offer, hero, images, plans, starter, t
       pricing: {
         title: 'Choose Your Plan',
         subtitle: 'Prices in Indian Rupees. Limited seats per batch to keep sessions personal.',
-        plans,
+        plans: plans.map(item => ({ months: 0, ...item })),
         starterTitle: 'Start without risk',
         starterSubtitle: 'Discover a personalized approach to yoga that fits your lifestyle.',
         starterPlans: starter,

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import Loading from '../Loading'
 import { states } from '../../../server/payment-validation.js'
 import { rememberMetaPurchase, trackMeta } from './meta-pixel'
-import { useSite } from './context'
 
 let loading
 function loadCheckout() {
@@ -28,8 +27,7 @@ async function post(path, body) {
   return data
 }
 export default function Checkout({ plan, batches, close }) {
-  const { monthlyPlanId } = useSite()
-  const couponEligible = Boolean(batches && plan.planId === monthlyPlanId)
+  const couponEligible = Boolean(batches && Number.isSafeInteger(plan.months) && plan.months > 0)
   const dialog = useRef(null)
   const form = useRef(null)
   const draft = useRef({})

@@ -20,7 +20,7 @@ function programme({ slug, name, title, subtitle, description, fertility, planCo
   }
   const trialPrice = pricing.starterPlans[1].price
   return {
-    slug, type: 'condition', name, monthlyPlanId: pricing.plans[0].planId,
+    slug, type: 'condition', name,
     seo: { title: title + ' | MyFitYoga', description },
     content: {
       ...base,

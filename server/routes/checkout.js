@@ -44,7 +44,8 @@ async function resolvePlan(page, planId, classTime) {
   const recorded = matches?.[0]?.selfPaced || pricing?.recordedPlans?.some(plan => plan.planId === planId)
   if (matches?.length !== 1 || (recorded ? classTime !== 'Self-paced' : !record.content.timings.batches.some(batch => batch.time === classTime)))
     throw fail(400, 'Please refresh and select an available plan and class.')
-  return { plan: matches[0], couponEligible: !recorded && template.monthlyPlanId === planId }
+  const plan = matches[0]
+  return { plan, couponEligible: !recorded && pricing.plans.includes(plan) && Number.isSafeInteger(plan.months) && plan.months > 0 }
 }
 
 async function priceOrder({ page, planId, classTime, couponCode }) {
@@ -55,7 +56,7 @@ async function priceOrder({ page, planId, classTime, couponCode }) {
   if (couponCode === undefined || couponCode === '') return { plan, baseAmount, amount: baseAmount }
   if (typeof couponCode !== 'string' || !couponCodePattern.test(couponCode.trim().toUpperCase()))
     throw fail(400, 'Enter a valid coupon code.')
-  if (!couponEligible) throw fail(400, 'Coupons are available only on monthly programs.')
+  if (!couponEligible) throw fail(400, 'Coupons are available only on live programs with a duration in months.')
   const code = couponCode.trim().toUpperCase()
   const coupon = (await getCoupons()).find(item => item.code === code && item.enabled === true)
   if (!coupon) throw fail(400, 'This coupon is invalid or disabled.')

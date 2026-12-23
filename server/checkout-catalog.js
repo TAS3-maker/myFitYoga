@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { defaultPages } from './content/index.js'
 
 export const allPlans = pricing => [...pricing.plans, ...pricing.starterPlans, ...(pricing.recordedPlans ?? [])]
 export const hindiLabel = label => label.replace(/\b(?:Hinglish|HinEnglish)\b/gi, 'Hindi')
@@ -12,6 +13,11 @@ export function upgradePricing(page) {
     plan.planId ??= createHash('sha256').update(page.slug + ':' + identity).digest('hex').slice(0, 24)
     delete plan.paymentUrl
   }
+  const template = defaultPages.find(item => item.slug === page.slug)?.content.pricing
+  for (const plan of page.content.pricing.plans) {
+    const original = template?.plans.find(item => item.planId === plan.planId)
+    plan.months = original?.months === 0 || plan.selfPaced ? 0 : plan.months ?? original?.months ?? 0
+  }
   return page
 }
 
@@ -24,6 +30,8 @@ export function catalogProblem(content) {
       return 'Each plan needs a name and a positive INR price with at most two decimal places.'
     ids.add(plan.planId)
   }
+  if (content.pricing.plans.some(plan => !Number.isSafeInteger(plan.months) || plan.months < 0 || (plan.selfPaced && plan.months > 0)))
+    return 'Enter a whole number of months for each live program. Use 0 for other plans.'
   return null
 }
 

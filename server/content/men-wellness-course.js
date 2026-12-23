@@ -1,7 +1,7 @@
 import { premature } from './condition.js'
 
 const base = premature.content
-const recorded = base.pricing.plans[2]
+const { months: _months, ...recorded } = base.pricing.plans[2]
 const description = 'A yoga course for men to improve sexual wellness, stamina, fitness, and overall health while naturally managing PE, ED, stress, and sleep from the comfort of home.'
 
 const { courseHref: _courseHref, ...hero } = base.hero

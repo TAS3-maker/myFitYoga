@@ -11,8 +11,7 @@ export default function App({ Page, page, settings }) {
     setPopupOpen(true)
   }, [])
   const closePopup = useCallback(() => setPopupOpen(false), [])
-  const { monthlyPlanId } = page
-  const site = useMemo(() => ({ settings, openPopup, track, monthlyPlanId }), [settings, openPopup, monthlyPlanId])
+  const site = useMemo(() => ({ settings, openPopup, track }), [settings, openPopup])
   const { popup, whatsappUrl, whatsappButtonLabel } = settings
   const whatsappPosition = page.type === 'condition' && page.content.ticker
     ? 'bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-[calc(71px+env(safe-area-inset-bottom))]'
