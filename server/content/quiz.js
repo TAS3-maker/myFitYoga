@@ -28,9 +28,9 @@ export const femaleQuiz = {
     quizTitle: 'MyFitYoga – Women’s Wellness Quiz',
     image: '/media/quiz/women-wellness.webp',
     imageAlt: 'A woman seated on a yoga mat with her hands over her chest and abdomen',
-    titleStart: 'Kya aap apni',
-    titleAccent: 'women’s health',
-    titleEnd: 'ko lekar unsure hain?',
+    titleStart: 'Kya Aap Apni',
+    titleAccent: 'Body Ke Changes',
+    titleEnd: 'Ko Lekar Confused Hain?',
     subtitle: 'Take the 2-Minute Quiz',
     description: 'PCOS, period pain, weight changes ya hormonal health?',
     highlights: [
