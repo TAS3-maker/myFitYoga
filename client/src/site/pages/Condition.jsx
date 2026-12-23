@@ -317,10 +317,10 @@ function Closing({ content, footer }) {
   )
 }
 
-function Ticker({ text }) {
+function Ticker({ text, href = '#plans' }) {
   if (!text) return null
   return (
-    <a href="#plans" className="fixed inset-x-0 bottom-0 z-20 block h-12 overflow-hidden bg-brand font-ticker text-[15px] font-bold text-white md:h-[55px] md:text-lg">
+    <a href={href} className="fixed inset-x-0 bottom-0 z-20 block h-12 overflow-hidden bg-brand font-ticker text-[15px] font-bold text-white md:h-[55px] md:text-lg">
       <span className="sr-only">{text}</span>
       <span aria-hidden="true" className="ticker flex h-full w-max items-center whitespace-nowrap">
         {Array.from({ length: 16 }, (_, index) => <span key={index} className="pr-[60px]">{text}</span>)}
@@ -347,7 +347,7 @@ export default function Condition({ content }) {
         <Faq content={content.faq} />
       </main>
       <Closing content={content.closing} footer={content.footer} />
-      <Ticker text={content.ticker} />
+      <Ticker text={content.ticker} href={content.tickerHref} />
     </div>
   )
 }

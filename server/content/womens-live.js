@@ -113,6 +113,7 @@ export default {
       secondaryHref: '#' + trialId,
     },
     footer: base.footer,
-    ticker: '',
+    ticker: '🔥 Claim Your 6-Day Trial for Just ₹97',
+    tickerHref: '#' + trialId,
   },
 }

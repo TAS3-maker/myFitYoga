@@ -116,9 +116,14 @@ export async function getPage(slug) {
   }
   if (saved?.type === 'live') saved.content.women.href ??= womensLivePath
   if (saved?.slug === womensLivePath.slice(1)) {
+    const original = defaultPage(slug).content
+    if (saved.content.tickerHref === undefined) {
+      saved.content.ticker ||= original.ticker
+      saved.content.tickerHref = original.tickerHref
+    }
     const { offer } = saved.content
     if (offer && !offer.left && !offer.right && offer.middle === 'Pre registration for 2027' && offer.mobile === offer.middle) {
-      const { left, middle, mobile } = defaultPage(slug).content.offer
+      const { left, middle, mobile } = original.offer
       Object.assign(offer, { left, middle, mobile })
     }
   }
