@@ -5,6 +5,7 @@ export default {
   footerLogo: `${F}6b095ae03abd658855e43e34/my-fit-logo-1-4.svg`,
   phone: '7087108576',
   whatsappUrl: 'https://wa.me/917087108576',
+  whatsappButtonLabel: 'myFitti',
   instagramUrl: 'https://www.instagram.com/_myfityoga_?igsh=azh1MGxqdXdrNDNh&utm_source=qr',
   facebookUrl: 'https://www.facebook.com/myfityoga',
   nav: [

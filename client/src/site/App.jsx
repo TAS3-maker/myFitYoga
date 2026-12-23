@@ -12,7 +12,10 @@ export default function App({ Page, page, settings }) {
   }, [])
   const closePopup = useCallback(() => setPopupOpen(false), [])
   const site = useMemo(() => ({ settings, openPopup, track }), [settings, openPopup])
-  const { popup } = settings
+  const { popup, whatsappUrl, whatsappButtonLabel } = settings
+  const whatsappPosition = page.type === 'condition' && page.content.ticker
+    ? 'bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-[calc(71px+env(safe-area-inset-bottom))]'
+    : 'bottom-[calc(1rem+env(safe-area-inset-bottom))]'
 
   useEffect(() => {
     track('view')
@@ -51,6 +54,15 @@ export default function App({ Page, page, settings }) {
     <SiteContext value={site}>
       {navigating && <div className="route-loading" role="progressbar" aria-label="Loading page"><span /></div>}
       <Page content={page.content} />
+      {whatsappUrl && (
+        <a href={whatsappUrl} aria-label={`${whatsappButtonLabel} on WhatsApp`}
+          className={`fixed right-4 z-30 flex flex-col items-center gap-1 rounded-full font-poppins hover:brightness-90 ${whatsappPosition}`}>
+          <span className="grid size-14 place-items-center rounded-full bg-brand shadow-lg">
+            <img src="/favicon.svg" alt="" width="32" height="32" className="rounded-full bg-white" />
+          </span>
+          <span className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-brand shadow-md">{whatsappButtonLabel}</span>
+        </a>
+      )}
       <Popup content={popup} form={settings.popupForm} logo={settings.logo} open={popupOpen} onClose={closePopup} />
     </SiteContext>
   )
