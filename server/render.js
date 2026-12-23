@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
 import { production, root, siteUrl } from './config.js'
+import { defaultPages } from './content/index.js'
 import { resolveMedia } from './media.js'
 import { getPage, getSettings, publicPagePath } from './store.js'
 
@@ -49,7 +50,8 @@ async function loadBuild() {
 /** Renders a page to a complete document. Also used to check edits before they are saved. */
 export async function renderPage(page, settings) {
   const data = {
-    page: { type: page.type, content: resolveMedia(page.content) },
+    page: { type: page.type, content: resolveMedia(page.content),
+      monthlyPlanId: defaultPages.find(template => template.slug === page.slug)?.monthlyPlanId },
     settings: resolveMedia(settings),
   }
   const json = JSON.stringify(data).replace(/</g, '\\u003c')

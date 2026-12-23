@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react'
 import Loading from '../Loading'
 import { api } from './api'
 
-const names = { seo: 'Search engine details', faq: 'FAQ', cta: 'Button', href: 'Link', recordedPlans: 'Recorded course plans', starterPlans: 'Starter plans', openAfterSeconds: 'Open after (seconds, 0 = never)', bio: 'About', men: 'Men', women: 'Women', explainer: 'Program video', why: 'Why us', p: 'Page' }
+const names = { seo: 'Search engine details', faq: 'FAQ', cta: 'Button', href: 'Link', recordedPlans: 'Recorded course plans', starterPlans: 'Starter plans', openAfterSeconds: 'Open after (seconds, 0 = never)', bio: 'About', men: 'Men', women: 'Women', explainer: 'Program video', why: 'Why us', p: 'Page', discount: 'Flat discount (₹)' }
 const label = key => names[key] ?? key.replace(/([A-Z])/g, ' $1').replace(/^./, letter => letter.toUpperCase()).replace(/ Url$/, ' link')
 const isImage = key => /^(image|icon|logo|poster|background|footerLogo)$/.test(key) || /(Icon|background)(Mobile)?$/.test(key) || key === 'backgroundMobile'
 const iconNames = ['arrow', 'bolt', 'calendar', 'check', 'heart', 'leaf', 'play', 'person', 'star', 'video', 'sun']
 const isMedia = (key, value) => isImage(key) && !iconNames.includes(value)
-const summaryOf = (item, index) => (typeof item === 'object' ? item.title || item.name || item.question || item.label || item.alt || item.value || item.time : '') || `Item ${index + 1}`
+const summaryOf = (item, index) => (typeof item === 'object' ? item.title || item.name || item.question || item.label || item.alt || item.value || item.time || item.code : '') || `Item ${index + 1}`
 const replaceAt = (list, index, value) => list.map((item, position) => (position === index ? value : item))
 
 function ImageField({ id, value, onChange }) {
@@ -68,13 +68,13 @@ function List({ name, value, onChange, path }) {
       <button type="button" className={tool} disabled={!index} aria-label="Move up" onClick={() => move(index, -1)}>Up</button>
       <button type="button" className={tool} disabled={index === value.length - 1} aria-label="Move down" onClick={() => move(index, 1)}>Down</button>
       <button type="button" className={tool} onClick={() => onChange(value.toSpliced(index + 1, 0, (item.planId ? { ...structuredClone(item), planId: crypto.randomUUID() } : structuredClone(item))))}>Copy</button>
-      <button type="button" className={tool} disabled={value.length === 1} onClick={() => onChange(value.toSpliced(index, 1))}>Remove</button>
+      <button type="button" className={tool} disabled={value.length === 1 && name !== 'coupons'} onClick={() => onChange(value.toSpliced(index, 1))}>Remove</button>
     </span>
   )
   return (
     <div>
       <p className="mb-1.5 font-medium">{label(name)} <span className="font-normal text-soft">({value.length})</span></p>
-      {!value.length && <p className="text-soft">This section is not used on this page.</p>}
+      {!value.length && <p className="text-soft">{name === 'coupons' ? 'No coupons.' : 'This section is not used on this page.'}</p>}
       <ul className="grid gap-2">
         {value.map((item, index) => typeof item === 'object' ? (
           <li key={index} className="rounded-lg border border-line">
@@ -87,17 +87,17 @@ function List({ name, value, onChange, path }) {
           <li key={index} className="flex items-center gap-2"><input aria-label={`${label(name)} ${index + 1}`} className="field" value={item} onChange={event => onChange(replaceAt(value, index, event.target.value))} />{controls(item, index)}</li>
         ))}
       </ul>
+      {name === 'coupons' && <button type="button" className="button-plain mt-3" onClick={() => onChange([...value, { code: '', discount: 0, enabled: false }])}>Add coupon</button>}
     </div>
   )
 }
 
-/** Edits one page, or the shared site settings when no page is given. */
-export default function Editor({ slug }) {
+export default function Editor({ slug, coupons = false }) {
   const [page, setPage] = useState(null)
   const [dirty, setDirty] = useState(false)
   const [message, setMessage] = useState(null)
   const [busy, setBusy] = useState(false)
-  const address = slug ? `/pages/${slug}` : '/settings'
+  const address = slug ? `/pages/${slug}` : coupons ? '/coupons' : '/settings'
 
   useEffect(() => {
     api(address).then(result => setPage(slug ? result : { content: result }), error => setMessage({ text: error.message, bad: true }))
@@ -137,7 +137,7 @@ export default function Editor({ slug }) {
   return (
     <>
       <div className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center gap-2 border-b border-line bg-canvas px-4 py-3 md:-mx-8 md:px-8">
-        <h1 className="mr-auto text-xl font-semibold">{slug ? page.name : 'Site settings'}</h1>
+        <h1 className="mr-auto text-xl font-semibold">{slug ? page.name : coupons ? 'Coupons' : 'Site settings'}</h1>
         {slug && <button type="button" onClick={restore} className="button-plain">Load original</button>}
         {slug && <a href={page.path} target="_blank" rel="noopener" className="button-plain">View page</a>}
         <button type="button" onClick={save} disabled={!dirty || busy} className="button-main">{busy ? <Loading>Saving…</Loading> : 'Save changes'}</button>
@@ -145,7 +145,8 @@ export default function Editor({ slug }) {
       </div>
       <div className="mt-5 grid gap-3">
         {simple.length > 0 && <div className="panel grid gap-4 p-4">{simple.map(([key, value]) => <Value key={key} name={key} value={value} path={key} onChange={next => update(key, next)} />)}</div>}
-        {sections.map(([key, value]) => section(key, label(key), Array.isArray(value) ? <List name={key} value={value} path={key} onChange={next => update(key, next)} /> : <Fields value={value} path={key} onChange={next => update(key, next)} />))}
+        {coupons ? <div className="panel p-4"><List name="coupons" value={content.coupons} path="coupons" onChange={next => update('coupons', next)} /></div>
+          : sections.map(([key, value]) => section(key, label(key), Array.isArray(value) ? <List name={key} value={value} path={key} onChange={next => update(key, next)} /> : <Fields value={value} path={key} onChange={next => update(key, next)} />))}
         {slug && section('seo', label('seo'), <Fields value={page.seo} path="seo" onChange={seo => change({ seo })} />)}
       </div>
     </>

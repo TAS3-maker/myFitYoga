@@ -8,6 +8,7 @@ import quiz, { femaleQuiz, femaleQuizPlan, quizPlan } from '../content/quiz.js'
 import { defaultPages } from '../content/index.js'
 import { allPlans, upgradePricing } from '../checkout-catalog.js'
 import { clean, customerFields } from '../payment-validation.js'
+import { couponCodePattern, getCoupons } from '../coupons.js'
 
 const fail = (status, message) => Object.assign(new Error(message), { publicStatus: status })
 const intentPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
@@ -29,8 +30,8 @@ const summary = order => ({ order_id: order.gatewayOrder, amount: order.amount, 
 
 async function resolvePlan(page, planId, classTime) {
   if (planId === quizPlan.planId && classTime === 'Self-paced') {
-    if (page === quiz.slug) return quizPlan
-    if (page === femaleQuiz.slug) return femaleQuizPlan
+    if (page === quiz.slug) return { plan: quizPlan }
+    if (page === femaleQuiz.slug) return { plan: femaleQuizPlan }
   }
   const template = defaultPages.find(item => item.slug === page && item.type === 'condition')
   if (!template) throw fail(400, 'Please refresh and select an available plan and class.')
@@ -43,30 +44,48 @@ async function resolvePlan(page, planId, classTime) {
   const recorded = matches?.[0]?.selfPaced || pricing?.recordedPlans?.some(plan => plan.planId === planId)
   if (matches?.length !== 1 || (recorded ? classTime !== 'Self-paced' : !record.content.timings.batches.some(batch => batch.time === classTime)))
     throw fail(400, 'Please refresh and select an available plan and class.')
-  return matches[0]
+  return { plan: matches[0], couponEligible: !recorded && template.monthlyPlanId === planId }
+}
+
+async function priceOrder({ page, planId, classTime, couponCode }) {
+  const { plan, couponEligible } = await resolvePlan(page, planId, classTime)
+  const baseAmount = Math.round(plan.price * 100)
+  if (typeof plan.price !== 'number' || !Number.isSafeInteger(baseAmount) || baseAmount < 100 || baseAmount / 100 !== plan.price)
+    throw fail(409, 'This plan is unavailable.')
+  if (couponCode === undefined || couponCode === '') return { plan, baseAmount, amount: baseAmount }
+  if (typeof couponCode !== 'string' || !couponCodePattern.test(couponCode.trim().toUpperCase()))
+    throw fail(400, 'Enter a valid coupon code.')
+  if (!couponEligible) throw fail(400, 'Coupons are available only on monthly programs.')
+  const code = couponCode.trim().toUpperCase()
+  const coupon = (await getCoupons()).find(item => item.code === code && item.enabled === true)
+  if (!coupon) throw fail(400, 'This coupon is invalid or disabled.')
+  const discount = coupon.discount * 100
+  const amount = baseAmount - discount
+  if (!Number.isSafeInteger(discount) || discount < 100 || amount < 100)
+    throw fail(400, 'This coupon cannot be applied to the current plan price.')
+  return { plan, baseAmount, amount, code }
 }
 
 async function createOrder(body) {
-  const sdk = gateway()
   const { intent, page, planId, classTime } = body
   const customer = customerFields(body.customer)
   if (!customer || !intentPattern.test(clean(intent)) || typeof page !== 'string' || typeof planId !== 'string'
       || typeof classTime !== 'string' || classTime.length > 200) throw fail(400, 'Check your details and selected class.')
-  const plan = await resolvePlan(page, planId, classTime)
-  const amount = Math.round(plan.price * 100)
-  if (typeof plan.price !== 'number' || !Number.isSafeInteger(amount) || amount < 100 || amount / 100 !== plan.price)
-    throw fail(409, 'This plan is unavailable.')
+  const { plan, amount, code } = await priceOrder(body)
+  if (body.expectedAmount !== undefined && body.expectedAmount !== amount)
+    throw fail(409, 'The payable amount changed. Review the price or apply the coupon again before paying.')
+  const sdk = gateway()
   const buyer = await Buyer.findOneAndUpdate({ email: customer.email }, { $set: customer }, { upsert: true, returnDocument: 'after' })
   let order
   let created = false
   try {
-    order = await CheckoutOrder.create({ intent, buyer: buyer._id, page, planId, planName: plan.name, classTime, amount, creationLease: new Date(Date.now() + 60000) })
+    order = await CheckoutOrder.create({ intent, buyer: buyer._id, page, planId, planName: plan.name, classTime, amount, couponCode: code, creationLease: new Date(Date.now() + 60000) })
     created = true
   } catch (error) {
     if (error.code !== 11000) throw error
     order = await CheckoutOrder.findOne({ intent })
     if (!order || !order.buyer.equals(buyer._id) || order.page !== page || order.planId !== planId ||
-        order.amount !== amount || order.classTime !== classTime) throw fail(409, 'Your selection changed. Reopen the form.')
+        order.amount !== amount || order.classTime !== classTime || order.couponCode !== code) throw fail(409, 'Your selection changed. Reopen the form.')
   }
   if (order.gatewayOrder) {
     if (['CANCELLED', 'FAILED'].includes(order.status)) {
@@ -136,6 +155,13 @@ checkoutApi.post('/webhook', raw({ type: 'application/json', limit: '256kb' }), 
   res.sendStatus(204)
 })
 checkoutApi.use(json({ limit: '10kb' }), rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: true, legacyHeaders: false }))
+checkoutApi.post('/quote', async (req, res) => {
+  const { page, planId, classTime, couponCode } = req.body ?? {}
+  if (typeof page !== 'string' || typeof planId !== 'string' || typeof classTime !== 'string' || classTime.length > 200)
+    throw fail(400, 'Select an available plan and class.')
+  const { baseAmount, amount, code } = await priceOrder({ page, planId, classTime, couponCode })
+  res.json({ baseAmount, amount, code })
+})
 checkoutApi.post('/orders', async (req, res) => res.json(await createOrder(req.body ?? {})))
 checkoutApi.post('/verify', async (req, res) => {
   const { intent, razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body ?? {}

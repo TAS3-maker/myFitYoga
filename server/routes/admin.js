@@ -16,6 +16,7 @@ import { Admin, Event, Lead, Page, Setting, Upload, leadStatuses } from '../mode
 import { clearCache, renderPage } from '../render.js'
 import { publicPagePath, databaseReady, getPage, getSettings, slugs } from '../store.js'
 import { findProblem } from '../validate.js'
+import { couponProblem, getCoupons } from '../coupons.js'
 import { today } from './public.js'
 import { archivePushHistory, archivePushHistoryEntry, cancelPush, createPush, editPush, listPush, sendScheduledPush } from '../push.js'
 
@@ -209,6 +210,16 @@ adminApi.get('/pages/:slug/original', (request, response) => {
 })
 
 adminApi.get('/settings', async (_request, response) => response.json(await getSettings()))
+
+adminApi.get('/coupons', async (_request, response) => response.json({ coupons: await getCoupons() }))
+
+adminApi.put('/coupons', async (request, response) => {
+  const coupons = request.body?.coupons
+  const problem = couponProblem(coupons)
+  if (problem) return response.status(400).json({ error: problem })
+  await Setting.findOneAndUpdate({ key: 'coupons' }, { value: coupons }, { upsert: true })
+  response.json({ ok: true })
+})
 
 adminApi.put('/settings', async (request, response) => {
   const problem = findProblem(defaultSettings, request.body ?? {}, 'Settings')

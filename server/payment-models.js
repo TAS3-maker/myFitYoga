@@ -11,6 +11,7 @@ export const CheckoutOrder = model('CheckoutOrder', new Schema({
   buyer: { type: Schema.Types.ObjectId, ref: 'Buyer', required: true },
   page: String, planId: String, planName: String, classTime: String,
   amount: Number, currency: { type: String, default: 'INR' },
+  couponCode: String,
   gatewayOrder: { type: String, unique: true, sparse: true },
   status: { type: String, enum: ['CREATED', 'PENDING', 'PAID', 'FAILED', 'CANCELLED'], default: 'CREATED' },
   creationLease: Date,

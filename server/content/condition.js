@@ -58,7 +58,7 @@ const batches = {
 
 function conditionPage({ slug, name, seo, offer, hero, images, plans, starter, timings, benefits, faq, closing, ticker, explainerStream }) {
   return {
-    slug, type: 'condition', name, seo,
+    slug, type: 'condition', name, seo, monthlyPlanId: plans[0].planId,
     content: {
       offer: offer
         ? {
