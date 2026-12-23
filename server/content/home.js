@@ -65,7 +65,7 @@ export default {
           cards: [
             { title: 'Premature Ejaculation', description: 'Explore guided yoga, breathing and relaxation practices to develop better body awareness and support intimate wellness.', image: cards.warrior, button: 'Premature Ejaculation', href: '/premature-ejaculation' },
             { title: 'Erectile Dysfunction', description: 'Explore guided yoga, breathing and relaxation practices to manage stress, support overall health while addressing erection-related concerns', image: cards.meditation, button: 'Erectile Dysfunction', href: '/erectile-dysfunction' },
-            { title: 'Healthy Weight Management', description: 'Make movement a part of your daily routine with guided yoga sessions that support strength, flexibility and an active lifestyle', image: cards.squat, button: 'Healthy Weight Management', href: '/healthy-weight-management' },
+            { title: 'Healthy Weight Loss', description: 'Make movement a part of your daily routine with guided yoga sessions that support strength, flexibility and an active lifestyle', image: cards.squat, button: 'Healthy Weight Loss', href: '/healthy-weight-management' },
           ],
         },
         women: {

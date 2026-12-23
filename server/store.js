@@ -113,6 +113,10 @@ export async function getPage(slug) {
         group.href = catalogueUrls.get(group.href) ?? group.href
       }
     }
+    const weightCard = saved.content.programmes[0].men.cards.find(card => card.href === '/healthy-weight-management')
+    if (weightCard?.button === 'Healthy Weight Management') {
+      weightCard.button = defaultPage(slug).content.programmes[0].men.cards.find(card => card.href === weightCard.href).button
+    }
   }
   if (saved?.type === 'live') saved.content.women.href ??= womensLivePath
   if (saved?.slug === womensLivePath.slice(1)) {

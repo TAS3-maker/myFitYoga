@@ -81,7 +81,7 @@ export default {
         benefit('Supports Hormonal Health', 'Yoga and mindful movement can support overall wellbeing while managing hormonal changes.', 0),
         benefit('Better Menstrual Health', 'Gentle yoga poses and breathing may help ease period discomfort and promote relaxation.', 1),
         benefit('Pelvic Floor Awareness', 'Guided exercises help improve awareness and control of pelvic floor muscles.', 2),
-        benefit('Supports Healthy Weight Management', 'Regular yoga helps build strength, improve flexibility, and support healthy weight goals.', 3),
+        benefit('Supports Healthy Weight Loss', 'Regular yoga helps build strength, improve flexibility, and support healthy weight goals.', 3),
         benefit('Stress Relief & Relaxation', 'Breathing exercises and mindful movement can help reduce everyday stress and calm the mind.', 4),
         benefit('Menopause Wellness', 'Gentle yoga can support mobility, relaxation, and overall wellbeing during menopause.', 5),
       ],
