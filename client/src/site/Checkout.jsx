@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Loading from '../Loading'
 import { states } from '../../../server/payment-validation.js'
+import { rememberMetaPurchase, trackMeta } from './meta-pixel'
 
 let loading
 function loadCheckout() {
@@ -40,7 +41,10 @@ export default function Checkout({ plan, batches, close }) {
   const slug = window.location.pathname.replace(/^\/|\/$/g, '')
   const storageKey = 'checkout:' + slug + ':' + plan.planId
   useEffect(() => {
-    dialog.current.showModal()
+    if (!dialog.current.open) {
+      dialog.current.showModal()
+      trackMeta('InitiateCheckout')
+    }
     try { draft.current = JSON.parse(sessionStorage.getItem(storageKey)) || {} } catch { /* optional browser storage */ }
     setCanCheck(Boolean(draft.current.intent))
     for (const [key, value] of Object.entries(draft.current.customer || {})) {
@@ -62,7 +66,10 @@ export default function Checkout({ plan, batches, close }) {
     setMessage('Payment confirmed.')
     save({})
     release()
-    if (paymentId) window.location.assign('/thank-you?' + new URLSearchParams({ payment_id: paymentId }))
+    if (paymentId) {
+      rememberMetaPurchase(paymentId)
+      window.location.assign('/thank-you?' + new URLSearchParams({ payment_id: paymentId }))
+    }
   }
   async function verify(value) {
     try {

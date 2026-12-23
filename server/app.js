@@ -49,9 +49,9 @@ export async function createApp(vite, { serverless = false, adminHtml } = {}) {
     contentSecurityPolicy: production ? {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", 'https://checkout.razorpay.com'],
+        scriptSrc: ["'self'", 'https://checkout.razorpay.com', 'https://connect.facebook.net'],
         frameSrc: ["'self'", 'https://*.razorpay.com', 'https://api.leadconnectorhq.com'],
-        connectSrc: ["'self'", 'https://*.razorpay.com', 'https://content.apisystem.tech'],
+        connectSrc: ["'self'", 'https://*.razorpay.com', 'https://content.apisystem.tech', 'https://www.facebook.com'],
         styleSrc: ["'self'", "'unsafe-inline'"],
         imgSrc: ["'self'", 'data:', 'https:'],
         mediaSrc: ["'self'", 'https:', 'blob:'],

@@ -102,8 +102,10 @@ export async function renderPage(page, settings) {
 <meta property="og:url" content="${escapeHtml(canonical)}">
 ${preloads.join('\n')}
 ${styles}
+<script src="/assets/meta-pixel-v1.js"></script>
 </head>
 <body>
+<noscript><img height="1" width="1" hidden alt="" src="https://www.facebook.com/tr?id=1388958032664376&amp;ev=PageView&amp;noscript=1"></noscript>
 <div id="root">${body}</div>
 <script type="application/json" id="page-data">${json}</script>
 ${scripts}

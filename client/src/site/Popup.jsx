@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'react'
 import LeadConnectorForm from './LeadConnectorForm'
 import Icon from './Icon'
+import { trackMeta } from './meta-pixel'
+
+const trackApplication = () => trackMeta('SubmitApplication')
 
 export default function Popup({ content, form, logo, open, onClose }) {
   const dialog = useRef(null)
@@ -24,7 +27,7 @@ export default function Popup({ content, form, logo, open, onClose }) {
         <h2 id="popup-title" className="mt-2 max-w-full break-words font-montserrat text-[clamp(1.45rem,7.6vw,30px)] leading-[1.3] font-bold text-black md:text-5xl md:leading-[1.3]">
           {content.title} <span className="block text-brand">{content.titleAccent}</span>
         </h2>
-        <LeadConnectorForm form={form} active={open} className="mt-1 h-[400px] w-full max-w-full min-w-0 shrink-0 rounded-[20px] border-0" />
+        <LeadConnectorForm form={form} active={open} onSubmitted={trackApplication} className="mt-1 h-[400px] w-full max-w-full min-w-0 shrink-0 rounded-[20px] border-0" />
         <p className="mt-2.5 text-sm leading-[1.3] text-muted md:text-base">{content.note}</p>
       </div>
     </dialog>

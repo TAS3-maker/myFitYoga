@@ -1,9 +1,12 @@
+import { useEffect } from 'react'
 import { useSite } from '../context'
+import { trackMetaPurchase } from '../meta-pixel'
 import PolicyFooter from '../PolicyFooter'
 import Icon from '../Icon'
 
 export default function ThankYou({ content }) {
   const { settings } = useSite()
+  useEffect(trackMetaPurchase, [])
   return (
     <div className="font-open text-[#626262]">
       <header className="border-b border-[#dedede] bg-white px-5">
