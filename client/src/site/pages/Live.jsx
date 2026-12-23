@@ -12,7 +12,7 @@ function ClassCard({ card, tone }) {
       {card.href
         ? <a href={card.href} aria-label={`${card.button} · ${card.title}`} className="card-hit-area" />
         : <button type="button" onClick={openPopup} aria-label={`${card.button} · ${card.title}`} className="card-hit-area" />}
-      <Photo src={card.image} alt={card.title} width="332" height="230" className="h-[250px] w-full object-contain" />
+      <Photo src={card.image} alt={card.title} width="332" height="230" className="h-[250px] w-full object-contain md:object-cover" />
       <div className="px-2.5 pt-2.5 pb-5 md:p-5">
         <h3 className="text-xl leading-7 font-medium text-ink">{card.title}</h3>
         <p className="mt-0 min-h-[46px] text-base leading-[23px] text-body md:mt-2.5">{card.description}</p>

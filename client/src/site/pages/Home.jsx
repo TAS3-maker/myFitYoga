@@ -81,7 +81,7 @@ function ProgrammeCard({ card, women, narrow }) {
         ? <button type="button" onClick={openPopup} aria-label={card.title} className="card-hit-area" />
         : <a href={card.href} aria-label={card.title} className="card-hit-area" />}
       <Photo src={card.image} alt={card.title} width="332" height="230"
-        className={`aspect-[4/3] h-auto w-full object-contain md:h-[250px] md:aspect-auto ${women ? 'bg-rose' : 'bg-ice'}`} />
+        className={`aspect-[4/3] h-auto w-full object-contain md:h-[250px] md:aspect-auto md:object-cover ${women ? 'bg-rose' : 'bg-ice'}`} />
       <div className="flex grow flex-col items-start px-2.5 pt-5 pb-5 md:px-[15px]">
         <div className="md:px-[5px]">
           <h3 className="text-xl leading-7 font-medium text-ink">{card.title}</h3>
