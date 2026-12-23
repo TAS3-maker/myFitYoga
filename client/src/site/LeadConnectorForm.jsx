@@ -13,7 +13,10 @@ export default function LeadConnectorForm({ form, active, className, scrolling, 
     if (!onSubmitted) return
     function receiveSubmission(event) {
       if (event.origin !== formOrigin || event.source !== frame.current?.contentWindow) return
-      if (event.data?.type === 'ghl_form_submit' || event.data?.event === 'ghl_form_submit') onSubmitted()
+      const message = event.data
+      // LeadConnector sends a separate iframe marker after saving the submission.
+      if (Array.isArray(message) && message[0] === 'set-sticky-contacts' &&
+          message[1] === `embedded_iframe_${message[2]}`) onSubmitted()
     }
     window.addEventListener('message', receiveSubmission)
     return () => window.removeEventListener('message', receiveSubmission)
