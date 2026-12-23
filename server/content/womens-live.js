@@ -19,8 +19,8 @@ export default {
     offer: { enabled: true, left: registration, middle: '🎁 Grab Your 50% Today! ✨', right: '', mobile: '🎁 Grab Your 50% Today! ✨', mobileNote: '' },
     header: base.header,
     hero: {
-      background: cards.womanSeated,
-      backgroundMobile: cards.womanSeated,
+      background: '/media/womens-live-hero.webp',
+      backgroundMobile: '/media/womens-live-hero.webp',
       shade: true,
       showDescriptionOnMobile: true,
       badge: base.hero.badge,
