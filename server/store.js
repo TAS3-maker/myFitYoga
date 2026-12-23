@@ -1,6 +1,6 @@
 import { hindiLabel, upgradePricing } from './checkout-catalog.js'
 import { defaultExplainerSources } from './content/condition.js'
-import { cards, coursePath } from './content/shared.js'
+import { cards, coursePath, womensLivePath } from './content/shared.js'
 import mongoose from 'mongoose'
 import { mongoUri } from './config.js'
 import { defaultPages, defaultSettings } from './content/index.js'
@@ -105,11 +105,21 @@ export async function getPage(slug) {
     if (men.image === 'https://files.leadconnectorhq.com/file/6b22634f96391cdf191cd534/07111f83-6838-4c4b-93fc-986c6ab63cfd.png') {
       men.image = defaultPage(slug).content.hero.men.image
     }
+    const womenLive = saved.content.programmes[0].women
+    if (!womenLive.href || ['/live-classes', '/live-classes#women'].includes(womenLive.href)) womenLive.href = womensLivePath
     for (const section of saved.content.programmes) {
       for (const group of [section.men, section.women]) {
         localiseCards(group.cards)
         group.href = catalogueUrls.get(group.href) ?? group.href
       }
+    }
+  }
+  if (saved?.type === 'live') saved.content.women.href ??= womensLivePath
+  if (saved?.slug === womensLivePath.slice(1)) {
+    const { offer } = saved.content
+    if (offer && !offer.left && !offer.right && offer.middle === 'Pre registration for 2027' && offer.mobile === offer.middle) {
+      const { left, middle, mobile } = defaultPage(slug).content.offer
+      Object.assign(offer, { left, middle, mobile })
     }
   }
   if (saved?.type === 'live' || saved?.slug === 'recorded-courses') localiseCards(saved.content.men.cards)

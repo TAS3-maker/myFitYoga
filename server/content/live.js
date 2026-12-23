@@ -1,5 +1,5 @@
 import { F } from './cdn.js'
-import { cards, femaleIcon, maleIcon } from './shared.js'
+import { cards, femaleIcon, maleIcon, womensLivePath } from './shared.js'
 
 export default {
   slug: 'live-classes',
@@ -38,6 +38,7 @@ export default {
       background: `${F}6b0ffb136afbbd33f332888b/frame-2147224493.png`,
       icon: femaleIcon,
       title: 'Women’s Live Classes',
+      href: womensLivePath,
       description: "Specialized yoga programmes for women's hormonal, reproductive and overall wellness.",
       cards: [
         { title: 'PCOS / PCOD-heading', description: 'Support hormonal balance, reduce symptoms & improve overall wellness.', image: cards.womanSeated, button: 'Live Classes', href: '' },

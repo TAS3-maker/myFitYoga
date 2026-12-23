@@ -3,14 +3,15 @@ import { useSite } from '../context'
 import Icon from '../Icon'
 import { Backdrop, Photo } from '../media'
 
-function ClassCard({ card, tone }) {
+function ClassCard({ card, tone, groupHref }) {
   const { openPopup } = useSite()
   const style = `shine mt-5 inline-flex min-h-[38px] max-w-full items-center justify-center gap-1.5 rounded-[20px] border px-4 py-1 text-lg font-medium group-hover:brightness-95 ${tone}`
   const label = <>{card.button} <Icon name="arrow" /></>
+  const href = groupHref || card.href
   return (
     <article className="group relative min-w-0 overflow-hidden rounded-[30px] bg-white card-shadow">
-      {card.href
-        ? <a href={card.href} aria-label={`${card.button} · ${card.title}`} className="card-hit-area" />
+      {href
+        ? <a href={href} aria-label={`${card.button} · ${card.title}`} className="card-hit-area" />
         : <button type="button" onClick={openPopup} aria-label={`${card.button} · ${card.title}`} className="card-hit-area" />}
       <Photo src={card.image} alt={card.title} width="332" height="230" className="h-[250px] w-full object-contain md:object-cover" />
       <div className="px-2.5 pt-2.5 pb-5 md:p-5">
@@ -35,7 +36,7 @@ function Group({ id, content, accent, tone }) {
           <p className="text-base leading-[29px] text-body md:w-[742px]">{content.description}</p>
         </div>
         <div className="mt-5 grid gap-5 md:mt-6 md:grid-cols-3 md:gap-x-[30px] md:gap-y-[50px]">
-          {content.cards.map(card => <ClassCard key={card.title} card={card} tone={tone} />)}
+          {content.cards.map(card => <ClassCard key={card.title} card={card} tone={tone} groupHref={content.href} />)}
         </div>
       </div>
     </section>
@@ -56,7 +57,7 @@ export default function Live({ content }) {
           <p className="mt-5 max-w-[790px] text-base leading-[29px] text-body md:text-lg md:leading-[29px]">{hero.description}</p>
           <div className="mt-5 flex w-full flex-col items-center justify-center gap-2.5 md:flex-row md:gap-5">
             <a href="#men" className={`${choice} bg-[#004180]`}><img src={hero.menIcon} alt="" width="45" height="45" className="size-10 md:size-[45px]" />{hero.menButton}</a>
-            <a href="#women" className={`${choice} bg-[#c90860]`}><img src={hero.womenIcon} alt="" width="45" height="45" className="size-10 md:size-[45px]" />{hero.womenButton}</a>
+            <a href={women.href || '#women'} className={`${choice} bg-[#c90860]`}><img src={hero.womenIcon} alt="" width="45" height="45" className="size-10 md:size-[45px]" />{hero.womenButton}</a>
           </div>
         </section>
         <div className="md:pt-5"><Group id="men" content={men} accent="text-navy" tone="border-navy bg-ice text-navy" /></div>

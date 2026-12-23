@@ -8,10 +8,10 @@ import Reels from '../Reels'
 const heading = 'text-[30px] leading-[44px] font-medium text-ink md:text-5xl md:leading-[60px]'
 const lead = 'mx-auto mt-5 max-w-[790px] text-lg leading-[29px] text-body'
 
-function HeroPanel({ panel, women }) {
+function HeroPanel({ panel, women, href }) {
   const colour = women ? 'text-[#8a1245]' : 'text-[#0a2f73]'
   return (
-    <a href={women ? '#live-women' : '#live-men'} aria-label={panel.badge}
+    <a href={href} aria-label={panel.badge}
       className={`@container group relative block aspect-[560/367] min-w-0 overflow-hidden rounded-t-[clamp(14px,2vw,28px)] border border-white/60 bg-gradient-to-b xl:aspect-[600/367] ${women
       ? 'rounded-tl-[25%] from-[#f8cee0]/35 to-[#f8cee0]/60'
       : 'rounded-tr-[25%] from-[#d3e4f0]/35 to-[#d3e4f0]/60'}`}>
@@ -45,7 +45,7 @@ function HeroPanel({ panel, women }) {
   )
 }
 
-function Hero({ hero }) {
+function Hero({ hero, womenLiveHref }) {
   return (
     <section className="relative isolate bg-[linear-gradient(#f6d9e6,#f3cfdc_22%,#f7dcc7_45%,#cfd9e8_70%,#c3d3e6)] pt-8 text-center">
       <Backdrop src={hero.background} eager className="object-cover object-top" />
@@ -56,8 +56,8 @@ function Hero({ hero }) {
       </h1>
       <p className="mx-auto mt-3.5 max-w-[760px] px-4 text-[13px] leading-[1.6] text-[#555a6e] md:text-[15px]">{hero.description}</p>
       <div className="mx-auto mt-[22px] grid max-w-[680px] gap-[22px] px-3.5 text-left md:mt-[30px] md:max-w-[1200px] md:grid-cols-2 xl:max-w-[1280px] xl:gap-10 xl:px-5">
-        <HeroPanel panel={hero.men} />
-        <HeroPanel panel={hero.women} women />
+        <HeroPanel panel={hero.men} href="#live-men" />
+        <HeroPanel panel={hero.women} href={womenLiveHref || '#live-women'} women />
       </div>
       <div className="bg-gradient-to-b from-white/85 to-white to-40% px-4 pt-4 pb-5 text-left md:pt-[22px] md:pb-[26px]">
         <ul className="mx-auto grid max-w-[1200px] md:grid-cols-4 md:justify-items-center md:divide-x md:divide-[#eee6ea]">
@@ -73,13 +73,14 @@ function Hero({ hero }) {
   )
 }
 
-function ProgrammeCard({ card, women, narrow }) {
+function ProgrammeCard({ card, women, narrow, groupHref }) {
   const { openPopup } = useSite()
+  const href = groupHref || (!women && card.href)
   return (
     <article className={`group relative flex min-w-0 flex-col overflow-hidden rounded-[30px] bg-white card-shadow ${narrow ? 'md:w-[390px]' : 'md:w-[347px]'}`}>
-      {women || !card.href
-        ? <button type="button" onClick={openPopup} aria-label={card.title} className="card-hit-area" />
-        : <a href={card.href} aria-label={card.title} className="card-hit-area" />}
+      {href
+        ? <a href={href} aria-label={card.title} className="card-hit-area" />
+        : <button type="button" onClick={openPopup} aria-label={card.title} className="card-hit-area" />}
       <Photo src={card.image} alt={card.title} width="332" height="230"
         className={`aspect-[4/3] h-auto w-full object-contain md:h-[250px] md:aspect-auto md:object-cover ${women ? 'bg-rose' : 'bg-ice'}`} />
       <div className="flex grow flex-col items-start px-2.5 pt-5 pb-5 md:px-[15px]">
@@ -119,7 +120,7 @@ function ProgrammeGroup({ group, women, id }) {
         <p className="text-base leading-[29px] text-body md:max-w-[730px]">{group.description}</p>
       </div>
       <div className="mt-2.5 grid min-w-0 grid-cols-1 gap-5 text-left md:flex md:justify-center md:gap-[30px]">
-        {group.cards.map(card => <ProgrammeCard key={card.title} card={card} women={women} narrow={narrow} />)}
+        {group.cards.map(card => <ProgrammeCard key={card.title} card={card} women={women} narrow={narrow} groupHref={id === 'live-women' ? group.href : undefined} />)}
       </div>
       <a href={group.href} className="shine mt-[25px] inline-flex min-h-[47px] max-w-full items-center rounded-[30px] bg-pink px-6 py-2 text-lg font-medium text-white pill-shadow md:min-h-[55px] md:px-9 md:text-base">{group.button}</a>
     </div>
@@ -305,7 +306,7 @@ export default function Home({ content }) {
     <div className="font-poppins">
       <SiteHeader />
       <main>
-        <Hero hero={content.hero} />
+        <Hero hero={content.hero} womenLiveHref={live.women.href} />
         <Programmes section={live} id="live" />
         <Batches content={content.batches} />
         <Programmes section={recorded} id="recorded" />

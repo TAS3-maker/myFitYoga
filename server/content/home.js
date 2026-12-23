@@ -1,5 +1,5 @@
 import { A, F } from './cdn.js'
-import { cards, coursePath, femaleIcon, instagram, maleIcon } from './shared.js'
+import { cards, coursePath, femaleIcon, instagram, maleIcon, womensLivePath } from './shared.js'
 
 const mountains = `${F}6b09689497aa287f935294cb/frame-2147224482-1.png`
 const testimonial = path => ({ label: 'Success story video', video: `${F}${path}`, poster: '' })
@@ -73,7 +73,7 @@ export default {
           title: 'Women’s Live Classes',
           description: "Specialized yoga programmes for women's hormonal, reproductive and overall wellness.",
           button: 'Browse All Courses',
-          href: '/live-classes',
+          href: womensLivePath,
           cards: [
             { title: 'PCOS / PCOD-heading', description: 'Support hormonal health with guided yoga, breathing and mindful movement tailored to women with PCOS/PCOD.', image: cards.womanSeated, tags: [{ icon: 'leaf', label: 'Hormonal Balance' }, { icon: 'check', label: 'Better Cycles' }] },
             { title: 'Prenatal Yoga for Pregnancy', description: 'Enjoy a more mindful pregnancy journey with gentle yoga, calming breaths and movement tailored to your stage.', image: cards.womanBoat, tags: [{ icon: 'heart', label: 'Safe & Gentle' }, { icon: 'person', label: 'Pregnancy Support' }] },

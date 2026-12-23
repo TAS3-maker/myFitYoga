@@ -18,17 +18,20 @@ function CallLink({ label, className }) {
 
 function TopBar({ offer, header, joinHref }) {
   const { settings } = useSite()
+  const singleLead = offer.left && !offer.right
   return (
     <div className="sticky top-0 z-30">
       {offer.enabled && (
         <aside aria-label="Special offer" className="bg-brand text-white">
           <div className="mx-auto hidden min-h-[60px] max-w-[1250px] items-center justify-between gap-4 px-[30px] text-xl font-bold md:flex">
-            <span className="whitespace-nowrap">{offer.left}</span>
-            <span className="rounded-[20px] bg-white px-[25px] py-2.5 text-center font-[Arial] text-lg leading-[1.15] whitespace-nowrap text-[#55b81c]">{offer.middle}</span>
-            <span className="font-montserrat lg:whitespace-nowrap">{offer.right}</span>
+            {offer.left && <span className={singleLead ? 'flex-1 whitespace-nowrap' : 'whitespace-nowrap'}>{offer.left}</span>}
+            <span className="rounded-[20px] bg-white px-[25px] py-2.5 text-center font-[Arial] text-lg leading-[1.15] whitespace-nowrap text-[#55b81c] only:mx-auto">{offer.middle}</span>
+            {offer.right && <span className="font-montserrat lg:whitespace-nowrap">{offer.right}</span>}
+            {singleLead && <span aria-hidden="true" className="flex-1" />}
           </div>
-          <div className="px-5 py-1 md:hidden">
-            <p className="rounded-[20px] bg-white py-[5px] text-center font-[Arial] text-base leading-[1.3] font-bold text-[#078447]">{offer.mobile}<span className="block font-open text-xs leading-[1.75] text-black">{offer.mobileNote}</span></p>
+          <div className={`px-5 py-1 md:hidden ${singleLead ? 'flex flex-wrap items-center justify-center gap-x-3 gap-y-1' : ''}`}>
+            {singleLead && <span className="text-sm font-bold">{offer.left}</span>}
+            <p className={`rounded-[20px] bg-white py-[5px] text-center font-[Arial] text-base leading-[1.3] font-bold text-[#078447] ${singleLead ? 'px-3' : ''}`}>{offer.mobile}<span className="block font-open text-xs leading-[1.75] text-black">{offer.mobileNote}</span></p>
           </div>
         </aside>
       )}
@@ -55,13 +58,16 @@ function Hero({ hero, joinHref }) {
         <source media="(width < 48rem)" srcSet={hero.backgroundMobile} />
         <img src={hero.background} alt="" fetchPriority="high" className="absolute inset-0 -z-10 size-full object-cover object-top" />
       </picture>
+      {hero.shade && <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-black/65" />}
       <p className="inline-flex min-w-[265px] items-center justify-center gap-1.5 rounded-full bg-blush px-5 py-[5px] text-base leading-[21px] text-brand md:py-2.5"><Icon name="lock" />{hero.badge}</p>
       <h1 className="mt-[25px] font-montserrat text-[30px] leading-[1.3] font-bold md:mt-2.5 md:text-5xl md:leading-[1.3]">{hero.title}</h1>
       <h2 className="mt-5 text-[25px] leading-[1.3] font-bold md:mt-[11px]">{hero.subtitle}</h2>
-      <p className="mt-[19px] text-lg leading-[1.3] whitespace-pre-line max-md:hidden">{hero.description}</p>
+      <p className={`mt-[19px] text-lg leading-[1.3] whitespace-pre-line ${hero.showDescriptionOnMobile ? 'mx-auto max-w-[850px]' : 'max-md:hidden'}`}>{hero.description}</p>
       <div className="mt-9 flex justify-center gap-2.5 md:mt-10">
-        <a href={joinHref} className={`${solid} px-1.5 max-md:flex-1 md:px-9`}><span className="md:hidden">{hero.primaryMobile || hero.primary}</span><span className="max-md:hidden">{hero.primary}</span></a>
-        <button type="button" onClick={openPopup} className={`${light} px-1.5 max-md:flex-1 md:px-8`}><Icon name="phone" className="max-md:hidden" />{hero.secondary}</button>
+        <a href={hero.primaryHref || joinHref} className={`${solid} px-1.5 max-md:flex-1 md:px-9`}><span className="md:hidden">{hero.primaryMobile || hero.primary}</span><span className="max-md:hidden">{hero.primary}</span></a>
+        {hero.secondaryHref
+          ? <a href={hero.secondaryHref} className={`${light} px-1.5 max-md:flex-1 md:px-8`}>{hero.secondary}</a>
+          : <button type="button" onClick={openPopup} className={`${light} px-1.5 max-md:flex-1 md:px-8`}><Icon name="phone" className="max-md:hidden" />{hero.secondary}</button>}
       </div>
       {hero.course && <a href={hero.courseHref} className={`${solid} mt-[30px] min-w-[195px] px-4 md:px-9`}>{hero.course}</a>}
     </section>
@@ -136,11 +142,12 @@ function Gallery({ images }) {
 function PlanCard({ plan, wide, select }) {
   const { track } = useSite()
   return (
-    <article id={plan.name === '1:1 Consultation' ? 'consultation' : undefined} className={`flex scroll-mt-28 flex-col items-start rounded-[20px] bg-white p-5 text-left soft-shadow ${plan.featured ? 'border-[2.7px] border-brand' : ''} ${wide ? 'md:w-[376px]' : ''}`}>
+    <article id={plan.name === '1:1 Consultation' ? 'consultation' : plan.planId} className={`flex scroll-mt-28 flex-col items-start rounded-[20px] bg-white p-5 text-left soft-shadow ${plan.featured ? 'border-[2.7px] border-brand' : ''} ${wide ? 'md:w-[376px]' : ''}`}>
       <p className="min-w-[44px] rounded-[20px] bg-blush px-2.5 py-2.5 text-center text-xs leading-[1.3] font-semibold text-brand">{plan.badge}</p>
       <h3 className="mt-[15px] font-montserrat text-xl leading-[1.3] font-semibold text-black">{plan.name}</h3>
       <p className="mt-2 flex items-baseline gap-1 text-lg text-muted">
-        <strong className="text-4xl leading-[1.36] font-bold text-brand">₹{rupees.format(plan.price)}</strong>/<del>{plan.originalPrice}</del>
+        <strong className="text-4xl leading-[1.36] font-bold text-brand">₹{rupees.format(plan.price)}</strong>
+        {plan.originalPrice > 0 && <>/<del>{plan.originalPrice}</del></>}
       </p>
       <p className="mt-2.5 text-sm leading-[1.3] text-muted">{plan.description}</p>
       <ul className="mt-5 pl-2 text-sm leading-7 text-muted">
@@ -294,7 +301,7 @@ function Closing({ content, footer }) {
         <p className={`mx-auto max-w-[690px] ${subtitle}`}>{content.description}</p>
         <div className="mt-10 flex flex-wrap justify-center gap-2.5">
           <a href="#plans" className={`${solid} px-9`}>{content.primary}</a>
-          <a href="#plans" className={`${light} border border-brand px-[106px]`}>{content.secondary}</a>
+          <a href={content.secondaryHref || '#plans'} className={`${light} border border-brand px-[106px]`}>{content.secondary}</a>
         </div>
       </section>
       <footer className="bg-[#faf9f8] px-2.5 pt-[30px] pb-[115px] text-center text-sm leading-7 text-muted">
@@ -329,7 +336,7 @@ export default function Condition({ content }) {
       <TopBar joinHref={joinHref} offer={content.offer} header={content.header} />
       <main>
         <Hero joinHref={joinHref} hero={content.hero} />
-        <Explainer recordedPlans={content.pricing.recordedPlans} content={content.explainer} />
+        {content.explainer && <Explainer recordedPlans={content.pricing.recordedPlans} content={content.explainer} />}
         <Gallery images={content.gallery} />
         <Pricing content={content.pricing} batches={content.timings.batches} />
         <Timings content={content.timings} />
