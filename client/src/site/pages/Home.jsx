@@ -88,7 +88,7 @@ function ProgrammeCard({ card, women, narrow, groupHref }) {
           <h3 className="text-xl leading-7 font-medium text-ink">{card.title}</h3>
           <p className="mt-2.5 text-base leading-[23px] text-body">{card.description}</p>
         </div>
-        {women ? (
+        {women && !groupHref ? (
           <ul className="mt-auto flex flex-wrap gap-2.5 pt-5">
             {card.tags.map(tag => (
               <li key={tag.label}>
@@ -98,8 +98,8 @@ function ProgrammeCard({ card, women, narrow, groupHref }) {
           </ul>
         ) : (
           <div className="mt-auto pt-7">
-            <span className="shine inline-flex min-h-[47px] items-center rounded-[30px] bg-ice px-[25px] py-1 text-center text-lg font-medium text-navy pill-shadow group-hover:brightness-95 md:min-h-[33px] md:text-base">
-              <span>{card.button} <Icon name="arrow" className="align-[-2px]" /></span>
+            <span className={`shine inline-flex min-h-[47px] items-center rounded-[30px] px-[25px] py-1 text-center text-lg font-medium pill-shadow group-hover:brightness-95 md:min-h-[33px] md:text-base ${women ? 'bg-rose text-brand' : 'bg-ice text-navy'}`}>
+              <span>{card.button || card.title} <Icon name="arrow" className="align-[-2px]" /></span>
             </span>
           </div>
         )}
