@@ -24,8 +24,8 @@ const gateway = () => {
 const paymentStatus = order => order.status === 'PAID'
   ? { status: order.status, payment_id: order.paymentId }
   : { status: order.status }
-const summary = order => ({ order_id: order.gatewayOrder, amount: order.amount, currency: order.currency,
-  key: process.env.RAZORPAY_KEY_ID, description: order.planName, ...paymentStatus(order) })
+const summary = (order, notes) => ({ order_id: order.gatewayOrder, amount: order.amount, currency: order.currency,
+  key: process.env.RAZORPAY_KEY_ID, description: order.planName, notes, ...paymentStatus(order) })
 
 async function resolvePlan(page, planId, classTime) {
   const template = defaultPages.find(item => item.slug === page && (item.type === 'condition' || item.type === 'quiz'))
@@ -87,12 +87,22 @@ async function createOrder(body) {
     if (!order || !order.buyer.equals(buyer._id) || order.page !== page || order.planId !== planId ||
         order.amount !== amount || order.classTime !== classTime || order.couponCode !== code) throw fail(409, 'Your selection changed. Reopen the form.')
   }
+  const originalAmount = order.baseAmount ?? baseAmount
+  const months = order.planMonths ?? plan.months
+  const notes = {
+    customer_name: customer.name, customer_email: customer.email, customer_phone: '+91' + customer.phone,
+    customer_state: customer.state, class_time: classTime, page, plan: order.planName, source: 'website',
+    plan_id: planId, plan_keyword: order.planKeyword ?? planDetails.planKeyword, plan_type: order.planType ?? planType,
+    plan_price_inr: String(originalAmount / 100),
+    ...(months > 0 && { duration_months: String(months) }),
+    ...(order.couponCode && { coupon_code: order.couponCode, discount_inr: String((originalAmount - amount) / 100) }),
+  }
   if (order.gatewayOrder) {
     if (['CANCELLED', 'FAILED'].includes(order.status)) {
       await CheckoutOrder.updateOne({ _id: order._id, status: order.status }, { $set: { status: 'PENDING' } })
       order = await CheckoutOrder.findById(order._id)
     }
-    return summary(order)
+    return summary(order, notes)
   }
   const receipt = String(order._id)
   // Recover by receipt before claiming a retry on an expired creation lease.
@@ -105,19 +115,10 @@ async function createOrder(body) {
       if (!claimed.modifiedCount) throw fail(503, 'Order creation is pending. Please retry shortly.')
     }
   }
-  const originalAmount = order.baseAmount ?? baseAmount
-  const months = order.planMonths ?? plan.months
-  if (!remote) remote = await sdk.orders.create({ receipt, amount, currency: 'INR', notes: {
-    customer_name: customer.name, customer_email: customer.email, customer_phone: '+91' + customer.phone,
-    customer_state: customer.state, class_time: classTime, page, plan: order.planName, source: 'website',
-    plan_id: planId, plan_keyword: order.planKeyword ?? planDetails.planKeyword, plan_type: order.planType ?? planType,
-    plan_price_inr: String(originalAmount / 100),
-    ...(months > 0 && { duration_months: String(months) }),
-    ...(order.couponCode && { coupon_code: order.couponCode, discount_inr: String((originalAmount - amount) / 100) }),
-  } })
+  if (!remote) remote = await sdk.orders.create({ receipt, amount, currency: 'INR', notes })
   if (remote.receipt !== receipt || Number(remote.amount) !== amount || remote.currency !== 'INR') throw fail(409, 'Order details could not be confirmed.')
   await CheckoutOrder.updateOne({ _id: order._id, status: 'CREATED' }, { $set: { gatewayOrder: remote.id, status: 'PENDING' } })
-  return summary(await CheckoutOrder.findById(order._id))
+  return summary(await CheckoutOrder.findById(order._id), notes)
 }
 
 export async function reconcile(order, payment, source) {

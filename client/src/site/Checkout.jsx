@@ -181,6 +181,7 @@ export default function Checkout({ plan, batches, close }) {
       const checkout = new window.Razorpay({
         key: order.key, order_id: order.order_id, currency: order.currency, amount: order.amount,
         name: 'My Fit Yoga', description: order.description,
+        notes: order.notes,
         prefill: { name: customer.name, email: customer.email, contact: '+91' + customer.phone },
         modal: { ondismiss: () => {
           showForm(); release()
