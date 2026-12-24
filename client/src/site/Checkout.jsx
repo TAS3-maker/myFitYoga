@@ -53,10 +53,12 @@ export default function Checkout({ plan: fixedPlan, batches: fixedBatches, close
   const storageKey = plan ? 'checkout:' + slug + ':' + plan.planId : null
   useEffect(() => {
     if (!groups) return
+    const linkedKeyword = new URLSearchParams(window.location.search).get('plan')
+    let requested = linkedKeyword
     try {
-      const saved = sessionStorage.getItem('checkout:selected-plan')
-      if (groups.some(group => group.choices.some(choice => choice.keyword === saved))) setKeyword(saved)
+      requested ??= sessionStorage.getItem('checkout:selected-plan')
     } catch { /* optional browser storage */ }
+    if (groups.some(group => group.choices.some(choice => choice.keyword === requested))) setKeyword(requested)
   }, [groups])
   useEffect(() => {
     if (dialog.current && !dialog.current.open) {

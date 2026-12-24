@@ -82,11 +82,14 @@ async function createOrder(body) {
   const months = order.planMonths ?? plan.months
   const notes = {
     customer_name: customer.name, customer_email: customer.email, customer_phone: '+91' + customer.phone,
-    customer_state: customer.state, class_time: classTime, page, plan: order.planName, source: 'website',
+    customer_state: customer.state, class_time: classTime, page, plan: order.planName,
     plan_id: planId, plan_keyword: order.planKeyword ?? planDetails.planKeyword, plan_type: order.planType ?? planType,
     plan_price_inr: String(originalAmount / 100),
     ...(months > 0 && { duration_months: String(months) }),
-    ...(order.couponCode && { coupon_code: order.couponCode, discount_inr: String((originalAmount - amount) / 100) }),
+    coupon_applied: order.couponCode ? 'yes' : 'no',
+    ...(order.couponCode
+      ? { coupon_code: order.couponCode, discount_inr: String((originalAmount - amount) / 100) }
+      : { source: 'website' }),
   }
   if (order.gatewayOrder) {
     if (['CANCELLED', 'FAILED'].includes(order.status)) {

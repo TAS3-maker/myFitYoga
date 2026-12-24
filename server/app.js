@@ -96,6 +96,12 @@ export async function createApp(vite, { serverless = false, adminHtml } = {}) {
     response.redirect(301, '/' + query)
   })
 
+  app.get('/plan', (request, response) => {
+    const keyword = request.query.plan
+    const query = typeof keyword === 'string' && keyword ? '?' + new URLSearchParams({ plan: keyword }) : ''
+    response.redirect(302, '/pay' + query)
+  })
+
   app.get(slugs.map(publicPagePath), async (request, response) => {
     const file = await getDocument(request.path.replace(/^\/|\/$/g, '') || homeSlug)
     response.set({ 'Cache-Control': 'no-cache', ETag: file.etag }).type('html')
