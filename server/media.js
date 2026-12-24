@@ -24,7 +24,7 @@ export const writeManifest = manifest => fs.writeFileSync(manifestFile, `${JSON.
 export const widthFor = key => {
   if (key === 'background') return 1600
   if (key === 'backgroundMobile') return 900
-  if (key === 'poster') return 900
+  if (key === 'poster' || key === 'posterMobile') return 900
   if (/icon/i.test(key)) return 160
   return 780
 }

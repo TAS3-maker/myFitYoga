@@ -28,12 +28,18 @@ export function LazyVideo({ video, poster, label, className }) {
 }
 
 /** Muted autoplay once in view, as on the original page. */
-export function ExplainerVideo({ video, videoMobile, poster, label, className }) {
+export function ExplainerVideo({ video, videoMobile, poster, posterMobile, label, className }) {
   const [ref, near] = useNear('0px')
-  const [source, setSource] = useState('')
+  const [mobile, setMobile] = useState(null)
   useEffect(() => {
-    if (near) setSource(window.matchMedia('(width < 48rem)').matches ? videoMobile || video : video)
-  }, [near, video, videoMobile])
+    if (!near) return
+    const media = window.matchMedia('(width < 48rem)')
+    const update = () => setMobile(media.matches)
+    update()
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [near])
+  const source = mobile === null ? '' : mobile ? videoMobile || video : video
   useEffect(() => {
     if (!source) return undefined
     const element = ref.current
@@ -64,7 +70,7 @@ export function ExplainerVideo({ video, videoMobile, poster, label, className })
   }, [source, ref])
   return (
     <video ref={ref} aria-label={label} controls muted loop playsInline preload="none" className={className}
-      poster={near ? poster : undefined} />
+      poster={mobile === null ? undefined : mobile ? posterMobile || poster : poster} />
   )
 }
 

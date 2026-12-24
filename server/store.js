@@ -148,16 +148,21 @@ export async function getPage(slug) {
     for (const [field, previous] of Object.entries(defaultExplainerSources)) {
       const current = explainer[field]
       const oldStamina = slug === 'stamina-yoga' && current === originalExplainer[field].replace('index-f4-v1-a1.m3u8', 'master.m3u8')
-      const oldProgramme = originalExplainer.portrait && current === wellnessStream
+      const oldProgramme = originalExplainer.portraitMobile &&
+        (current === wellnessStream || (field === 'video' && current === originalExplainer.videoMobile))
       if (current === previous || oldStamina || oldProgramme) explainer[field] = originalExplainer[field]
     }
-    if (originalExplainer.portrait) {
+    if (originalExplainer.portraitMobile) {
       const usesNewVideo = explainer.video === originalExplainer.video
-      explainer.portrait ??= usesNewVideo
+      const usesMobileVideo = explainer.videoMobile === originalExplainer.videoMobile
+      const usesDefaultPoster = [originalExplainer.poster, originalExplainer.posterMobile, premature.content.explainer.poster].includes(explainer.poster)
+      if (usesNewVideo && explainer.portraitMobile === undefined) explainer.portrait = false
+      explainer.portrait ??= false
+      explainer.portraitMobile ??= usesMobileVideo
+      explainer.posterMobile ??= usesMobileVideo && usesDefaultPoster ? originalExplainer.posterMobile : explainer.poster
       if (usesNewVideo) {
-        for (const field of ['poster', 'subtitle']) {
-          if (explainer[field] === premature.content.explainer[field]) explainer[field] = originalExplainer[field]
-        }
+        if (usesDefaultPoster) explainer.poster = originalExplainer.poster
+        if (explainer.subtitle === premature.content.explainer.subtitle) explainer.subtitle = originalExplainer.subtitle
       }
     }
   }
