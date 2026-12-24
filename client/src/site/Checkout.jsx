@@ -115,12 +115,12 @@ export default function Checkout({ plan: fixedPlan, batches: fixedBatches, close
     }
   }
   function finishPayment(paymentId) {
+    if (paymentId) rememberMetaPurchase(paymentId, draft.current.intent)
     setComplete(true)
     setMessage('Payment confirmed.')
     save({})
     release()
     if (paymentId) {
-      rememberMetaPurchase(paymentId)
       window.location.assign('/thank-you?' + new URLSearchParams({ payment_id: paymentId }))
     }
   }

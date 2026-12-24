@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useSite } from '../context'
 import { trackMetaPurchase } from '../meta-pixel'
 import PolicyFooter from '../PolicyFooter'
@@ -6,7 +6,36 @@ import Icon from '../Icon'
 
 export default function ThankYou({ content }) {
   const { settings } = useSite()
-  useEffect(trackMetaPurchase, [])
+  const [preview, setPreview] = useState(null)
+  useEffect(() => {
+    const paymentId = new URLSearchParams(window.location.search).get('payment_id')
+    if (!paymentId) return
+    let intent
+    try { intent = sessionStorage.getItem('checkout:receipt:' + paymentId) } catch { return }
+    if (!intent) return
+    const controller = new AbortController()
+    async function receipt(debug = false) {
+      const response = await fetch('/api/checkout/receipt', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paymentId, intent, debug }), signal: controller.signal,
+      })
+      if (!response.ok) throw new Error('Could not load the payment receipt.')
+      return response.json()
+    }
+    receipt().then(async confirmed => {
+      if (controller.signal.aborted) return
+      trackMetaPurchase(paymentId, confirmed)
+      if (confirmed.debugAvailable) {
+        try {
+          const payload = await receipt(true)
+          if (!controller.signal.aborted) setPreview({ payload })
+        } catch {
+          if (!controller.signal.aborted) setPreview({ error: 'Razorpay payload unavailable. Refresh to retry.' })
+        }
+      }
+    }).catch(() => { /* A refresh can retry the receipt request. */ })
+    return () => controller.abort()
+  }, [])
   return (
     <div className="font-open text-[#626262]">
       <header className="border-b border-[#dedede] bg-white px-5">
@@ -21,6 +50,11 @@ export default function ThankYou({ content }) {
         <h1 className="font-montserrat text-[32px] leading-[1.2] font-bold text-[#f52c72] md:text-[46px]">{content.title}</h1>
         <p className="mx-auto mt-8 max-w-[800px] text-base leading-6 md:mt-[60px]">{content.message}</p>
       </main>
+      {preview && <details open className="mx-auto mb-10 max-w-4xl rounded-lg border border-[#dedede] bg-white p-4">
+        <summary className="cursor-pointer font-semibold">Razorpay order payload</summary>
+        {preview.payload ? <pre className="mt-3 overflow-x-auto rounded bg-[#f7f6f5] p-4 text-xs">{JSON.stringify(preview.payload, null, 2)}</pre>
+          : <p role="status" className="mt-3">{preview.error}</p>}
+      </details>}
       <PolicyFooter content={content} />
     </div>
   )

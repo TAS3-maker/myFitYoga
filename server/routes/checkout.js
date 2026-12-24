@@ -8,6 +8,7 @@ import { checkoutPage, checkoutPlans, planKeyword } from '../checkout-catalog.js
 import { getPage } from '../store.js'
 import { clean, customerFields } from '../payment-validation.js'
 import { couponCodePattern, getCoupons } from '../coupons.js'
+import { production } from '../config.js'
 
 const fail = (status, message) => Object.assign(new Error(message), { publicStatus: status })
 const intentPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
@@ -160,6 +161,22 @@ checkoutApi.post('/quote', async (req, res) => {
   res.json({ baseAmount, amount, code })
 })
 checkoutApi.post('/orders', async (req, res) => res.json(await createOrder(req.body ?? {})))
+checkoutApi.post('/receipt', async (req, res) => {
+  res.set('Cache-Control', 'no-store')
+  const { intent, paymentId, debug } = req.body ?? {}
+  if (!intentPattern.test(clean(intent)) || !paymentPattern.test(clean(paymentId))) throw fail(400, 'Invalid payment reference.')
+  const order = await CheckoutOrder.findOne({ intent, paymentId, status: 'PAID' }).lean()
+  if (!order) throw fail(404, 'No confirmed payment was found for this checkout.')
+  const debugAvailable = !production && ['localhost', '127.0.0.1', '[::1]'].includes(req.hostname)
+    && ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress)
+  if (debug !== true) return res.json({ amount: order.amount, currency: order.currency, debugAvailable })
+  if (!debugAvailable) throw fail(404, 'Razorpay payload preview is unavailable.')
+  const remote = await gateway().orders.fetch(order.gatewayOrder)
+  if (remote.id !== order.gatewayOrder || Number(remote.amount) !== order.amount || remote.currency !== order.currency)
+    throw fail(409, 'Razorpay order details do not match the confirmed payment.')
+  const { amount, currency, receipt, notes } = remote
+  return res.json({ order_id: remote.id, payment_id: order.paymentId, order_payload: { amount, currency, receipt, notes } })
+})
 checkoutApi.post('/verify', async (req, res) => {
   const { intent, razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body ?? {}
   if (!intentPattern.test(clean(intent)) || !orderPattern.test(clean(razorpay_order_id)) || !paymentPattern.test(clean(razorpay_payment_id)))
