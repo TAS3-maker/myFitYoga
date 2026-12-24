@@ -16,7 +16,7 @@ export default {
   name: 'Women’s Live Classes',
   seo: { title: 'Women’s Live Yoga Classes | MyFitYoga', description },
   content: {
-    offer: { enabled: true, left: registration, middle: '🎁 Grab Your 50% Today! ✨', right: '', mobile: '🎁 Grab Your 50% Today! ✨', mobileNote: '' },
+    offer: { enabled: true, left: registration, middle: '🎁 Coupon Code: FLAT400 ✨', right: 'Limited Time Offer', mobile: '🎁 Coupon Code: FLAT400 ✨', mobileNote: '' },
     header: base.header,
     hero: {
       background: '/media/womens-live-hero.webp',
