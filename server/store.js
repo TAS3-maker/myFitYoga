@@ -50,6 +50,9 @@ const defaultPage = slug => defaultPages.find(page => page.slug === slug)
 
 export async function getPage(slug) {
   const saved = databaseReady() ? await Page.findOne({ slug }).lean() : null
+  if (saved?.type === 'quiz' && defaultPage(slug)?.content.consultationPlan) {
+    saved.content.consultationPlan ??= defaultPage(slug).content.consultationPlan
+  }
   if (saved?.slug === 'quiz') {
     const defaults = defaultPage(slug)?.content
     if (defaults) {
@@ -75,7 +78,10 @@ export async function getPage(slug) {
     if (saved.content.resultTitle === 'Your recommended starting point') saved.content.resultTitle = defaults.content.resultTitle
     if (saved.content.resultButton === 'Explore Women’s Consultation') saved.content.resultButton = defaults.content.resultButton
   }
-  if (saved?.type === 'programme') return defaultPage(slug) ?? null
+  if (saved?.type === 'programme') {
+    const fallback = upgradePricing(structuredClone(defaultPage(slug) ?? null))
+    return fallback && { ...fallback, updatedAt: saved.updatedAt }
+  }
   if (saved?.slug === 'consultation') {
     const defaults = defaultPage(slug).content
     saved.content.hero.button ??= defaults.hero.button
@@ -155,7 +161,7 @@ export async function getPage(slug) {
   if (saved?.type === 'thankYou') {
     for (const link of saved.content.policies) link.href = localPolicyUrl(link.href)
   }
-  return upgradePricing(saved ?? defaultPage(slug) ?? null)
+  return upgradePricing(saved ?? structuredClone(defaultPage(slug) ?? null))
 }
 
 export async function getSettings() {

@@ -1,4 +1,4 @@
-import { catalogProblem } from '../checkout-catalog.js'
+import { catalogProblem, keywordPrefix, upgradePricing } from '../checkout-catalog.js'
 import crypto from 'node:crypto'
 import fs from 'node:fs/promises'
 import path from 'node:path'
@@ -184,14 +184,16 @@ adminApi.get('/pages/:slug', async (request, response) => {
   const page = await getPage(request.params.slug)
   if (!page) return response.status(404).json({ error: 'Not found.' })
   const { slug, name, seo, content, updatedAt } = page
-  response.json({ slug, path: publicPagePath(slug), name, seo, content, updatedAt })
+  response.json({ slug, path: publicPagePath(slug), name, seo, content, updatedAt: updatedAt ?? null,
+    ...((content.pricing || content.consultationPlan) && { keywordPrefix: keywordPrefix(slug) }) })
 })
 
 adminApi.put('/pages/:slug', async (request, response) => {
-  const template = defaultPages.find(page => page.slug === request.params.slug)
+  const template = upgradePricing(structuredClone(defaultPages.find(page => page.slug === request.params.slug)))
   if (!template) return response.status(404).json({ error: 'Not found.' })
-  const { seo, content } = request.body ?? {}
-  const problem = findProblem(template.content, content) || findProblem(template.seo, seo, 'SEO') || (template.type === 'condition' && catalogProblem(content))
+  const { seo, content, updatedAt } = request.body ?? {}
+  const problem = findProblem(template.content, content) || findProblem(template.seo, seo, 'SEO')
+    || ((template.type === 'condition' || template.type === 'quiz') && catalogProblem(content))
   if (problem) return response.status(400).json({ error: problem })
   const page = { slug: template.slug, type: template.type, name: template.name, seo, content }
   try {
@@ -199,13 +201,27 @@ adminApi.put('/pages/:slug', async (request, response) => {
   } catch {
     return response.status(400).json({ error: 'The page could not be built with these changes, so nothing was saved.' })
   }
-  const saved = await Page.findOneAndUpdate({ slug: template.slug }, page, { upsert: true, returnDocument: 'after' }).lean()
+  const filter = { slug: template.slug }
+  if (updatedAt !== undefined) {
+    if (updatedAt !== null && (typeof updatedAt !== 'string' || !Number.isFinite(Date.parse(updatedAt))))
+      return response.status(400).json({ error: 'Invalid page version.' })
+    filter.updatedAt = updatedAt === null ? null : new Date(updatedAt)
+  }
+  const conflict = () => response.status(409).json({ error: 'This page changed after you opened it. Reload before saving.' })
+  let saved
+  try {
+    saved = await Page.findOneAndUpdate(filter, page, { upsert: updatedAt == null, returnDocument: 'after' }).lean()
+  } catch (error) {
+    if (error.code === 11000 && updatedAt === null) return conflict()
+    throw error
+  }
+  if (!saved) return conflict()
   clearCache()
   response.json({ updatedAt: saved.updatedAt })
 })
 
 adminApi.get('/pages/:slug/original', (request, response) => {
-  const page = defaultPages.find(item => item.slug === request.params.slug)
+  const page = upgradePricing(structuredClone(defaultPages.find(item => item.slug === request.params.slug)))
   return page ? response.json({ seo: page.seo, content: page.content }) : response.status(404).json({ error: 'Not found.' })
 })
 

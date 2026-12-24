@@ -28,7 +28,7 @@ function Banner({ concern, image, logo, title }) {
 
 export default function Quiz({ content }) {
   const female = Boolean(content.quizTitle)
-  const consultation = female ? femaleQuizPlan : quizPlan
+  const consultation = content.consultationPlan ?? (female ? femaleQuizPlan : quizPlan)
   const landing = female ? content : { ...quiz.content, ...content }
   const concernImages = { ...quiz.content.concernImages, ...content.concernImages }
   const { settings } = useSite()

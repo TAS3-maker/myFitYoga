@@ -3,10 +3,9 @@ import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import { rateLimit } from 'express-rate-limit'
 import Razorpay from 'razorpay'
 import { Buyer, CheckoutOrder, PaymentAttempt, WebhookDelivery } from '../payment-models.js'
-import { Page } from '../models.js'
-import quiz, { femaleQuiz, femaleQuizPlan, quizPlan } from '../content/quiz.js'
 import { defaultPages } from '../content/index.js'
-import { allPlans, upgradePricing } from '../checkout-catalog.js'
+import { allPlans, planKeyword } from '../checkout-catalog.js'
+import { getPage } from '../store.js'
 import { clean, customerFields } from '../payment-validation.js'
 import { couponCodePattern, getCoupons } from '../coupons.js'
 
@@ -29,31 +28,30 @@ const summary = order => ({ order_id: order.gatewayOrder, amount: order.amount, 
   key: process.env.RAZORPAY_KEY_ID, description: order.planName, ...paymentStatus(order) })
 
 async function resolvePlan(page, planId, classTime) {
-  if (planId === quizPlan.planId && classTime === 'Self-paced') {
-    if (page === quiz.slug) return { plan: quizPlan }
-    if (page === femaleQuiz.slug) return { plan: femaleQuizPlan }
-  }
-  const template = defaultPages.find(item => item.slug === page && item.type === 'condition')
+  const template = defaultPages.find(item => item.slug === page && (item.type === 'condition' || item.type === 'quiz'))
   if (!template) throw fail(400, 'Please refresh and select an available plan and class.')
-  const saved = await Page.findOneAndUpdate(
-    { slug: page }, { $setOnInsert: template }, { upsert: true, returnDocument: 'after' },
-  ).lean()
-  const record = upgradePricing(saved?.type === 'programme' ? template : saved)
-  const pricing = record?.content.pricing
+  const { content } = await getPage(page)
+  if (template.type === 'quiz') {
+    const plan = content.consultationPlan
+    if (plan?.planId === planId && classTime === 'Self-paced') return { plan, planType: 'consultation' }
+    throw fail(400, 'Please refresh and select an available plan and class.')
+  }
+  const pricing = content.pricing
   const matches = pricing && allPlans(pricing).filter(item => item.planId === planId)
   const recorded = matches?.[0]?.selfPaced || pricing?.recordedPlans?.some(plan => plan.planId === planId)
-  if (matches?.length !== 1 || (recorded ? classTime !== 'Self-paced' : !record.content.timings.batches.some(batch => batch.time === classTime)))
+  if (matches?.length !== 1 || (recorded ? classTime !== 'Self-paced' : !content.timings.batches.some(batch => batch.time === classTime)))
     throw fail(400, 'Please refresh and select an available plan and class.')
   const plan = matches[0]
-  return { plan, couponEligible: !recorded && pricing.plans.includes(plan) && Number.isSafeInteger(plan.months) && plan.months > 0 }
+  const planType = recorded ? 'recorded' : pricing.starterPlans.includes(plan) ? 'starter' : 'live'
+  return { plan, planType, couponEligible: planType === 'live' && Number.isSafeInteger(plan.months) && plan.months > 0 }
 }
 
 async function priceOrder({ page, planId, classTime, couponCode }) {
-  const { plan, couponEligible } = await resolvePlan(page, planId, classTime)
+  const { plan, planType, couponEligible } = await resolvePlan(page, planId, classTime)
   const baseAmount = Math.round(plan.price * 100)
   if (typeof plan.price !== 'number' || !Number.isSafeInteger(baseAmount) || baseAmount < 100 || baseAmount / 100 !== plan.price)
     throw fail(409, 'This plan is unavailable.')
-  if (couponCode === undefined || couponCode === '') return { plan, baseAmount, amount: baseAmount }
+  if (couponCode === undefined || couponCode === '') return { plan, planType, baseAmount, amount: baseAmount }
   if (typeof couponCode !== 'string' || !couponCodePattern.test(couponCode.trim().toUpperCase()))
     throw fail(400, 'Enter a valid coupon code.')
   if (!couponEligible) throw fail(400, 'Coupons are available only on live programs with a duration in months.')
@@ -64,7 +62,7 @@ async function priceOrder({ page, planId, classTime, couponCode }) {
   const amount = baseAmount - discount
   if (!Number.isSafeInteger(discount) || discount < 100 || amount < 100)
     throw fail(400, 'This coupon cannot be applied to the current plan price.')
-  return { plan, baseAmount, amount, code }
+  return { plan, planType, baseAmount, amount, code }
 }
 
 async function createOrder(body) {
@@ -72,7 +70,8 @@ async function createOrder(body) {
   const customer = customerFields(body.customer)
   if (!customer || !intentPattern.test(clean(intent)) || typeof page !== 'string' || typeof planId !== 'string'
       || typeof classTime !== 'string' || classTime.length > 200) throw fail(400, 'Check your details and selected class.')
-  const { plan, amount, code } = await priceOrder(body)
+  const { plan, planType, baseAmount, amount, code } = await priceOrder(body)
+  const planDetails = { planKeyword: planKeyword(page, plan), planType, planMonths: plan.months, baseAmount }
   if (body.expectedAmount !== undefined && body.expectedAmount !== amount)
     throw fail(409, 'The payable amount changed. Review the price or apply the coupon again before paying.')
   const sdk = gateway()
@@ -80,7 +79,7 @@ async function createOrder(body) {
   let order
   let created = false
   try {
-    order = await CheckoutOrder.create({ intent, buyer: buyer._id, page, planId, planName: plan.name, classTime, amount, couponCode: code, creationLease: new Date(Date.now() + 60000) })
+    order = await CheckoutOrder.create({ intent, buyer: buyer._id, page, planId, planName: plan.name, classTime, amount, couponCode: code, ...planDetails, creationLease: new Date(Date.now() + 60000) })
     created = true
   } catch (error) {
     if (error.code !== 11000) throw error
@@ -106,9 +105,15 @@ async function createOrder(body) {
       if (!claimed.modifiedCount) throw fail(503, 'Order creation is pending. Please retry shortly.')
     }
   }
+  const originalAmount = order.baseAmount ?? baseAmount
+  const months = order.planMonths ?? plan.months
   if (!remote) remote = await sdk.orders.create({ receipt, amount, currency: 'INR', notes: {
     customer_name: customer.name, customer_email: customer.email, customer_phone: '+91' + customer.phone,
-    customer_state: customer.state, class_time: classTime, page, plan: plan.name, source: 'website',
+    customer_state: customer.state, class_time: classTime, page, plan: order.planName, source: 'website',
+    plan_id: planId, plan_keyword: order.planKeyword ?? planDetails.planKeyword, plan_type: order.planType ?? planType,
+    plan_price_inr: String(originalAmount / 100),
+    ...(months > 0 && { duration_months: String(months) }),
+    ...(order.couponCode && { coupon_code: order.couponCode, discount_inr: String((originalAmount - amount) / 100) }),
   } })
   if (remote.receipt !== receipt || Number(remote.amount) !== amount || remote.currency !== 'INR') throw fail(409, 'Order details could not be confirmed.')
   await CheckoutOrder.updateOne({ _id: order._id, status: 'CREATED' }, { $set: { gatewayOrder: remote.id, status: 'PENDING' } })

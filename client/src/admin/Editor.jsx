@@ -3,7 +3,7 @@ import Loading from '../Loading'
 import { api } from './api'
 
 const names = { seo: 'Search engine details', faq: 'FAQ', cta: 'Button', href: 'Link', recordedPlans: 'Recorded course plans', starterPlans: 'Starter plans', openAfterSeconds: 'Open after (seconds, 0 = never)', bio: 'About', men: 'Men', women: 'Women', explainer: 'Program video', why: 'Why us', p: 'Page', discount: 'Flat discount (₹)' }
-const label = key => key === 'months' ? 'Program duration in months (0 for other plans)' : names[key] ?? key.replace(/([A-Z])/g, ' $1').replace(/^./, letter => letter.toUpperCase()).replace(/ Url$/, ' link')
+const label = key => ({ months: 'Program duration in months (0 for other plans)', keyword: 'Plan keyword', price: 'Price (₹)', originalPrice: 'Original price (₹)' })[key] ?? names[key] ?? key.replace(/([A-Z])/g, ' $1').replace(/^./, letter => letter.toUpperCase()).replace(/ Url$/, ' link')
 const isImage = key => /^(image|icon|logo|poster|background|footerLogo)$/.test(key) || /(Icon|background)(Mobile)?$/.test(key) || key === 'backgroundMobile'
 const iconNames = ['arrow', 'bolt', 'calendar', 'check', 'heart', 'leaf', 'play', 'person', 'star', 'video', 'sun']
 const isMedia = (key, value) => isImage(key) && !iconNames.includes(value)
@@ -67,7 +67,14 @@ function List({ name, value, onChange, path }) {
     <span className="flex shrink-0 gap-1">
       <button type="button" className={tool} disabled={!index} aria-label="Move up" onClick={() => move(index, -1)}>Up</button>
       <button type="button" className={tool} disabled={index === value.length - 1} aria-label="Move down" onClick={() => move(index, 1)}>Down</button>
-      <button type="button" className={tool} onClick={() => onChange(value.toSpliced(index + 1, 0, (item.planId ? { ...structuredClone(item), planId: crypto.randomUUID() } : structuredClone(item))))}>Copy</button>
+      <button type="button" className={tool} onClick={() => {
+        const copy = structuredClone(item)
+        if (copy.planId) {
+          copy.planId = crypto.randomUUID()
+          copy.keyword = `copy-${copy.planId}`
+        }
+        onChange(value.toSpliced(index + 1, 0, copy))
+      }}>Copy</button>
       <button type="button" className={tool} disabled={value.length === 1 && name !== 'coupons'} onClick={() => onChange(value.toSpliced(index, 1))}>Remove</button>
     </span>
   )
@@ -79,7 +86,7 @@ function List({ name, value, onChange, path }) {
         {value.map((item, index) => typeof item === 'object' ? (
           <li key={index} className="rounded-lg border border-line">
             <details>
-              <summary className="flex list-none items-center justify-between gap-2 p-3"><span className="min-w-0 truncate before:mr-2 before:text-soft before:content-['▸'] [details[open]>&]:before:content-['▾']">{summaryOf(item, index)}</span></summary>
+              <summary className="flex list-none items-center justify-between gap-2 p-3"><span className="min-w-0 truncate before:mr-2 before:text-soft before:content-['▸'] [details[open]>&]:before:content-['▾']">{summaryOf(item, index)}</span>{item.planId && <span className="shrink-0 text-soft">₹{item.price.toLocaleString('en-IN')}</span>}</summary>
               <div className="border-t border-line p-4"><div className="mb-3 flex justify-end">{controls(item, index)}</div><Fields value={item} path={`${path}-${index}`} onChange={next => onChange(replaceAt(value, index, next))} /></div>
             </details>
           </li>
@@ -92,7 +99,20 @@ function List({ name, value, onChange, path }) {
   )
 }
 
-export default function Editor({ slug, coupons = false }) {
+function PlanPricing({ plan, onChange }) {
+  return (
+    <fieldset className="panel min-w-0 px-4 pb-4">
+      <legend className="px-1 font-medium">{plan.name}</legend>
+      <div className="grid gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_2fr]">
+        {['price', 'originalPrice', 'keyword'].filter(key => Object.hasOwn(plan, key)).map(key => (
+          <Value key={key} name={key} value={plan[key]} path={`${plan.planId}-${key}`} onChange={value => onChange({ ...plan, [key]: value })} />
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
+export default function Editor({ slug, coupons = false, pricing = false }) {
   const [page, setPage] = useState(null)
   const [dirty, setDirty] = useState(false)
   const [message, setMessage] = useState(null)
@@ -113,7 +133,8 @@ export default function Editor({ slug, coupons = false }) {
   async function save() {
     setBusy(true)
     try {
-      await api(address, { method: 'PUT', body: slug ? { seo: page.seo, content: page.content } : page.content })
+      const saved = await api(address, { method: 'PUT', body: slug ? { seo: page.seo, content: page.content, updatedAt: page.updatedAt } : page.content })
+      if (slug) setPage(current => ({ ...current, updatedAt: saved.updatedAt }))
       setDirty(false)
       setMessage({ text: 'Saved. The change is live.' })
     } catch (error) {
@@ -130,6 +151,7 @@ export default function Editor({ slug, coupons = false }) {
   const { content } = page
   const simple = Object.entries(content).filter(([, value]) => typeof value !== 'object')
   const sections = Object.entries(content).filter(([, value]) => typeof value === 'object')
+  const hasPlans = content.pricing || content.consultationPlan
   const update = (key, value) => change({ content: { ...content, [key]: value } })
   const section = (key, title, body) => (
     <details key={key} className="panel"><summary className="list-none p-4 font-medium before:mr-2 before:text-soft before:content-['▸'] [details[open]>&]:before:content-['▾']">{title}</summary><div className="border-t border-line p-4">{body}</div></details>
@@ -138,17 +160,28 @@ export default function Editor({ slug, coupons = false }) {
     <>
       <div className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center gap-2 border-b border-line bg-canvas px-4 py-3 md:-mx-8 md:px-8">
         <h1 className="mr-auto text-xl font-semibold">{slug ? page.name : coupons ? 'Coupons' : 'Site settings'}</h1>
-        {slug && <button type="button" onClick={restore} className="button-plain">Load original</button>}
-        {slug && <a href={page.path} target="_blank" rel="noopener" className="button-plain">View page</a>}
+        {slug && !pricing && <button type="button" onClick={restore} className="button-plain">Load original</button>}
+        {pricing && <a href="/admin/pricing" data-route className="button-plain">All pricing</a>}
+        {slug && hasPlans && <a href={`/admin/${pricing ? 'pages' : 'pricing'}/${slug}`} data-route className="button-plain">{pricing ? 'Edit full page' : 'Edit pricing'}</a>}
+        {slug && !pricing && <a href={page.path} target="_blank" rel="noopener" className="button-plain">View page</a>}
         <button type="button" onClick={save} disabled={!dirty || busy} className="button-main">{busy ? <Loading>Saving…</Loading> : 'Save changes'}</button>
         <p role="status" className={`w-full ${message?.bad ? 'text-red-700' : 'text-green-800'} ${message ? '' : 'sr-only'}`}>{message?.text}</p>
       </div>
-      <div className="mt-5 grid gap-3">
+      {pricing ? (
+        <fieldset disabled={busy} className="mt-5 grid min-w-0 gap-3">
+          {content.pricing?.plans.some(plan => plan.months > 0) && <p className="text-sm text-soft">Use <code>live</code> for the default monthly keyword, such as <code>{page.keywordPrefix}-1</code>.</p>}
+          {['plans', 'starterPlans', 'recordedPlans'].flatMap(group => (content.pricing?.[group] ?? []).map((plan, index) => (
+            <PlanPricing key={plan.planId} plan={plan} onChange={next => update('pricing', { ...content.pricing, [group]: replaceAt(content.pricing[group], index, next) })} />
+          )))}
+          {content.consultationPlan && <PlanPricing plan={content.consultationPlan} onChange={next => update('consultationPlan', next)} />}
+        </fieldset>
+      ) : <div className="mt-5 grid gap-3">
+        {hasPlans && <p className="text-soft">Razorpay keywords start with <code>{page.keywordPrefix}-</code>. A 1-month plan with the keyword <code>live</code> appears as <code>{page.keywordPrefix}-1</code>. A custom keyword appears before the month number. Use lowercase letters, numbers and hyphens.</p>}
         {simple.length > 0 && <div className="panel grid gap-4 p-4">{simple.map(([key, value]) => <Value key={key} name={key} value={value} path={key} onChange={next => update(key, next)} />)}</div>}
         {coupons ? <div className="panel p-4"><List name="coupons" value={content.coupons} path="coupons" onChange={next => update('coupons', next)} /></div>
           : sections.map(([key, value]) => section(key, label(key), Array.isArray(value) ? <List name={key} value={value} path={key} onChange={next => update(key, next)} /> : <Fields value={value} path={key} onChange={next => update(key, next)} />))}
         {slug && section('seo', label('seo'), <Fields value={page.seo} path="seo" onChange={seo => change({ seo })} />)}
-      </div>
+      </div>}
     </>
   )
 }

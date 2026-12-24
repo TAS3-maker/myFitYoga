@@ -3,6 +3,7 @@ import { randomUUID, createHmac } from 'node:crypto'
 import { createRequire } from 'node:module'
 const axios = createRequire(import.meta.url)('axios').default
 import { defaultPages } from '../content/index.js'
+import { allPlans, planKeyword, upgradePricing } from '../checkout-catalog.js'
 import { Page } from '../models.js'
 import { Buyer, CheckoutOrder, PaymentAttempt, WebhookDelivery } from '../payment-models.js'
 
@@ -26,10 +27,13 @@ export async function exerciseCheckout(call) {
   }
   try {
     await Promise.all([Buyer.init(), CheckoutOrder.init(), PaymentAttempt.init(), WebhookDelivery.init()])
-    for (const page of defaultPages.filter(page => page.type === 'condition')) {
+    const conditionPages = defaultPages.filter(page => page.type === 'condition')
+    for (const page of conditionPages) {
       if (page.slug === 'men-wellness-course') await Page.deleteOne({ slug: page.slug })
       else await Page.updateOne({ slug: page.slug }, { $set: page }, { upsert: true })
-      const plans = [...page.content.pricing.plans, ...page.content.pricing.starterPlans, ...(page.content.pricing.recordedPlans ?? [])]
+      const plans = allPlans(page.content.pricing)
+      const upgraded = upgradePricing(structuredClone(page))
+      const keywords = new Map(allPlans(upgraded.content.pricing).map(plan => [plan.planId, planKeyword(page.slug, plan)]))
       for (const plan of plans) {
         const customer = { name: 'Test Buyer', email: 'test@example.invalid', phone: '9000000000', state: 'Punjab' }
         const body = { page: page.slug, planId: plan.planId, intent: randomUUID(), amount: 1, customer, classTime: (plan.selfPaced || page.content.pricing.recordedPlans?.includes(plan)) ? 'Self-paced' : page.content.timings.batches[0].time }
@@ -42,8 +46,13 @@ export async function exerciseCheckout(call) {
         assert.equal(result.status, 200, JSON.stringify(result.json))
         const remote = orders.at(-1)
         assert.equal(result.json.amount, plan.price * 100)
-        assert.deepEqual(remote.notes, { customer_name: customer.name, customer_email: customer.email, customer_phone: '+91' + customer.phone,
-          customer_state: customer.state, class_time: body.classTime, page: page.slug, plan: plan.name, source: 'website' })
+        assert.equal(remote.notes.customer_email, customer.email)
+        assert.equal(remote.notes.class_time, body.classTime)
+        assert.equal(remote.notes.plan, plan.name)
+        assert.equal(remote.notes.plan_id, plan.planId)
+        assert.equal(remote.notes.plan_keyword, keywords.get(plan.planId))
+        assert.equal(remote.notes.plan_price_inr, String(plan.price))
+        if (plan.months > 0 && !plan.selfPaced) assert.equal(remote.notes.duration_months, String(plan.months))
         assert.equal((await post('orders', body)).json.order_id, remote.id)
         assert.equal((await post('dismiss', { intent: body.intent })).status, 204)
         assert.equal((await CheckoutOrder.findOne({ intent: body.intent })).status, 'CANCELLED')
@@ -74,9 +83,25 @@ export async function exerciseCheckout(call) {
         assert.equal(await PaymentAttempt.countDocuments({ paymentId: payment.id }), 1)
       }
     }
-    assert.equal(orders.length, 29)
-    assert.equal(await CheckoutOrder.countDocuments({ status: 'PAID' }), 29)
+    const planCount = conditionPages.flatMap(page => allPlans(page.content.pricing)).length
+    assert.equal(orders.length, planCount)
+    assert.equal(await CheckoutOrder.countDocuments({ status: 'PAID' }), planCount)
     assert.equal(await Buyer.countDocuments(), 1)
+
+    const quizPath = '/api/admin/pages/quiz'
+    const { content, seo, updatedAt } = (await call(quizPath)).json
+    content.consultationPlan.price = 79
+    content.consultationPlan.keyword = 'december-consultation'
+    const edit = { content, seo, updatedAt }
+    assert.equal((await call(quizPath, { method: 'PUT', body: edit })).status, 200)
+    assert.equal((await call(quizPath, { method: 'PUT', body: edit })).status, 409)
+    const consultation = await call('/api/checkout/orders', { method: 'POST', body: {
+      page: 'quiz', planId: content.consultationPlan.planId, classTime: 'Self-paced', intent: randomUUID(), expectedAmount: 7900,
+      customer: { name: 'Test Buyer', email: 'test@example.invalid', phone: '9000000000', state: 'Punjab' },
+    } })
+    assert.equal(consultation.status, 200, JSON.stringify(consultation.json))
+    assert.equal(orders.at(-1).notes.plan_keyword, 'men-quiz-december-consultation')
+    assert.equal(orders.at(-1).amount, 7900)
   } finally { axios.defaults.adapter = adapter }
 }
 

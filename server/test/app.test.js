@@ -156,7 +156,8 @@ test('changing the password signs out older sessions', async () => {
   const result = await call('/api/admin/password', { method: 'PUT', body: { current: 'first-password', next: 'second-password' } })
   assert.equal(result.status, 200)
   assert.equal((await call('/api/admin/me', { headers: { Cookie: old }, auth: false })).status, 401)
+  cookie = result.headers.get('set-cookie').split(';')[0]
 })
 
 import { exerciseCheckout } from './checkout-cases.js'
-test('CMS-priced checkout, verification and webhook replays across all three pages', () => exerciseCheckout(call))
+test('CMS-priced checkout, Razorpay notes, verification and webhook replays', () => exerciseCheckout(call))

@@ -10,6 +10,7 @@ export const CheckoutOrder = model('CheckoutOrder', new Schema({
   intent: { type: String, required: true, unique: true },
   buyer: { type: Schema.Types.ObjectId, ref: 'Buyer', required: true },
   page: String, planId: String, planName: String, classTime: String,
+  planKeyword: String, planType: String, planMonths: Number, baseAmount: Number,
   amount: Number, currency: { type: String, default: 'INR' },
   couponCode: String,
   gatewayOrder: { type: String, unique: true, sparse: true },

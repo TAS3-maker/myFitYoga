@@ -143,7 +143,7 @@ function PlanCard({ plan, wide, select }) {
   const { track } = useSite()
   return (
     <article id={plan.name === '1:1 Consultation' ? 'consultation' : plan.planId} className={`flex scroll-mt-28 flex-col items-start rounded-[20px] bg-white p-5 text-left soft-shadow ${plan.featured ? 'border-[2.7px] border-brand' : ''} ${wide ? 'md:w-[376px]' : ''}`}>
-      <p className="min-w-[44px] rounded-[20px] bg-blush px-2.5 py-2.5 text-center text-xs leading-[1.3] font-semibold text-brand">{plan.badge}</p>
+      <p className="min-w-[44px] rounded-[20px] bg-blush px-2.5 py-2.5 text-center text-xs leading-[1.3] font-semibold text-brand">{plan.originalPrice > plan.price ? plan.badge.replace('{savings}', rupees.format(plan.originalPrice - plan.price)) : plan.badge.replace(/\s*· Save ₹\{savings\}/, '')}</p>
       <h3 className="mt-[15px] font-montserrat text-xl leading-[1.3] font-semibold text-black">{plan.name}</h3>
       <p className="mt-2 flex items-baseline gap-1 text-lg text-muted">
         <strong className="text-4xl leading-[1.36] font-bold text-brand">₹{rupees.format(plan.price)}</strong>
@@ -331,11 +331,14 @@ function Ticker({ text, href = '#plans' }) {
 
 export default function Condition({ content }) {
   const joinHref = content.pricing.recordedPlans ? "#section-h0Syc6Sf-J" : "#plans"
+  const prices = new Map(content.pricing.starterPlans.map(plan => [plan.planId, plan.price]))
+  const showPrice = text => text?.replace(/(₹?)\{price:([a-z0-9-]+)\}/gi, (_, symbol, id) => prices.has(id) ? symbol + rupees.format(prices.get(id)) : '').trim()
+  const hero = { ...content.hero, primary: showPrice(content.hero.primary), primaryMobile: showPrice(content.hero.primaryMobile) }
   return (
     <div className="bg-white font-open">
       <TopBar joinHref={joinHref} offer={content.offer} header={content.header} />
       <main>
-        <Hero joinHref={joinHref} hero={content.hero} />
+        <Hero joinHref={joinHref} hero={hero} />
         {content.explainer && <Explainer recordedPlans={content.pricing.recordedPlans} content={content.explainer} />}
         <Gallery images={content.gallery} />
         <Pricing content={content.pricing} batches={content.timings.batches} />
@@ -347,7 +350,7 @@ export default function Condition({ content }) {
         <Faq content={content.faq} />
       </main>
       <Closing content={content.closing} footer={content.footer} />
-      <Ticker text={content.ticker} href={content.tickerHref} />
+      <Ticker text={showPrice(content.ticker)} href={content.tickerHref} />
     </div>
   )
 }

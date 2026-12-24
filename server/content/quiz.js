@@ -1,10 +1,11 @@
-export const quizPlan = { planId: 'quiz-consultation', name: '1:1 Consultation', price: 49 }
+export const quizPlan = { planId: 'quiz-consultation', keyword: 'consultation', name: '1:1 Consultation', price: 49 }
 export const femaleQuizPlan = { ...quizPlan, price: 48 }
 
 export default {
   slug: 'quiz', type: 'quiz', name: '2-Minute Quiz',
   seo: { title: '2-Minute Wellness Quiz | MyFitYoga', description: 'Take the MyFitYoga wellness assessment.' },
   content: {
+    consultationPlan: quizPlan,
     image: '/media/quiz/consultation.webp',
     concernImages: {
       timing: '/media/quiz/timing.webp',
@@ -25,6 +26,7 @@ export const femaleQuiz = {
   slug: 'quiz-female', type: 'quiz', name: 'Women’s Wellness Quiz',
   seo: { title: 'Women’s Wellness Quiz | MyFitYoga', description: 'Explore personalised yoga guidance for menstrual wellness, pregnancy, fitness and menopause.' },
   content: {
+    consultationPlan: femaleQuizPlan,
     quizTitle: 'MyFitYoga – Women’s Wellness Quiz',
     image: '/media/quiz/women-wellness.webp',
     imageAlt: 'A woman seated on a yoga mat with her hands over her chest and abdomen',
