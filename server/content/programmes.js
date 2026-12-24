@@ -1,10 +1,10 @@
-import { premature, stamina, wellnessStream } from './condition.js'
+import { premature, stamina } from './condition.js'
 
 const base = premature.content
 const names = ['Rahul Sharma', 'Amit Verma', 'Karan Mehta']
 const captions = ['Mumbai · Age 34', 'Delhi · Age 29', 'Bangalore · Age 36']
 
-function programme({ slug, name, title, subtitle, description, fertility, planCopy, benefits, benefitIntro, reviews, faq }) {
+function programme({ slug, name, title, subtitle, description, fertility, planCopy, planKeywords = {}, benefits, benefitIntro, reviews, faq }) {
   const pricing = structuredClone(base.pricing)
   pricing.title = fertility ? 'Choose Your Fertility Wellness Plan' : 'Choose Your Plan'
   pricing.subtitle = fertility
@@ -17,8 +17,10 @@ function programme({ slug, name, title, subtitle, description, fertility, planCo
   for (const [index, plan] of plans.entries()) {
     const [key, planName, summary, features] = planCopy[index]
     Object.assign(plan, { planId: key, name: planName, description: summary, features, selfPaced: index === 2 })
+    if (planKeywords[key]) plan.keyword = planKeywords[key]
   }
   const trialPrice = pricing.starterPlans[1].price
+  const explainerAsset = `/media/${slug}-explainer`
   return {
     slug, type: 'condition', name,
     seo: { title: title + ' | MyFitYoga', description },
@@ -31,7 +33,14 @@ function programme({ slug, name, title, subtitle, description, fertility, planCo
         primaryMobile: 'Start 6 Day Trial — ₹' + trialPrice,
         course: fertility ? base.hero.course : '',
       },
-      explainer: { ...base.explainer, video: wellnessStream, videoMobile: wellnessStream },
+      explainer: {
+        ...base.explainer,
+        subtitle: fertility ? 'See how yoga can support your fertility wellness routine.' : 'See how yoga can support a healthy weight management routine.',
+        video: explainerAsset + '.mp4',
+        videoMobile: explainerAsset + '.mp4',
+        poster: explainerAsset + '.webp',
+        portrait: true,
+      },
       gallery: (fertility ? base.gallery : stamina.content.gallery).slice(0, 4),
       pricing,
       benefits: {
@@ -64,6 +73,13 @@ export const mensFertility = programme({
   title: 'Support Your Fertility Journey with Yoga',
   subtitle: 'Take care of your body. Manage stress. Build healthier habits.',
   description: 'Explore guided yoga sessions designed for men, combining gentle movements, breathing exercises and relaxation to support your overall well-being as you navigate your fertility journey.',
+  planKeywords: {
+    'fertility-month': 'live',
+    'fertility-quarter': 'live',
+    'fertility-recorded': 'recorded',
+    'fertility-consultation': 'consultation',
+    'fertility-trial': 'trial',
+  },
   planCopy: [
     ['fertility-month', '1 Month Program', 'Build a healthy routine with guided yoga and breathing practices.', ['Daily live sessions (Mon–Sat)', 'Fertility-focused yoga practices', 'Pelvic floor awareness exercises', 'Breathing and relaxation techniques', 'Flexible timings']],
     ['fertility-quarter', '3 Month Program', 'Build consistency with a guided program focused on men’s reproductive wellness.', ['Everything in the 1-month plan', 'Flexible session timings', 'Monthly practice progress review', 'Healthy lifestyle guidance', 'WhatsApp support from your coach']],

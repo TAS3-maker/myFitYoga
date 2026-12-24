@@ -61,7 +61,7 @@ export function upgradePricing(page) {
     const original = originals.find(item => item.planId === plan.planId)
     const previousDefault = defaultKeyword(original ?? { ...plan, name: plan.planId })
     const shortWeightKeyword = page.slug === 'healthy-weight-management' && original && weightKeywords.get(plan.planId)
-    const keyword = original?.months > 0 && plan.months > 0 ? 'live' : shortWeightKeyword || previousDefault
+    const keyword = original?.keyword ?? (original?.months > 0 && plan.months > 0 ? 'live' : shortWeightKeyword || previousDefault)
     if (plan.keyword !== undefined) {
       if (!original || plan.keyword !== previousDefault || keyword === previousDefault ||
           used.has(keywordWithDuration({ ...plan, keyword }))) continue

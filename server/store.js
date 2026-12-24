@@ -1,5 +1,5 @@
 import { hindiLabel, upgradePricing } from './checkout-catalog.js'
-import { defaultExplainerSources } from './content/condition.js'
+import { defaultExplainerSources, premature, wellnessStream } from './content/condition.js'
 import { cards, coursePath, womensLivePath } from './content/shared.js'
 import mongoose from 'mongoose'
 import { mongoUri } from './config.js'
@@ -144,10 +144,21 @@ export async function getPage(slug) {
   if (saved?.type === 'live' || saved?.slug === 'recorded-courses') localiseCards(saved.content.men.cards)
   const originalExplainer = defaultPage(slug)?.content.explainer
   if (saved?.content.explainer && originalExplainer) {
+    const explainer = saved.content.explainer
     for (const [field, previous] of Object.entries(defaultExplainerSources)) {
-      const current = saved.content.explainer[field]
+      const current = explainer[field]
       const oldStamina = slug === 'stamina-yoga' && current === originalExplainer[field].replace('index-f4-v1-a1.m3u8', 'master.m3u8')
-      if (current === previous || oldStamina) saved.content.explainer[field] = originalExplainer[field]
+      const oldProgramme = originalExplainer.portrait && current === wellnessStream
+      if (current === previous || oldStamina || oldProgramme) explainer[field] = originalExplainer[field]
+    }
+    if (originalExplainer.portrait) {
+      const usesNewVideo = explainer.video === originalExplainer.video
+      explainer.portrait ??= usesNewVideo
+      if (usesNewVideo) {
+        for (const field of ['poster', 'subtitle']) {
+          if (explainer[field] === premature.content.explainer[field]) explainer[field] = originalExplainer[field]
+        }
+      }
     }
   }
   if (saved?.type === 'condition' && defaultPage(slug)?.content.hero.courseHref) {

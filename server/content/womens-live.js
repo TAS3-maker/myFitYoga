@@ -5,8 +5,8 @@ const base = premature.content
 const registration = 'Pre registration for 2027'
 const description = "Discover guided yoga programmes designed around women's health concerns, including PCOS/PCOD, period discomfort, pregnancy, weight management and menopause. Build strength, improve flexibility, manage stress and support your overall well-being through yoga."
 const trialId = 'women-live-trial'
-const plan = (planId, name, price, originalPrice, badge, description, features, button = 'Join Now') =>
-  ({ planId, name, price, originalPrice, badge, description, features, button, featured: badge === 'Best Value' })
+const plan = (planId, keyword, name, price, originalPrice, badge, description, features, button = 'Join Now') =>
+  ({ planId, keyword, name, price, originalPrice, badge, description, features, button, featured: badge === 'Best Value' })
 const benefit = (title, description, index) => ({ title, description, icon: base.benefits.cards[index].icon })
 const review = (name, caption, quote) => ({ name, caption, quote, rating: 5 })
 
@@ -45,23 +45,23 @@ export default {
       title: "Choose Your Women's Wellness Plan",
       subtitle: 'Affordable yoga programmes designed around your health goals and lifestyle.',
       plans: [
-        { ...plan('women-live-month', '1 Month Program', 800, 1200, 'Starter',
+        { ...plan('women-live-month', 'live', '1 Month Program', 800, 1200, 'Starter',
           'Build a healthy routine and start focusing on your overall wellness.',
           ['Daily live yoga sessions (Mon–Sat)', 'PCOS and menstrual health support', 'Breathwork and relaxation', 'Pelvic floor strengthening', 'Private, camera-optional batches', 'Flexible timings']), months: 1 },
-        { ...plan('women-live-quarter', '3 Month Program', 2400, 2800, 'Best Value',
+        { ...plan('women-live-quarter', 'live', '3 Month Program', 2400, 2800, 'Best Value',
           "Build consistency and work towards your women's wellness goals.",
           ['Everything in the 1 Month Program', 'Yoga for PCOS and hormonal wellness', 'Menstrual health-focused practices', 'Weight management support', 'Monthly progress review', 'Diet and lifestyle guidance', 'WhatsApp support from your coach']), months: 3 },
-        { ...plan('women-live-year', '6 Month Program', 8000, 8400, 'Long-Term Wellness',
+        { ...plan('women-live-year', 'live', '6 Month Program', 8000, 8400, 'Long-Term Wellness',
           "Make women's wellness a part of your everyday lifestyle.",
           ['Six months of guided yoga sessions', 'Support for PCOS and menstrual health', 'Weight management guidance', 'Menopause wellness support', 'Flexibility and strength training', 'Regular progress reviews', 'Ongoing coach support']), months: 6 },
       ],
       starterTitle: 'Start Without Risk',
       starterSubtitle: 'Explore our programmes and find what works for your wellness goals.',
       starterPlans: [
-        plan('women-live-consultation', '1:1 Consultation', 511, 0, 'Talk first',
+        plan('women-live-consultation', 'consultation', '1:1 Consultation', 511, 0, 'Talk first',
           'A personal consultation to understand your concerns and find a suitable yoga programme.',
           ['30-minute private call', 'Discuss your health and wellness goals', 'Personalised programme guidance', '100% confidential discussion', 'Flexible timing', 'Expert guidance'], 'Book Now'),
-        plan(trialId, '6-Day Trial', 97, 0, 'Trial',
+        plan(trialId, 'trial', '6-Day Trial', 97, 0, 'Trial',
           'Try our guided yoga sessions and experience a wellness routine designed for women.',
           ['Personalised guidance', 'Women-focused yoga sessions', 'PCOS and menstrual wellness practices', 'Goal-based yoga', 'Expert support', '6-day trial access'], 'Start Trial'),
       ],

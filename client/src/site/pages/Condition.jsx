@@ -84,7 +84,8 @@ function Explainer({ content, recordedPlans }) {
           {recordedPlans.map(plan => <PlanCard key={plan.planId} plan={plan} select={select} />)}
           {selected && <Checkout plan={selected} close={() => select(null)} />}
         </div> : <><p className={subtitle}>{content.subtitle}</p>
-        <ExplainerVideo {...content} label={content.title} className="mt-5 aspect-video w-full rounded-[30px] bg-[#402233] object-cover" /></>}
+        <ExplainerVideo {...content} label={content.title}
+          className={`mx-auto mt-5 w-full rounded-[30px] bg-[#402233] ${content.portrait ? 'aspect-[9/16] max-w-[360px] object-contain' : 'aspect-video object-cover'}`} /></>}
         <ul className="mt-5 grid gap-5 px-2.5 md:grid-cols-3 md:px-3">
           {content.highlights.map(item => (
             <li key={item.title} className="rounded-[20px] px-1 py-5 soft-shadow">
