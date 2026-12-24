@@ -8,7 +8,8 @@ import live from './live.js'
 import womensLive from './womens-live.js'
 import { privacy, refund } from './policies.js'
 import thankYou from './thank-you.js'
+import pay from './pay.js'
 import settings from './settings.js'
 
-export const defaultPages = [home, quiz, femaleQuiz, live, womensLive, recorded, consultation, wellness, premature, erectile, stamina, weightManagement, mensFertility, thankYou, privacy, refund]
+export const defaultPages = [home, quiz, femaleQuiz, live, womensLive, recorded, consultation, wellness, premature, erectile, stamina, weightManagement, mensFertility, pay, thankYou, privacy, refund]
 export const defaultSettings = settings

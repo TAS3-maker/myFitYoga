@@ -127,6 +127,14 @@ test('an edit goes live at once and a broken one is refused', async () => {
   assert.match(page, /₹(<!-- -->)?1,234/)
   assert.doesNotMatch(page, /New <\/script>/)
 
+  const pay = (await call('/pay')).text
+  const paymentData = JSON.parse(pay.match(/id="page-data">([^<]+)<\/script>/)[1])
+  const staminaPlans = paymentData.page.content.groups.find(group => group.page === 'stamina-yoga').choices
+  const paymentPlan = staminaPlans.find(({ plan }) => plan.planId === content.pricing.plans[0].planId)
+  assert.equal(paymentPlan.plan.price, 1234)
+  assert.equal(paymentPlan.keyword, 'men-stamina-1')
+  assert.ok(paymentPlan.batches.length)
+
   const bad = structuredClone(content)
   bad.pricing.plans = 'none'
   assert.equal((await call(address, { method: 'PUT', body: { seo, content: bad } })).status, 400)

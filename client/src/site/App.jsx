@@ -49,7 +49,7 @@ export default function App({ Page, page, settings }) {
     <SiteContext value={site}>
       {navigating && <div className="route-loading" role="progressbar" aria-label="Loading page"><span /></div>}
       <Page content={page.content} />
-      {whatsappUrl && (
+      {whatsappUrl && page.type !== 'payment' && (
         <a href={whatsappUrl} aria-label={`${whatsappButtonLabel} on WhatsApp`}
           className={`fixed right-4 z-30 flex flex-col items-center gap-1 rounded-full font-poppins hover:brightness-90 ${whatsappPosition}`}>
           <span className="grid size-14 place-items-center rounded-full bg-white shadow-lg">

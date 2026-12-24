@@ -3,6 +3,22 @@ import { defaultPages } from './content/index.js'
 import { formatPlanKeyword, keywordWithDuration } from './plan-keyword.js'
 
 export const allPlans = pricing => [...pricing.plans, ...pricing.starterPlans, ...(pricing.recordedPlans ?? [])]
+export const checkoutPage = page => page.type === 'condition' || page.type === 'quiz'
+
+export function checkoutPlans({ type, content }) {
+  if (type === 'quiz') return content.consultationPlan
+    ? [{ plan: content.consultationPlan, planType: 'consultation', batches: null, couponEligible: false }]
+    : []
+  const { pricing, timings } = content
+  return allPlans(pricing).map(plan => {
+    const recorded = plan.selfPaced || pricing.recordedPlans?.includes(plan)
+    const planType = recorded ? 'recorded' : pricing.starterPlans.includes(plan) ? 'starter' : 'live'
+    return {
+      plan, planType, batches: recorded ? null : timings.batches,
+      couponEligible: planType === 'live' && Number.isSafeInteger(plan.months) && plan.months > 0,
+    }
+  })
+}
 export const hindiLabel = label => label.replace(/\b(?:Hinglish|HinEnglish)\b/gi, 'Hindi')
 export function keywordPrefix(slug) {
   return {

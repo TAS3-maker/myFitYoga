@@ -10,6 +10,7 @@ const pages = {
   home: () => import('./pages/Home'),
   live: () => import('./pages/Live'),
   condition: () => import('./pages/Condition'),
+  payment: () => import('./pages/Pay'),
 }
 
 const data = JSON.parse(document.getElementById('page-data').textContent)

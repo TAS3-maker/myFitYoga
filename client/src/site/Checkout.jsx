@@ -26,8 +26,14 @@ async function post(path, body) {
   if (!response.ok) throw new Error(data.error || 'Please retry.')
   return data
 }
-export default function Checkout({ plan, batches, close }) {
-  const couponEligible = Boolean(batches && Number.isSafeInteger(plan.months) && plan.months > 0)
+export default function Checkout({ plan: fixedPlan, batches: fixedBatches, close, groups, payLabel }) {
+  const standalone = Boolean(groups)
+  const [keyword, setKeyword] = useState('')
+  const group = groups?.find(item => item.choices.some(choice => choice.keyword === keyword))
+  const selection = group?.choices.find(choice => choice.keyword === keyword)
+  const plan = standalone ? selection?.plan : fixedPlan
+  const batches = standalone ? selection?.batches : fixedBatches
+  const couponEligible = standalone ? selection?.couponEligible : Boolean(batches && Number.isSafeInteger(plan.months) && plan.months > 0)
   const dialog = useRef(null)
   const form = useRef(null)
   const draft = useRef({})
@@ -41,27 +47,45 @@ export default function Checkout({ plan, batches, close }) {
   const [checkingPayment, setCheckingPayment] = useState(false)
   const [coupon, setCoupon] = useState(null)
   const [applyingCoupon, setApplyingCoupon] = useState(false)
-  const baseAmount = Math.round(plan.price * 100)
+  const baseAmount = plan ? Math.round(plan.price * 100) : 0
   const payable = coupon?.amount ?? baseAmount
-  const slug = window.location.pathname.replace(/^\/|\/$/g, '')
-  const storageKey = 'checkout:' + slug + ':' + plan.planId
+  const slug = standalone ? group?.page : window.location.pathname.replace(/^\/|\/$/g, '')
+  const storageKey = plan ? 'checkout:' + slug + ':' + plan.planId : null
   useEffect(() => {
-    if (!dialog.current.open) {
+    if (!groups) return
+    try {
+      const saved = sessionStorage.getItem('checkout:selected-plan')
+      if (groups.some(group => group.choices.some(choice => choice.keyword === saved))) setKeyword(saved)
+    } catch { /* optional browser storage */ }
+  }, [groups])
+  useEffect(() => {
+    if (dialog.current && !dialog.current.open) {
       dialog.current.showModal()
       trackMeta('InitiateCheckout')
     }
+    draft.current = {}
+    if (!storageKey) return
     try { draft.current = JSON.parse(sessionStorage.getItem(storageKey)) || {} } catch { /* optional browser storage */ }
     setCanCheck(Boolean(draft.current.intent))
     for (const [key, value] of Object.entries(draft.current.customer || {})) {
       if (form.current.elements[key]) form.current.elements[key].value = value
     }
-    if (form.current.elements.classTime && draft.current.classTime) form.current.elements.classTime.value = draft.current.classTime
+    if (form.current.elements.classTime) form.current.elements.classTime.value = draft.current.classTime ?? ''
     if (form.current.elements.couponCode) form.current.elements.couponCode.value = draft.current.couponCode ?? ''
     if (draft.current.payment || draft.current.awaitingCapture) {
       setPending(true)
       setMessage('Check the existing payment before paying again.')
     }
   }, [storageKey])
+  function selectPlan(event) {
+    const selected = event.target.value
+    setKeyword(selected)
+    try { sessionStorage.setItem('checkout:selected-plan', selected) } catch { /* optional browser storage */ }
+    setCoupon(null)
+    setMessage('')
+    setErrors({})
+    setCanCheck(false)
+  }
   function save(value) {
     draft.current = value
     try { sessionStorage.setItem(storageKey, JSON.stringify(value)) } catch { /* retain in memory */ }
@@ -143,7 +167,7 @@ export default function Checkout({ plan, batches, close }) {
   }
   async function submit(event) {
     event.preventDefault()
-    if (lock.current || complete || pending) return
+    if (lock.current || complete || pending || !plan) return
     if (draft.current.payment) { lock.current = true; setBusy(true); return verify(draft.current) }
     const fields = Object.fromEntries(new FormData(form.current))
     const { classTime = 'Self-paced', couponCode = '', ...customer } = fields
@@ -171,13 +195,14 @@ export default function Checkout({ plan, batches, close }) {
     const value = { customer, classTime, intent, price: plan.price, amount: payable, couponCode: coupon?.code }
     save(value)
     try {
+      if (standalone) trackMeta('InitiateCheckout')
       await loadCheckout()
       const order = await post('orders', { page: slug, planId: plan.planId, customer, classTime, intent,
         couponCode: coupon?.code, expectedAmount: payable })
       setCanCheck(true)
       if (order.status === 'PAID') return finishPayment(order.payment_id)
       if (order.amount !== payable) throw new Error('The payable amount changed. Review it before paying.')
-      const showForm = () => { if (!dialog.current.open) dialog.current.showModal() }
+      const showForm = () => { if (dialog.current && !dialog.current.open) dialog.current.showModal() }
       const checkout = new window.Razorpay({
         key: order.key, order_id: order.order_id, currency: order.currency, amount: order.amount,
         name: 'My Fit Yoga', description: order.description,
@@ -191,7 +216,7 @@ export default function Checkout({ plan, batches, close }) {
         handler: payment => { showForm(); save({ ...value, payment }); void verify(draft.current) },
       })
       checkout.on('payment.failed', () => setMessage('Payment failed. You can retry with your saved details.'))
-      dialog.current.close()
+      dialog.current?.close()
       try { checkout.open() } catch (error) { showForm(); throw error }
     } catch (error) { setMessage(error.message || 'Checkout is unavailable. Please retry.'); release() }
   }
@@ -200,19 +225,26 @@ export default function Checkout({ plan, batches, close }) {
     ['phone', 'WhatsApp number', 'tel', 'tel-national', 18], ...(batches ? [['classTime', 'Preferred class time', batches.map(batch => batch.time)]] : []),
     ['state', 'State', states],
   ]
-  return <dialog ref={dialog} aria-labelledby="checkout-title" onCancel={event => { event.preventDefault(); if (!busy) close() }}
-    className="fixed inset-0 m-auto max-h-[92dvh] w-[min(94vw,430px)] overflow-auto rounded-2xl bg-white text-left shadow-xl backdrop:bg-black/50">
-    <header className="flex items-center justify-between bg-brand px-5 py-4 text-white"><div><p>My Fit Yoga</p><h2 id="checkout-title" className="text-xl font-semibold">{plan.name}</h2></div>
-      <button type="button" disabled={busy} aria-label="Close checkout" onClick={close}>Close</button></header>
+  const checkoutForm = (
     <form ref={form} onSubmit={submit} noValidate>
-      <fieldset disabled={busy || complete || pending} className="grid min-w-0 gap-3 p-5">{fields.map(([key, label, type, autoComplete, maxLength]) =>
+      <fieldset disabled={busy || complete || pending} className={`grid min-w-0 gap-3 p-5 ${standalone ? 'md:grid-cols-2 md:gap-5 md:p-8' : ''}`}>
+        {standalone && <label className="grid min-w-0 gap-1 text-sm font-medium md:col-span-2">
+          Plan
+          <select required value={keyword} onChange={selectPlan} className="w-full min-w-0 rounded-lg border p-3">
+            <option value="">Select a plan</option>
+            {groups.map(({ page, name, choices }) => <optgroup key={page} label={name}>
+              {choices.map(({ plan, keyword }) => <option key={keyword} value={keyword}>{plan.name} · ₹{plan.price.toLocaleString('en-IN')}</option>)}
+            </optgroup>)}
+          </select>
+        </label>}
+        {fields.map(([key, label, type, autoComplete, maxLength]) =>
         <label key={key} className="grid min-w-0 gap-1 text-sm font-medium">{label}
           {Array.isArray(type) ? <select name={key} required aria-invalid={!!errors[key]} className="w-full min-w-0 rounded-lg border p-3">
             <option value="">Select {label.toLowerCase()}</option>{type.map(option => <option key={option}>{option}</option>)}</select>
             : <input name={key} type={type} required autoComplete={autoComplete} maxLength={maxLength} aria-invalid={!!errors[key]} className="w-full min-w-0 rounded-lg border p-3" />}
           {errors[key] && <span role="alert" className="text-red-700">{errors[key]}</span>}
         </label>)}
-        {couponEligible && <div className="flex items-end gap-2">
+        {couponEligible && <div className="flex items-end gap-2 md:col-span-full">
           <label className="grid min-w-0 grow gap-1 text-sm font-medium">Coupon code
             <input name="couponCode" autoComplete="off" maxLength={32} onChange={() => { setCoupon(null); setMessage('') }}
               className="w-full min-w-0 rounded-lg border p-3 uppercase" />
@@ -222,11 +254,11 @@ export default function Checkout({ plan, batches, close }) {
           </button>
         </div>}
       </fieldset>
-      <footer className="sticky bottom-0 grid gap-2 border-t bg-white p-4"><p role="status">{message}</p>
+      <footer className={`grid gap-2 border-t bg-white p-4 ${standalone ? 'md:px-8 md:py-5' : 'sticky bottom-0'}`}><p role="status">{message}</p>
         <div className="flex items-center justify-between gap-2">
-          <strong>₹{(payable / 100).toLocaleString('en-IN')}</strong>
-          {!complete && !pending && <button type="submit" disabled={busy} className="shine rounded-xl bg-brand px-5 py-3 text-white">
-            {busy && !checkingPayment && !applyingCoupon ? <Loading>Preparing checkout…</Loading> : 'Proceed to Pay'}
+          <strong>{plan && `₹${(payable / 100).toLocaleString('en-IN')}`}</strong>
+          {!complete && !pending && <button type="submit" disabled={busy || !plan} className="shine rounded-xl bg-brand px-5 py-3 text-white disabled:opacity-60">
+            {busy && !checkingPayment && !applyingCoupon ? <Loading>Preparing checkout…</Loading> : payLabel ?? 'Proceed to Pay'}
           </button>}
         </div>
         {!complete && canCheck && <button type="button" onClick={checkPayment} disabled={busy}
@@ -234,6 +266,14 @@ export default function Checkout({ plan, batches, close }) {
           {checkingPayment || (busy && pending) ? <Loading>Checking payment…</Loading> : 'Check payment status'}
         </button>}
       </footer>
-    </form></dialog>
+    </form>
+  )
+  if (standalone) return checkoutForm
+  return <dialog ref={dialog} aria-labelledby="checkout-title" onCancel={event => { event.preventDefault(); if (!busy) close() }}
+    className="fixed inset-0 m-auto max-h-[92dvh] w-[min(94vw,430px)] overflow-auto rounded-2xl bg-white text-left shadow-xl backdrop:bg-black/50">
+    <header className="flex items-center justify-between bg-brand px-5 py-4 text-white"><div><p>My Fit Yoga</p><h2 id="checkout-title" className="text-xl font-semibold">{plan.name}</h2></div>
+      <button type="button" disabled={busy} aria-label="Close checkout" onClick={close}>Close</button></header>
+    {checkoutForm}
+  </dialog>
 }
 

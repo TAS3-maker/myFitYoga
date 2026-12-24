@@ -4,7 +4,7 @@ import { rateLimit } from 'express-rate-limit'
 import Razorpay from 'razorpay'
 import { Buyer, CheckoutOrder, PaymentAttempt, WebhookDelivery } from '../payment-models.js'
 import { defaultPages } from '../content/index.js'
-import { allPlans, planKeyword } from '../checkout-catalog.js'
+import { checkoutPage, checkoutPlans, planKeyword } from '../checkout-catalog.js'
 import { getPage } from '../store.js'
 import { clean, customerFields } from '../payment-validation.js'
 import { couponCodePattern, getCoupons } from '../coupons.js'
@@ -28,22 +28,12 @@ const summary = (order, notes) => ({ order_id: order.gatewayOrder, amount: order
   key: process.env.RAZORPAY_KEY_ID, description: order.planName, notes, ...paymentStatus(order) })
 
 async function resolvePlan(page, planId, classTime) {
-  const template = defaultPages.find(item => item.slug === page && (item.type === 'condition' || item.type === 'quiz'))
-  if (!template) throw fail(400, 'Please refresh and select an available plan and class.')
-  const { content } = await getPage(page)
-  if (template.type === 'quiz') {
-    const plan = content.consultationPlan
-    if (plan?.planId === planId && classTime === 'Self-paced') return { plan, planType: 'consultation' }
+  const template = defaultPages.find(item => item.slug === page && checkoutPage(item))
+  const matches = template ? checkoutPlans(await getPage(page)).filter(item => item.plan.planId === planId) : []
+  const [selection] = matches
+  if (matches.length !== 1 || (selection.batches ? !selection.batches.some(batch => batch.time === classTime) : classTime !== 'Self-paced'))
     throw fail(400, 'Please refresh and select an available plan and class.')
-  }
-  const pricing = content.pricing
-  const matches = pricing && allPlans(pricing).filter(item => item.planId === planId)
-  const recorded = matches?.[0]?.selfPaced || pricing?.recordedPlans?.some(plan => plan.planId === planId)
-  if (matches?.length !== 1 || (recorded ? classTime !== 'Self-paced' : !content.timings.batches.some(batch => batch.time === classTime)))
-    throw fail(400, 'Please refresh and select an available plan and class.')
-  const plan = matches[0]
-  const planType = recorded ? 'recorded' : pricing.starterPlans.includes(plan) ? 'starter' : 'live'
-  return { plan, planType, couponEligible: planType === 'live' && Number.isSafeInteger(plan.months) && plan.months > 0 }
+  return selection
 }
 
 async function priceOrder({ page, planId, classTime, couponCode }) {

@@ -6,12 +6,14 @@ import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
 import { production, root, siteUrl } from './config.js'
 import { resolveMedia } from './media.js'
 import { getPage, getSettings, publicPagePath } from './store.js'
+import { defaultPages } from './content/index.js'
+import { checkoutPage, checkoutPlans, planKeyword } from './checkout-catalog.js'
 
 const clientDir = path.join(root, 'client')
 const distDir = path.join(clientDir, 'dist')
 const escapes = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
 const escapeHtml = value => String(value ?? '').replace(/[&<>"]/g, char => escapes[char])
-const pageModules = { catalogue: 'Catalogue', quiz: 'Quiz', home: 'Home', live: 'Live', policy: 'Policy', thankYou: 'ThankYou', condition: 'Condition' }
+const pageModules = { catalogue: 'Catalogue', quiz: 'Quiz', home: 'Home', live: 'Live', policy: 'Policy', thankYou: 'ThankYou', condition: 'Condition', payment: 'Pay' }
 const pageFonts = {
   quiz: ['inter-latin', 'poppins-latin-400', 'poppins-latin-600'],
   catalogue: ['inter-latin', 'poppins-latin-400', 'poppins-latin-500'],
@@ -20,6 +22,7 @@ const pageFonts = {
   policy: ['montserrat-latin', 'open-sans-latin-wght'],
   thankYou: ['montserrat-latin', 'open-sans-latin-wght'],
   condition: ['montserrat-latin', 'open-sans-latin-wght'],
+  payment: ['poppins-latin-400', 'poppins-latin-600'],
 }
 
 let build
@@ -118,6 +121,17 @@ export async function getDocument(slug) {
   if (cache.has(slug)) return cache.get(slug)
   const page = await getPage(slug)
   if (!page) return null
+  if (page.type === 'payment') {
+    const pages = await Promise.all(defaultPages.filter(checkoutPage).map(item => getPage(item.slug)))
+    const groups = pages.map(item => ({
+      page: item.slug, name: item.name,
+      choices: checkoutPlans(item).map(({ plan, batches, couponEligible }) => ({
+        plan: { planId: plan.planId, name: plan.name, price: plan.price },
+        keyword: planKeyword(item.slug, plan), batches: batches?.map(({ time }) => ({ time })), couponEligible,
+      })),
+    })).filter(group => group.choices.length)
+    page.content = { ...page.content, groups }
+  }
   const html = await renderPage(page, await getSettings())
   const buffer = Buffer.from(html)
   const result = {
