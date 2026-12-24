@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { defaultPages } from './content/index.js'
+import { formatPlanKeyword, keywordWithDuration } from './plan-keyword.js'
 
 export const allPlans = pricing => [...pricing.plans, ...pricing.starterPlans, ...(pricing.recordedPlans ?? [])]
 export const hindiLabel = label => label.replace(/\b(?:Hinglish|HinEnglish)\b/gi, 'Hindi')
@@ -16,12 +17,13 @@ export function keywordPrefix(slug) {
   }[slug] ?? `men-${slug}`
 }
 
-const keywordWithDuration = plan => plan.months > 0
-  ? (plan.keyword === 'live' ? String(plan.months) : `${plan.keyword}-${plan.months}`)
-  : plan.keyword
-
-export const planKeyword = (slug, plan) => `${keywordPrefix(slug)}-${keywordWithDuration(plan)}`
+export const planKeyword = (slug, plan) => formatPlanKeyword(keywordPrefix(slug), plan)
 const keywordPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+const weightKeywords = new Map([
+  ['weight-recorded', 'recorded'],
+  ['weight-consultation', 'consultation'],
+  ['weight-trial', 'trial'],
+])
 
 function defaultKeyword(plan) {
   return (/^[0-9a-f]{24}$/.test(plan.planId) ? plan.name : plan.planId)
@@ -45,23 +47,26 @@ export function upgradePricing(page) {
   for (const plan of page.content.pricing.plans) {
     const original = template?.plans.find(item => item.planId === plan.planId)
     plan.months = original?.months === 0 || plan.selfPaced ? 0 : plan.months ?? original?.months ?? 0
+    if (page.slug === 'womens-live-classes' && plan.planId === 'women-live-year') {
+      if (plan.months === 12) plan.months = original.months
+      if (plan.name === '12 Month Program') plan.name = original.name
+      plan.features = plan.features.map(feature => feature === 'Year-round guided yoga sessions' ? original.features[0] : feature)
+    }
     if (original && plan.badge === original.badge && original.badge.startsWith('Best value · Save ₹')) {
       plan.badge = 'Best value · Save ₹{savings}'
     }
   }
-  const needsKeyword = plans.filter(plan => plan.keyword === undefined)
   const used = new Set(plans.filter(plan => plan.keyword !== undefined).map(keywordWithDuration))
   for (const plan of plans) {
-    if (plan.months <= 0 || plan.months === undefined) continue
     const original = originals.find(item => item.planId === plan.planId)
-    if (!(original?.months > 0) || plan.keyword !== defaultKeyword(original) || used.has(String(plan.months))) continue
-    used.delete(keywordWithDuration(plan))
-    plan.keyword = 'live'
-    used.add(keywordWithDuration(plan))
-  }
-  for (const plan of needsKeyword) {
-    const original = originals.find(item => item.planId === plan.planId)
-    const keyword = original?.months > 0 && plan.months > 0 ? 'live' : defaultKeyword(original ?? { ...plan, name: plan.planId })
+    const previousDefault = defaultKeyword(original ?? { ...plan, name: plan.planId })
+    const shortWeightKeyword = page.slug === 'healthy-weight-management' && original && weightKeywords.get(plan.planId)
+    const keyword = original?.months > 0 && plan.months > 0 ? 'live' : shortWeightKeyword || previousDefault
+    if (plan.keyword !== undefined) {
+      if (!original || plan.keyword !== previousDefault || keyword === previousDefault ||
+          used.has(keywordWithDuration({ ...plan, keyword }))) continue
+      used.delete(keywordWithDuration(plan))
+    }
     plan.keyword = keyword
     for (let suffix = 2; used.has(keywordWithDuration(plan)); suffix++) {
       plan.keyword = `${keyword.slice(0, 58).replace(/-$/, '')}-${suffix}`

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Loading from '../Loading'
 import { api } from './api'
+import { formatPlanKeyword } from '../../../server/plan-keyword.js'
 
 const names = { seo: 'Search engine details', faq: 'FAQ', cta: 'Button', href: 'Link', recordedPlans: 'Recorded course plans', starterPlans: 'Starter plans', openAfterSeconds: 'Open after (seconds, 0 = never)', bio: 'About', men: 'Men', women: 'Women', explainer: 'Program video', why: 'Why us', p: 'Page', discount: 'Flat discount (₹)' }
 const label = key => ({ months: 'Program duration in months (0 for other plans)', keyword: 'Plan keyword', price: 'Price (₹)', originalPrice: 'Original price (₹)' })[key] ?? names[key] ?? key.replace(/([A-Z])/g, ' $1').replace(/^./, letter => letter.toUpperCase()).replace(/ Url$/, ' link')
@@ -99,14 +100,27 @@ function List({ name, value, onChange, path }) {
   )
 }
 
-function PlanPricing({ plan, onChange }) {
+function PlanPricing({ plan, keywordPrefix, onChange }) {
+  const monthly = plan.months > 0
   return (
     <fieldset className="panel min-w-0 px-4 pb-4">
       <legend className="px-1 font-medium">{plan.name}</legend>
       <div className="grid gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_2fr]">
-        {['price', 'originalPrice', 'keyword'].filter(key => Object.hasOwn(plan, key)).map(key => (
+        {['price', 'originalPrice'].filter(key => Object.hasOwn(plan, key)).map(key => (
           <Value key={key} name={key} value={plan[key]} path={`${plan.planId}-${key}`} onChange={value => onChange({ ...plan, [key]: value })} />
         ))}
+        <details className="min-w-0">
+          <summary className="cursor-pointer">
+            <span className="font-medium">Razorpay keyword</span>
+            <code className="mt-1.5 block rounded-lg border border-line px-3 py-2.5 break-all">{formatPlanKeyword(keywordPrefix, plan)}</code>
+          </summary>
+          <label className="mt-2 block">
+            <span className="sr-only">Edit keyword for {plan.name}</span>
+            <input className="field" value={monthly && plan.keyword === 'live' ? '' : plan.keyword}
+              placeholder={monthly ? 'Optional custom keyword' : 'Plan keyword'}
+              onChange={event => onChange({ ...plan, keyword: monthly && !event.target.value ? 'live' : event.target.value })} />
+          </label>
+        </details>
       </div>
     </fieldset>
   )
@@ -169,11 +183,10 @@ export default function Editor({ slug, coupons = false, pricing = false }) {
       </div>
       {pricing ? (
         <fieldset disabled={busy} className="mt-5 grid min-w-0 gap-3">
-          {content.pricing?.plans.some(plan => plan.months > 0) && <p className="text-sm text-soft">Use <code>live</code> for the default monthly keyword, such as <code>{page.keywordPrefix}-1</code>.</p>}
           {['plans', 'starterPlans', 'recordedPlans'].flatMap(group => (content.pricing?.[group] ?? []).map((plan, index) => (
-            <PlanPricing key={plan.planId} plan={plan} onChange={next => update('pricing', { ...content.pricing, [group]: replaceAt(content.pricing[group], index, next) })} />
+            <PlanPricing key={plan.planId} plan={plan} keywordPrefix={page.keywordPrefix} onChange={next => update('pricing', { ...content.pricing, [group]: replaceAt(content.pricing[group], index, next) })} />
           )))}
-          {content.consultationPlan && <PlanPricing plan={content.consultationPlan} onChange={next => update('consultationPlan', next)} />}
+          {content.consultationPlan && <PlanPricing plan={content.consultationPlan} keywordPrefix={page.keywordPrefix} onChange={next => update('consultationPlan', next)} />}
         </fieldset>
       ) : <div className="mt-5 grid gap-3">
         {hasPlans && <p className="text-soft">Razorpay keywords start with <code>{page.keywordPrefix}-</code>. A 1-month plan with the keyword <code>live</code> appears as <code>{page.keywordPrefix}-1</code>. A custom keyword appears before the month number. Use lowercase letters, numbers and hyphens.</p>}
