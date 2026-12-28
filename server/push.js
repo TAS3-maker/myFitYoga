@@ -3,6 +3,7 @@ import { Temporal } from '@js-temporal/polyfill'
 import mongoose from 'mongoose'
 import { sendNotification } from 'web-push'
 import { databaseReady } from './store.js'
+import { drainGhlPayments } from './ghl-payments.js'
 
 const { Schema } = mongoose
 const Subscription = mongoose.model('PushSubscription', new Schema({
@@ -291,6 +292,6 @@ export async function runPushCron(request, response) {
   const expected = Buffer.from('Bearer ' + secret)
   if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return response.sendStatus(401)
   if (!databaseReady()) return response.sendStatus(503)
-  await drainPush()
+  await Promise.all([drainPush(), drainGhlPayments()])
   response.status(204).end()
 }

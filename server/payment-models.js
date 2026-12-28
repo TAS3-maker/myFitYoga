@@ -9,6 +9,7 @@ export const Buyer = model('Buyer', new Schema({
 export const CheckoutOrder = model('CheckoutOrder', new Schema({
   intent: { type: String, required: true, unique: true },
   buyer: { type: Schema.Types.ObjectId, ref: 'Buyer', required: true },
+  customerSnapshot: { name: String, email: String, phone: String, state: String },
   page: String, planId: String, planName: String, classTime: String,
   planKeyword: String, planType: String, planMonths: Number, baseAmount: Number,
   amount: Number, currency: { type: String, default: 'INR' },
@@ -18,7 +19,8 @@ export const CheckoutOrder = model('CheckoutOrder', new Schema({
   creationLease: Date,
   paymentId: { type: String, unique: true, sparse: true }, method: String,
   verifiedBy: String, paidAt: Date,
-}, { timestamps: true }))
+  ghl: { nextAttemptAt: Date, leaseUntil: Date, deliveredAt: Date, attempts: Number },
+}, { timestamps: true }).index({ 'ghl.nextAttemptAt': 1 }, { sparse: true }))
 
 export const PaymentAttempt = model('PaymentAttempt', new Schema({
   paymentId: { type: String, required: true, unique: true },

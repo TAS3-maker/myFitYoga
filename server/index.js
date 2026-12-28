@@ -4,6 +4,7 @@ import { createApp } from './app.js'
 import { useVite } from './render.js'
 import { connect } from './store.js'
 import { drainPush } from './push.js'
+import { drainGhlPayments } from './ghl-payments.js'
 
 assertConfig()
 connect()
@@ -17,4 +18,5 @@ if (!production) {
 
 const app = await createApp(vite)
 setInterval(() => drainPush().catch(error => console.error('Push queue:', error.message)), 5000).unref()
+setInterval(() => drainGhlPayments().catch(() => console.error('GHL payment queue failed.')), 5000).unref()
 app.listen(port, () => console.log(`MyFitYoga: http://localhost:${port}  |  Dashboard: http://localhost:${port}/admin`))

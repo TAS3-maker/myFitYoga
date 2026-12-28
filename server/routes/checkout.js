@@ -9,6 +9,7 @@ import { getPage } from '../store.js'
 import { clean, customerFields } from '../payment-validation.js'
 import { couponCodePattern, getCoupons } from '../coupons.js'
 import { production } from '../config.js'
+import { queueGhlPayment } from '../ghl-payments.js'
 
 const fail = (status, message) => Object.assign(new Error(message), { publicStatus: status })
 const intentPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
@@ -70,7 +71,7 @@ async function createOrder(body) {
   let order
   let created = false
   try {
-    order = await CheckoutOrder.create({ intent, buyer: buyer._id, page, planId, planName: plan.name, classTime, amount, couponCode: code, ...planDetails, creationLease: new Date(Date.now() + 60000) })
+    order = await CheckoutOrder.create({ intent, buyer: buyer._id, customerSnapshot: customer, page, planId, planName: plan.name, classTime, amount, couponCode: code, ...planDetails, creationLease: new Date(Date.now() + 60000) })
     created = true
   } catch (error) {
     if (error.code !== 11000) throw error
@@ -150,7 +151,8 @@ checkoutApi.post('/webhook', raw({ type: 'application/json', limit: '256kb' }), 
     order ??= await CheckoutOrder.findOne({ gatewayOrder: payment.order_id })
   }
   if (order) {
-    await reconcile(order, payment, 'webhook')
+    const result = await reconcile(order, payment, 'webhook')
+    if (payment.status === 'captured' && result.payment_id === payment.id) await queueGhlPayment(order._id, payment.id)
     await WebhookDelivery.updateOne({ digest }, { $setOnInsert: { digest } }, { upsert: true })
   }
   res.sendStatus(204)
