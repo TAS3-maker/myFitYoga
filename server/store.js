@@ -183,6 +183,7 @@ export async function getPage(slug) {
 export async function getSettings() {
   const saved = databaseReady() ? await Setting.findOne({ key: 'site' }).lean() : null
   const settings = { ...defaultSettings, ...saved?.value }
+  delete settings.whatsappButtonLabel
   const localHomeLink = link => {
     const prefix = '/' + homeSlug
     if (link.href === prefix) link.href = '/'

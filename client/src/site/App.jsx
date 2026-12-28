@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { SiteContext, track } from './context'
+import { SiteContext, telLink, track } from './context'
+import Icon from './Icon'
 import Popup from './Popup'
 
 export default function App({ Page, page, settings }) {
@@ -10,8 +11,8 @@ export default function App({ Page, page, settings }) {
   }, [])
   const closePopup = useCallback(() => setPopupOpen(false), [])
   const site = useMemo(() => ({ settings, openPopup, track }), [settings, openPopup])
-  const { popup, whatsappUrl, whatsappButtonLabel } = settings
-  const whatsappPosition = page.type === 'condition' && page.content.ticker
+  const { popup, phone, callButtonLabel } = settings
+  const callPosition = page.type === 'condition' && page.content.ticker
     ? 'bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-[calc(71px+env(safe-area-inset-bottom))]'
     : 'bottom-[calc(1rem+env(safe-area-inset-bottom))]'
 
@@ -49,13 +50,10 @@ export default function App({ Page, page, settings }) {
     <SiteContext value={site}>
       {navigating && <div className="route-loading" role="progressbar" aria-label="Loading page"><span /></div>}
       <Page content={page.content} />
-      {whatsappUrl && page.type !== 'payment' && (
-        <a href={whatsappUrl} aria-label={`${whatsappButtonLabel} on WhatsApp`}
-          className={`fixed right-4 z-30 flex flex-col items-center gap-1 rounded-full font-poppins hover:brightness-90 ${whatsappPosition}`}>
-          <span className="grid size-14 place-items-center rounded-full bg-white shadow-lg">
-            <img src="/favicon.png" alt="" width="32" height="32" className="rounded-full bg-white" />
-          </span>
-          <span className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-brand shadow-md">{whatsappButtonLabel}</span>
+      {phone && page.type !== 'payment' && (
+        <a href={telLink(phone)} aria-label={callButtonLabel} onClick={() => track('call', 'floating')}
+          className={`fixed right-4 z-30 grid size-12 place-items-center rounded-full bg-brand text-lg text-white shadow-md hover:brightness-90 ${callPosition}`}>
+          <Icon name="phone" />
         </a>
       )}
       <Popup content={popup} form={settings.popupForm} logo={settings.logo} open={popupOpen} onClose={closePopup} />
