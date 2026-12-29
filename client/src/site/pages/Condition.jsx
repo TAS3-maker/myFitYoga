@@ -182,7 +182,7 @@ function Timings({ content }) {
       <div className="mx-auto max-w-[1170px]">
         <h2 id="timings-title" className={title}>{content.title}</h2>
         <p className={subtitle}>{content.subtitle}</p>
-        <div className={`mt-[30px] grid gap-5 md:grid-cols-2 ${content.batches.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`}>
+        <div className={`mt-[30px] grid gap-5 md:grid-cols-2 ${content.batches.length === 2 ? 'mx-auto max-w-[772px]' : content.batches.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`}>
           {content.batches.map(batch => (
             <article key={batch.time} className="flex flex-col items-center rounded-[20px] px-[15px] pt-[30px] pb-[39px] soft-shadow">
               <span className="grid size-[50px] place-items-center rounded-full bg-blush"><Photo src={content.icon} width="30" height="30" className="size-[30px]" /></span>

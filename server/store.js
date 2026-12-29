@@ -150,6 +150,14 @@ export async function getPage(slug) {
     }
   }
   if (saved?.type === 'live' || saved?.slug === 'recorded-courses') localiseCards(saved.content.men.cards)
+  if (saved?.slug === 'healthy-weight-management') {
+    const { batches } = saved.content.timings
+    const previous = premature.content.timings.batches
+    if (batches.length === previous.length && batches.every((batch, index) => batch.time === previous[index].time)) {
+      const [morning, evening] = defaultPage(slug).content.timings.batches
+      saved.content.timings.batches = [{ ...batches[0], time: morning.time }, { ...batches[2], time: evening.time }]
+    }
+  }
   const originalExplainer = defaultPage(slug)?.content.explainer
   if (saved?.content.explainer && originalExplainer) {
     const explainer = saved.content.explainer

@@ -45,6 +45,13 @@ function programme({ slug, name, title, subtitle, description, fertility, planCo
       },
       gallery: (fertility ? base.gallery : stamina.content.gallery).slice(0, 4),
       pricing,
+      timings: fertility ? base.timings : {
+        ...base.timings,
+        batches: [
+          { ...base.timings.batches[0], time: '7:00 - 7:45 AM' },
+          { ...base.timings.batches[2], name: 'Evening Batch', description: 'Wind down with a guided evening practice.' },
+        ],
+      },
       benefits: {
         title: benefits[0], subtitle: benefitIntro,
         cards: benefits.slice(1).map(([title, description], index) => ({ title, description, icon: base.benefits.cards[index].icon })),
