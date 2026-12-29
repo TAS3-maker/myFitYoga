@@ -4,7 +4,6 @@ import Icon from '../Icon'
 import { Backdrop, LazyVideo, Photo, useNear } from '../media'
 import LeadConnectorForm from '../LeadConnectorForm'
 import Reels from '../Reels'
-import OfferBanner from '../OfferBanner.jsx'
 
 const heading = 'text-[30px] leading-[44px] font-medium text-ink md:text-5xl md:leading-[60px]'
 const lead = 'mx-auto mt-5 max-w-[790px] text-lg leading-[29px] text-body'
@@ -305,7 +304,6 @@ export default function Home({ content }) {
   const [live, recorded, consultation] = content.programmes
   return (
     <div className="font-poppins">
-      <OfferBanner offer={content.offer} />
       <SiteHeader />
       <main>
         <Hero hero={content.hero} womenLiveHref={live.women.href} />

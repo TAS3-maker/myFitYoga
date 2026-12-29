@@ -1,4 +1,4 @@
-import { erectile, premature, stamina } from './condition.js'
+import { erectile, premature, registrationOffer, stamina } from './condition.js'
 import { recorded, consultation } from './catalogue.js'
 import wellness from './men-wellness-course.js'
 import quiz, { femaleQuiz } from './quiz.js'
@@ -12,4 +12,5 @@ import pay from './pay.js'
 import settings from './settings.js'
 
 export const defaultPages = [home, quiz, femaleQuiz, live, womensLive, recorded, consultation, wellness, premature, erectile, stamina, weightManagement, mensFertility, pay, thankYou, privacy, refund]
+  .map(page => ({ ...page, content: { offer: { ...registrationOffer }, ...page.content } }))
 export const defaultSettings = settings
