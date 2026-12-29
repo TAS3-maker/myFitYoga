@@ -152,13 +152,18 @@ function PlanCard({ plan, wide, select }) {
 
 function Pricing({ content, batches }) {
   const [selected, select] = useState(null)
+  const plans = content.plans.filter(plan => !plan.selfPaced && plan.badge !== 'Learn anytime')
   return (
     <section id="plans" aria-labelledby="plans-title" className="bg-section px-5 pt-[30px] pb-10 text-center">
       <div className="mx-auto max-w-[1170px]">
         {selected && <Checkout plan={selected} batches={selected.selfPaced ? undefined : batches} close={() => select(null)} />}
         <h2 id="plans-title" className={title}>{content.title}</h2>
         <p className={subtitle}>{content.subtitle}</p>
-        <div className={`mt-[30px] grid gap-5 ${content.recordedPlans ? "mx-auto max-w-[772px] md:grid-cols-2" : "md:grid-cols-3"}`}>{content.plans.map(plan => <PlanCard select={select} key={plan.planId} plan={plan} />)}</div>
+        {plans.length > 0 && (
+          <div className={`mt-[30px] grid gap-5 ${plans.length === 2 ? 'mx-auto max-w-[772px] md:grid-cols-2' : 'md:grid-cols-3'}`}>
+            {plans.map(plan => <PlanCard select={select} key={plan.planId} plan={plan} />)}
+          </div>
+        )}
         {content.starterPlans.length > 0 && (
           <>
             <h2 className={`mt-[51px] ${title}`}>{content.starterTitle}</h2>
