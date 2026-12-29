@@ -135,10 +135,18 @@ export async function getPage(slug) {
       saved.content.ticker ||= original.ticker
       saved.content.tickerHref = original.tickerHref
     }
+  }
+  const defaultOffer = defaultPage(slug)?.content.offer
+  if (saved && defaultOffer) {
     const { offer } = saved.content
-    if (offer && !offer.left && !offer.right && offer.middle === 'Pre registration for 2027' && offer.mobile === offer.middle) {
-      const { left, middle, mobile } = original.offer
-      Object.assign(offer, { left, middle, mobile })
+    const oldChristmasOffer = offer?.left === '🎄 Christmas Offer' && offer.middle === '🎁 Grab Your ₹200 Savings Today! ✨'
+    const oldRegistrationOffer = offer?.middle === defaultOffer.left && offer.mobile === offer.middle && !offer.left && !offer.right
+    const emptyDisabledOffer = offer?.enabled === false && Object.keys(defaultOffer).every(key => key === 'enabled' || !offer[key])
+    if (!offer || oldChristmasOffer || oldRegistrationOffer || emptyDisabledOffer) {
+      saved.content.offer = { ...defaultOffer }
+    } else if (['Limited Time Offer', '⏳ Limited Time Offer'].includes(offer.right) && offer.middle === defaultOffer.middle) {
+      offer.right = defaultOffer.right
+      if (!offer.mobileNote || offer.mobileNote === '⏳ Limited Time Offer') offer.mobileNote = defaultOffer.mobileNote
     }
   }
   if (saved?.type === 'live' || saved?.slug === 'recorded-courses') localiseCards(saved.content.men.cards)

@@ -2,7 +2,6 @@ import { premature } from './condition.js'
 import { cards, womensLivePath } from './shared.js'
 
 const base = premature.content
-const registration = 'Pre registration for 2027'
 const description = "Discover guided yoga programmes designed around women's health concerns, including PCOS/PCOD, period discomfort, pregnancy, weight management and menopause. Build strength, improve flexibility, manage stress and support your overall well-being through yoga."
 const trialId = 'women-live-trial'
 const plan = (planId, keyword, name, price, originalPrice, badge, description, features, button = 'Join Now') =>
@@ -16,7 +15,7 @@ export default {
   name: 'Women’s Live Classes',
   seo: { title: 'Women’s Live Yoga Classes | MyFitYoga', description },
   content: {
-    offer: { enabled: true, left: registration, middle: '🎁 Coupon Code: FLAT400 ✨', right: 'Limited Time Offer', mobile: '🎁 Coupon Code: FLAT400 ✨', mobileNote: '' },
+    offer: { ...base.offer },
     header: base.header,
     hero: {
       background: '/media/womens-live-hero.webp',

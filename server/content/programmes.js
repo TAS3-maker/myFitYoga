@@ -26,7 +26,7 @@ function programme({ slug, name, title, subtitle, description, fertility, planCo
     seo: { title: title + ' | MyFitYoga', description },
     content: {
       ...base,
-      offer: { ...base.offer, mobile: base.offer.middle, mobileNote: base.offer.right },
+      offer: { ...base.offer },
       hero: {
         ...base.hero, title, subtitle, description,
         primary: 'Start 6 Day Trial — ₹' + trialPrice,

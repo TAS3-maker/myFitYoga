@@ -1,4 +1,5 @@
 import { A, F } from './cdn.js'
+import { registrationOffer } from './condition.js'
 import { cards, coursePath, femaleIcon, instagram, maleIcon, womensLivePath } from './shared.js'
 
 const mountains = `${F}6b09689497aa287f935294cb/frame-2147224482-1.png`
@@ -13,6 +14,7 @@ export default {
     description: 'Expert-led, problem-focused yoga programs designed separately for men and women to help you feel stronger, healthier, and more confident — naturally.',
   },
   content: {
+    offer: { ...registrationOffer },
     hero: {
       background: `${F}6b05213d2c68ebcf46ccffb2/8d610c7d9c66b6d6a5c33465b1a026deeed2660f.png`,
       eyebrow: 'Gender-Specific Yoga & Wellness',

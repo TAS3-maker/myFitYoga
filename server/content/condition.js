@@ -56,17 +56,22 @@ const batches = {
   night: { time: '8:00 - 8:45 PM', name: 'Evening Wind-Down Batch', description: 'Release stress and restore balance.' },
 }
 
-function conditionPage({ slug, name, seo, offer, hero, images, plans, starter, timings, benefits, faq, closing, ticker, explainerStream }) {
+const coupon = '🎁 Coupon Code: FLAT400 ✨'
+const urgency = '⚠️ Limited Time Offer'
+export const registrationOffer = {
+  enabled: true,
+  left: 'Pre registration for 2027',
+  middle: coupon,
+  right: urgency,
+  mobile: coupon,
+  mobileNote: urgency,
+}
+
+function conditionPage({ slug, name, seo, hero, images, plans, starter, timings, benefits, faq, closing, ticker, explainerStream }) {
   return {
     slug, type: 'condition', name, seo,
     content: {
-      offer: offer
-        ? {
-            enabled: true,
-            left: '🎄 Christmas Offer', middle: '🎁 Grab Your ₹200 Savings Today! ✨', right: 'Valid on Men’s Wellness Course only.',
-            mobile: '🎁 Get ₹199 OFF! Use Code F199. ✨', mobileNote: "Men's Wellness Course Offer Ends",
-          }
-        : { enabled: false, left: '', middle: '', right: '', mobile: '', mobileNote: '' },
+      offer: { ...registrationOffer },
       header: { call: 'Call Now', join: 'Join Now' },
       hero: {
         background: asset('6a857b0fa3ca30469699d0b3.png'),
@@ -142,7 +147,7 @@ function conditionPage({ slug, name, seo, offer, hero, images, plans, starter, t
 }
 
 export const premature = conditionPage({
-  slug: 'premature-ejaculation', name: 'Premature Ejaculation', offer: true,
+  slug: 'premature-ejaculation', name: 'Premature Ejaculation',
   seo: { title: 'Last Longer Naturally with Yoga | MyFitYoga', description: 'A guided yoga program designed to support pelvic strength, relaxation, breath control, and overall intimate wellness.' },
   hero: {
     title: 'Last Longer Naturally with Yoga', subtitle: 'Build Better Control. Feel More Confident. Naturally.',
@@ -173,7 +178,7 @@ export const premature = conditionPage({
 })
 
 export const erectile = conditionPage({
-  slug: 'erectile-dysfunction', explainerStream: wellnessStream, name: 'Erectile Dysfunction', offer: true,
+  slug: 'erectile-dysfunction', explainerStream: wellnessStream, name: 'Erectile Dysfunction',
   seo: { title: "Men's Vitality & Performance with Yoga | MyFitYoga", description: "Guided yoga sessions that support circulation, flexibility, stress management and overall vitality for men's wellness." },
   hero: {
     title: "Men's Vitality & Performance with Yoga", subtitle: 'Reconnect With Your Strength Naturally.',
@@ -204,7 +209,7 @@ export const erectile = conditionPage({
 })
 
 export const stamina = conditionPage({
-  slug: 'stamina-yoga', explainerStream: staminaStream, name: 'Stamina Yoga', offer: false,
+  slug: 'stamina-yoga', explainerStream: staminaStream, name: 'Stamina Yoga',
   seo: { title: 'Energy & Stamina with Yoga | MyFitYoga', description: 'A structured yoga program to help improve flexibility, endurance, breathing, and overall vitality through consistent practice.' },
   hero: {
     title: 'Energy & Stamina with Yoga', subtitle: 'Feel Stronger. Move Better. Live With More Energy.',

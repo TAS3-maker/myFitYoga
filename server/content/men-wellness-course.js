@@ -28,7 +28,7 @@ export default {
   slug: 'men-wellness-course', type: 'condition', name: 'Men’s Wellness Course',
   seo: { title: 'Men’s Wellness Course | MyFitYoga', description },
   content: {
-    offer: { ...base.offer, mobile: base.offer.middle, mobileNote: base.offer.right },
+    offer: { ...base.offer },
     header: base.header,
     hero: { ...hero, title: 'Men’s Wellness Course', subtitle: 'Strength, Energy & Confidence',
       description, primary: 'Join Now', primaryMobile: 'Join Now', course: '' },
