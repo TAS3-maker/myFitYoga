@@ -15,7 +15,7 @@ function HeroPanel({ panel, women, href }) {
       className={`@container group relative block aspect-[560/367] min-w-0 overflow-hidden rounded-t-[clamp(14px,2vw,28px)] border border-white/60 bg-gradient-to-b xl:aspect-[600/367] ${women
       ? 'rounded-tl-[25%] from-[#f8cee0]/35 to-[#f8cee0]/60'
       : 'rounded-tr-[25%] from-[#d3e4f0]/35 to-[#d3e4f0]/60'}`}>
-      <div className={`absolute top-1/2 z-10 flex w-[40%] -translate-y-1/2 flex-col items-start md:top-[8%] md:translate-y-0 md:gap-[2cqw] ${women ? 'right-[4%] top-1/2 mt-5' : 'left-[5%]'}`}>
+      <div className={`absolute top-1/2 z-10 flex w-[40%] -translate-y-1/2 flex-col items-start md:top-[8%] md:translate-y-0 md:gap-[2cqw] ${women ? 'right-[4%] top-1/2 mt-5 md:top-0 md:mt-0' : 'left-[5%]'}`}>
         <h2 className={`font-playfair text-[7.8cqw] leading-[1.12] font-bold ${colour}`}>
           {panel.title.map(line => <span key={line} className="block">{line}</span>)}
         </h2>
