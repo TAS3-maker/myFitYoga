@@ -1,3 +1,4 @@
+import OfferBanner from './OfferBanner.jsx'
 import { useState } from 'react'
 import { useSite } from './context'
 import Icon from './Icon'
@@ -23,11 +24,12 @@ function QuizNav({ item, mobile, onNavigate }) {
 }
 
 /** Header and footer shared by the Home and Live Classes pages. */
-export function SiteHeader() {
+export function SiteHeader({ offer, landing = true }) {
   const { settings, track } = useSite()
   const [open, setOpen] = useState(false)
   return (
     <header className="sticky top-0 z-30 bg-white font-poppins lg:bg-white/25 lg:backdrop-blur-xl">
+      <OfferBanner offer={offer} landing={landing} />
       <div className="mx-auto flex h-[85px] max-w-[1170px] items-center justify-between px-6 lg:h-[98px] lg:px-3.5">
         <a href={settings.nav[0]?.href}>
           <img src={settings.logo} alt="MyFitYoga" width="149" height="48" className="h-auto w-[155px] lg:w-[149px]" />

@@ -1,3 +1,4 @@
+import OfferBanner from '../OfferBanner.jsx'
 import Checkout from '../Checkout'
 import { useSite } from '../context'
 
@@ -5,8 +6,9 @@ export default function Pay({ content }) {
   const { settings } = useSite()
   return (
     <div className="min-h-dvh bg-[#fcf7fa] font-poppins text-[#2d2029]">
-      <header className="border-b border-[#eadce4] bg-white px-5">
-        <div className="mx-auto flex h-18 max-w-5xl items-center">
+      <header className="sticky top-0 z-30 border-b border-[#eadce4] bg-white">
+        <OfferBanner offer={content.offer} />
+        <div className="px-5 mx-auto flex h-18 max-w-5xl items-center">
           <a href="/"><img src={settings.logo} alt="MyFitYoga" className="w-36" /></a>
         </div>
       </header>

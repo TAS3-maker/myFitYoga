@@ -1,3 +1,4 @@
+import OfferBanner from '../OfferBanner.jsx'
 import { useSite } from '../context'
 import Icon from '../Icon'
 import PolicyFooter from '../PolicyFooter'
@@ -8,8 +9,9 @@ export default function Policy({ content }) {
   const { settings, openPopup } = useSite()
   return (
     <div className="font-open text-[#687380]">
-      <header className="border-b border-[#dedede] px-3">
-        <div className="mx-auto flex min-h-[72px] max-w-[1150px] items-center gap-2 md:gap-11">
+      <header className="sticky top-0 z-30 border-b border-[#dedede] bg-white">
+        <OfferBanner offer={content.offer} />
+        <div className="px-3 mx-auto flex min-h-[72px] max-w-[1150px] items-center gap-2 md:gap-11">
           <a href="/" className="mr-auto min-w-0"><img src={settings.logo} alt="MyFitYoga" className="w-[110px] max-w-full md:w-[155px]" /></a>
           <a href={`tel:${settings.phone}`} className="shrink-0 rounded-full bg-[#ffdab9] px-3 py-3 font-semibold text-[#805730] md:px-8"><Icon name="phone" /> {content.callLabel}</a>
           <button onClick={openPopup} className="shrink-0 rounded-full bg-brand px-3 py-3 font-bold text-white md:px-9">{content.joinLabel}</button>

@@ -304,7 +304,7 @@ export default function Home({ content }) {
   const [live, recorded, consultation] = content.programmes
   return (
     <div className="font-poppins">
-      <SiteHeader />
+      <SiteHeader offer={content.offer} />
       <main>
         <Hero hero={content.hero} womenLiveHref={live.women.href} />
         <Programmes section={live} id="live" />

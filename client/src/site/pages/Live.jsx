@@ -48,7 +48,7 @@ export default function Live({ content }) {
   const choice = 'shine flex h-[50px] w-full max-w-[315px] items-center gap-[11px] rounded-full pl-[11px] font-inter text-xl font-medium text-white md:h-[61px] md:max-w-[322px] md:pl-[26px]'
   return (
     <div className="font-poppins">
-      <SiteHeader />
+      <SiteHeader offer={content.offer} />
       <main>
         <section className="relative isolate flex min-h-[569px] flex-col items-center px-5 pt-20 pb-[90px] text-center md:min-h-[510px] md:pt-[100px] md:pb-[110px]">
           <Backdrop src={hero.background} eager />

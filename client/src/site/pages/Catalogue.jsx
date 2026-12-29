@@ -64,7 +64,7 @@ function Group({ group, women, consultation }) {
 export default function Catalogue({ content }) {
   const { hero, men, women, callout } = content
   return <div className="font-poppins">
-    <SiteHeader />
+    <SiteHeader offer={content.offer} />
     <main>
       <Hero hero={hero} consultation={Boolean(callout)} />
       <div className="mx-auto grid max-w-[1210px] gap-[30px] px-5 py-10">
