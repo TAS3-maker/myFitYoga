@@ -54,7 +54,11 @@ export async function exerciseCheckout(call) {
         assert.equal(remote.notes.coupon_applied, 'no')
         assert.equal(remote.notes.coupon_code, undefined)
         assert.equal(remote.notes.discount_inr, undefined)
-        assert.equal(remote.notes.class_time, body.classTime)
+        if (body.classTime === 'Self-paced') assert.equal(remote.notes.class_time, 'Self-paced')
+        else {
+          const [start, end, meridiem] = body.classTime.split(' ').filter(part => part !== '-')
+          assert.equal(remote.notes.class_time, start + meridiem + ' - ' + end + meridiem)
+        }
         assert.equal(remote.notes.plan, plan.name)
         assert.equal(remote.notes.plan_id, plan.planId)
         assert.equal(remote.notes.plan_keyword, keywords.get(plan.planId))

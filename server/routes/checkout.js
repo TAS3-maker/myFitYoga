@@ -83,7 +83,9 @@ async function createOrder(body) {
   const months = order.planMonths ?? plan.months
   const notes = {
     customer_name: customer.name, customer_email: customer.email, customer_phone: '+91' + customer.phone,
-    customer_state: customer.state, class_time: classTime, page, plan: order.planName,
+    customer_state: customer.state,
+    class_time: classTime.replace(/^(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})\s*(AM|PM)$/i, '$1$3 - $2$3'),
+    page, plan: order.planName,
     plan_id: planId, plan_keyword: order.planKeyword ?? planDetails.planKeyword, plan_type: order.planType ?? planType,
     plan_price_inr: String(originalAmount / 100),
     ...(months > 0 && { duration_months: String(months) }),
