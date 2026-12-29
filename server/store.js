@@ -127,6 +127,7 @@ export async function getPage(slug) {
   if (saved?.type === 'live') saved.content.women.href ??= womensLivePath
   if (saved?.slug === womensLivePath.slice(1)) {
     const original = defaultPage(slug).content
+    saved.content.explainer ??= structuredClone(original.explainer)
     // Replace the original stock portrait in previously seeded pages.
     for (const field of ['background', 'backgroundMobile']) {
       if (saved.content.hero[field] === cards.womanSeated) saved.content.hero[field] = original.hero[field]

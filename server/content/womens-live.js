@@ -33,6 +33,14 @@ export default {
       secondaryHref: '/recorded-courses#women',
       course: '',
     },
+    explainer: {
+      title: 'Explore Women’s Live Yoga Classes',
+      subtitle: 'Watch a short introduction to the programme.',
+      video: '/media/womens-live-explainer.mp4',
+      videoMobile: '/media/womens-live-explainer.mp4',
+      poster: '/media/womens-live-explainer.webp',
+      highlights: [],
+    },
     gallery: [
       { image: cards.womanSeated, alt: 'Seated yoga pose' },
       { image: cards.womanBoat, alt: 'Boat yoga pose' },
