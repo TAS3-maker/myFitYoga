@@ -14,7 +14,7 @@ function LandingOffer({ offer }) {
     return match ? <>{match[1]}<strong className="text-[#bf2c66]">{match[2]}</strong>{match[3]}</> : text
   }
   return (
-    <aside aria-label="Special offer" className="mb-2 w-full border-b border-[#f2deea] bg-linear-to-r from-[#fce5e9] via-[#eae2ff] to-[#fce5e9] px-3 py-1 font-poppins text-sm font-bold text-[#101c55] shadow-[0_3px_7px_#b25b9b40]">
+    <aside aria-label="Special offer" className="w-full border-b border-[#f2deea] bg-linear-to-r from-[#fce5e9] via-[#eae2ff] to-[#fce5e9] px-3 py-1 font-poppins text-sm font-bold text-[#101c55] shadow-[0_3px_7px_#b25b9b40]">
       <div className="mx-auto flex max-w-[1250px] flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center md:flex-nowrap md:justify-between">
         <Lotus />
         {offer.left && <span className="inline-flex items-center gap-2"><Icon name="calendar" className="text-lg text-[#bf2c66]" />{offer.left}</span>}
