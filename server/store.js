@@ -156,6 +156,9 @@ export async function getPage(slug) {
     if (batches.length === previous.length && batches.every((batch, index) => batch.time === previous[index].time)) {
       const [morning, evening] = defaultPage(slug).content.timings.batches
       saved.content.timings.batches = [{ ...batches[0], time: morning.time }, { ...batches[2], time: evening.time }]
+    } else if (batches.length === 2 && batches[0].time === '7:00 - 7:45 AM' && batches[1].time === '7:00 - 7:45 PM') {
+      const defaults = defaultPage(slug).content.timings.batches
+      saved.content.timings.batches = batches.map((batch, index) => ({ ...batch, time: defaults[index].time }))
     }
   }
   const originalExplainer = defaultPage(slug)?.content.explainer
