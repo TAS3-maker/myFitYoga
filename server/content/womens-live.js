@@ -67,9 +67,9 @@ export default {
     },
     timings: {
       ...base.timings,
-      batches: base.timings.batches.map((batch, index) => ({
-        time: batch.time,
-        name: ['Morning Batch', 'Sunrise Batch', 'Evening Batch', 'Evening Wind-Down Batch'][index],
+      batches: ['7:30 - 8:15 AM', '7:30 - 8:15 PM'].map((time, index) => ({
+        time,
+        name: ['Morning Batch', 'Evening Batch'][index],
         description: 'Guided live yoga, breathwork and relaxation.',
       })),
     },

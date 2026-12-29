@@ -4,6 +4,8 @@ import Icon from './Icon'
 import Popup from './Popup'
 import OfferBanner from './OfferBanner.jsx'
 
+const landingPageTypes = new Set(['home', 'live', 'catalogue'])
+
 export default function App({ Page, page, settings }) {
   const [popupOpen, setPopupOpen] = useState(false)
   const [navigating, setNavigating] = useState(false)
@@ -50,7 +52,7 @@ export default function App({ Page, page, settings }) {
   return (
     <SiteContext value={site}>
       {navigating && <div className="route-loading" role="progressbar" aria-label="Loading page"><span /></div>}
-      {page.type !== 'condition' && <OfferBanner offer={page.content.offer} />}
+      {page.type !== 'condition' && <OfferBanner offer={page.content.offer} landing={landingPageTypes.has(page.type)} />}
       <Page content={page.content} />
       {phone && page.type !== 'payment' && (
         <a href={telLink(phone)} aria-label={callButtonLabel} onClick={() => track('call', 'floating')}

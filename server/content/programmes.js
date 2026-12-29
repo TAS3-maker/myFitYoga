@@ -48,8 +48,8 @@ function programme({ slug, name, title, subtitle, description, fertility, planCo
       timings: fertility ? base.timings : {
         ...base.timings,
         batches: [
-          { ...base.timings.batches[0], time: '7:30 - 8:15 AM' },
-          { ...base.timings.batches[2], time: '7:30 - 8:15 PM', name: 'Evening Batch', description: 'Wind down with a guided evening practice.' },
+          { ...base.timings.batches[0], time: '7:00 - 7:45 AM' },
+          { ...base.timings.batches[2], name: 'Evening Batch', description: 'Wind down with a guided evening practice.' },
         ],
       },
       benefits: {

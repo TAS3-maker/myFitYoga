@@ -21,7 +21,7 @@ function TopBar({ offer, header, joinHref }) {
   const { settings } = useSite()
   return (
     <div className="sticky top-0 z-30">
-      <OfferBanner offer={offer} />
+      <OfferBanner offer={offer} landing />
       <header className="border-b border-[#e5e5e5] bg-white">
         <div className="mx-auto flex h-[64px] max-w-[1170px] items-center justify-between px-[15px] md:h-[68px] md:px-2.5">
           <a href="/" aria-label="MyFitYoga home">
