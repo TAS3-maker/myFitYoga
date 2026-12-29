@@ -6,7 +6,7 @@ import { Buyer, CheckoutOrder, PaymentAttempt, WebhookDelivery } from '../paymen
 import { defaultPages } from '../content/index.js'
 import { checkoutPage, checkoutPlans, planKeyword } from '../checkout-catalog.js'
 import { getPage } from '../store.js'
-import { clean, customerFields } from '../payment-validation.js'
+import { clean, customerFields, formatClassTime } from '../payment-validation.js'
 import { couponCodePattern, getCoupons } from '../coupons.js'
 import { production } from '../config.js'
 import { queueGhlPayment } from '../ghl-payments.js'
@@ -84,7 +84,7 @@ async function createOrder(body) {
   const notes = {
     customer_name: customer.name, customer_email: customer.email, customer_phone: '+91' + customer.phone,
     customer_state: customer.state,
-    class_time: classTime.replace(/^(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})\s*(AM|PM)$/i, '$1$3 - $2$3'),
+    class_time: formatClassTime(classTime),
     page, plan: order.planName,
     plan_id: planId, plan_keyword: order.planKeyword ?? planDetails.planKeyword, plan_type: order.planType ?? planType,
     plan_price_inr: String(originalAmount / 100),

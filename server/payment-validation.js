@@ -7,6 +7,7 @@ export const states = [
   'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
 ]
 export const clean = value => typeof value === 'string' ? value.trim() : ''
+export const formatClassTime = time => time.replace(/^(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})\s*(AM|PM)$/i, '$1$3 - $2$3')
 export function customerFields(input) {
   const name = clean(input?.name).replace(/\s+/g, ' ')
   const email = clean(input?.email).toLowerCase()

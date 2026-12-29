@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Loading from '../Loading'
-import { states } from '../../../server/payment-validation.js'
+import { formatClassTime, states } from '../../../server/payment-validation.js'
 import { rememberMetaPurchase, trackMeta } from './meta-pixel'
 
 let loading
@@ -242,7 +242,9 @@ export default function Checkout({ plan: fixedPlan, batches: fixedBatches, close
         {fields.map(([key, label, type, autoComplete, maxLength]) =>
         <label key={key} className="grid min-w-0 gap-1 text-sm font-medium">{label}
           {Array.isArray(type) ? <select name={key} required aria-invalid={!!errors[key]} className="w-full min-w-0 rounded-lg border p-3">
-            <option value="">Select {label.toLowerCase()}</option>{type.map(option => <option key={option}>{option}</option>)}</select>
+            <option value="">Select {label.toLowerCase()}</option>
+            {type.map(option => <option key={option} value={option}>{key === 'classTime' ? formatClassTime(option) : option}</option>)}
+          </select>
             : <input name={key} type={type} required autoComplete={autoComplete} maxLength={maxLength} aria-invalid={!!errors[key]} className="w-full min-w-0 rounded-lg border p-3" />}
           {errors[key] && <span role="alert" className="text-red-700">{errors[key]}</span>}
         </label>)}
