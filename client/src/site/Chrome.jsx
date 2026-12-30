@@ -82,12 +82,12 @@ export function SiteFooter() {
     LinkedIn: settings.linkedinUrl, Contact: settings.whatsappUrl,
   }
   return (
-    <footer className="bg-ink px-5 pt-10 text-[#909090]">
-      <div className="mx-auto grid max-w-[1160px] min-w-0 grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-[1.1fr_1.1fr_.8fr_.85fr_1.15fr] xl:gap-x-9">
+    <footer className="bg-ink px-5 pt-6 text-[#909090] md:pt-10">
+      <div className="mx-auto grid max-w-[1160px] min-w-0 grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-2 lg:grid-cols-[1.1fr_1.1fr_.8fr_.85fr_1.15fr] lg:gap-y-8 xl:gap-x-9">
         <div className="text-center lg:text-left">
-          <Photo src={settings.footerLogo} alt="MyFitYoga" width="212" height="67" className="h-auto w-full lg:w-[212px]" />
-          <p className="mt-5 text-base leading-[1.3]">{footer.about}</p>
-          <div className="mt-4 flex flex-wrap justify-center gap-2 lg:justify-start">
+          <Photo src={settings.footerLogo} alt="MyFitYoga" width="212" height="67" className="mx-auto h-auto w-[212px] max-w-full lg:mx-0" />
+          <p className="mt-3 text-base leading-[1.3] md:mt-5">{footer.about}</p>
+          <div className="mt-3 flex flex-wrap justify-center gap-2 md:mt-4 lg:justify-start">
             {Object.entries(socialIcons).map(([name, shape]) => {
               const icon = <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="size-4">{shape}</svg>
               const style = 'grid size-9 place-items-center rounded-full bg-[#3b3b3b] text-[#e8e8e8]'
