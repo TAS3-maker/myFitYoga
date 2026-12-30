@@ -314,7 +314,6 @@ export default function Home({ content }) {
         <Programmes section={consultation} id="consultation" />
         <Coaches content={content.coaches} />
         <Stories content={content.stories} />
-        <StartToday content={content.startToday} />
         <Faq content={content.faq} />
         <Reels content={content.instagram} className="bg-rose md:pt-[30px] md:pb-10"
           headingClass="text-[28px] leading-[1.3] font-bold text-ink md:text-4xl md:leading-[1.3]"
