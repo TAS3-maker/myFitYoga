@@ -180,6 +180,37 @@ adminApi.get('/pages', async (_request, response) => {
   response.json(pages.map(({ slug, name, type, updatedAt }) => ({ slug, path: publicPagePath(slug), name, type, updatedAt })))
 })
 
+adminApi.get('/consultations', async (_request, response) => {
+  const pages = await Page.find({ type: 'condition' }).lean()
+  const findConsultation = page => [...(page.content.pricing?.plans ?? []), ...(page.content.pricing?.starterPlans ?? [])].find(plan => plan.name === '1:1 Consultation')
+  const men = pages.find(page => page.slug === 'men-wellness-course')
+  const women = pages.find(page => page.slug === 'womens-live-classes')
+  response.json({ men: findConsultation(men), women: findConsultation(women) })
+})
+
+adminApi.put('/consultations/:group', async (request, response) => {
+  const women = request.params.group === 'women'
+  if (!women && request.params.group !== 'men') return response.status(404).json({ error: 'Not found.' })
+  const plan = request.body
+  if (!plan || plan.name !== '1:1 Consultation' || !Number.isFinite(plan.price) || plan.price < 1 || !Array.isArray(plan.features))
+    return response.status(400).json({ error: 'Enter valid consultation details.' })
+  const pages = await Page.find({ type: 'condition', slug: women ? 'womens-live-classes' : { $nin: ['womens-live-classes'] } })
+  for (const page of pages) {
+    let changed = false
+    for (const group of ['plans', 'starterPlans']) {
+      for (const item of page.content.pricing?.[group] ?? []) {
+        if (item.name !== '1:1 Consultation') continue
+        for (const field of ['name', 'price', 'originalPrice', 'badge', 'description', 'features', 'button', 'featured']) item[field] = structuredClone(plan[field])
+        item.keyword = 'consultation'
+        changed = true
+      }
+    }
+    if (changed) await page.save()
+  }
+  clearCache()
+  response.json({ ok: true })
+})
+
 adminApi.get('/pages/:slug', async (request, response) => {
   const page = await getPage(request.params.slug)
   if (!page) return response.status(404).json({ error: 'Not found.' })
@@ -217,6 +248,23 @@ adminApi.put('/pages/:slug', async (request, response) => {
     throw error
   }
   if (!saved) return conflict()
+  const sharedConsultation = [...(content.pricing?.plans ?? []), ...(content.pricing?.starterPlans ?? [])]
+    .find(plan => plan.name === '1:1 Consultation')
+  if (sharedConsultation && template.slug !== 'womens-live-classes') {
+    const sharedFields = ['name', 'price', 'originalPrice', 'badge', 'description', 'features', 'button', 'featured', 'keyword']
+    const pages = await Page.find({ type: 'condition', slug: { $nin: ['womens-live-classes'] } })
+    for (const otherPage of pages) {
+      let changed = false
+      for (const group of ['plans', 'starterPlans']) {
+        for (const plan of otherPage.content.pricing?.[group] ?? []) {
+          if (plan.name !== '1:1 Consultation') continue
+          for (const field of sharedFields) plan[field] = structuredClone(sharedConsultation[field])
+          changed = true
+        }
+      }
+      if (changed) await otherPage.save()
+    }
+  }
   clearCache()
   response.json({ updatedAt: saved.updatedAt })
 })

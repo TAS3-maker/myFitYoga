@@ -4,6 +4,7 @@ import './admin.css'
 import Loading from '../Loading'
 import { api, setSignedOutHandler } from './api'
 import Editor from './Editor'
+import Consultations from './Consultations'
 import Leads from './Leads'
 import Login from './Login'
 import Notifications from './Notifications'
@@ -11,7 +12,7 @@ import Overview from './Overview'
 import Pages from './Pages'
 import Settings from './Settings'
 
-const links = [['/admin', 'Overview'], ['/admin/leads', 'Leads'], ['/admin/pages', 'Pages'], ['/admin/pricing', 'Pricing'], ['/admin/notifications', 'Notifications'], ['/admin/coupons', 'Coupons'], ['/admin/settings', 'Site settings'], ['/admin/account', 'Password']]
+const links = [['/admin', 'Overview'], ['/admin/leads', 'Leads'], ['/admin/pages', 'Pages'], ['/admin/pricing', 'Pricing'], ['/admin/consultations', 'Consultations'], ['/admin/notifications', 'Notifications'], ['/admin/coupons', 'Coupons'], ['/admin/settings', 'Site settings'], ['/admin/account', 'Password']]
 
 function usePath() {
   const [path, setPath] = useState(window.location.pathname)
@@ -56,6 +57,7 @@ function Dashboard() {
   else if (path === '/admin/pages') view = <Pages />
   else if (pricingSlug) view = <Editor key={path} slug={pricingSlug} pricing />
   else if (path === '/admin/pricing') view = <Pages key="pricing" pricing />
+  else if (path === '/admin/consultations') view = <Consultations />
   else if (path === '/admin/notifications') view = <Notifications />
   else if (path === '/admin/settings') view = <Editor key="settings" />
   else if (path === '/admin/coupons') view = <Editor key="coupons" coupons />

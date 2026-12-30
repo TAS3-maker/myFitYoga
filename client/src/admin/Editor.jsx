@@ -101,6 +101,10 @@ function List({ name, value, onChange, path }) {
 }
 
 function PlanPricing({ plan, keywordPrefix, onChange }) {
+  const consultation = plan.name === '1:1 Consultation' || plan.planId?.includes('consultation')
+  const sharedKeyword = consultation
+    ? `${keywordPrefix === 'women-live' ? 'women-live' : 'men-live'}-consultation`
+    : formatPlanKeyword(keywordPrefix, plan)
   const monthly = plan.months > 0
   return (
     <fieldset className="panel min-w-0 px-4 pb-4">
@@ -112,7 +116,7 @@ function PlanPricing({ plan, keywordPrefix, onChange }) {
         <details className="min-w-0">
           <summary className="cursor-pointer">
             <span className="font-medium">Razorpay keyword</span>
-            <code className="mt-1.5 block rounded-lg border border-line px-3 py-2.5 break-all">{formatPlanKeyword(keywordPrefix, plan)}</code>
+            <code className="mt-1.5 block rounded-lg border border-line px-3 py-2.5 break-all">{sharedKeyword}</code>
           </summary>
           <label className="mt-2 block">
             <span className="sr-only">Edit keyword for {plan.name}</span>

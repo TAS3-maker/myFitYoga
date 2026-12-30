@@ -36,7 +36,8 @@ const plan = {
     button: 'Join Now', planId,
   }),
   consultation: planId => ({
-    badge: 'Talk first', name: '1:1 Consultation', price: 499, originalPrice: 999, featured: false,
+    badge: 'Talk first', name: '1:1 Consultation', price: 500, originalPrice: 999, featured: false,
+    keyword: 'consultation',
     description: 'A private call to understand your concern and map the right plan.',
     features: ['30-minute private call', 'Personal practice roadmap', '100% confidential', 'Flexible timing', 'Expert guidance'],
     button: 'Join Now', planId,

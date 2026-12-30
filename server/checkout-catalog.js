@@ -33,7 +33,12 @@ export function keywordPrefix(slug) {
   }[slug] ?? `men-${slug}`
 }
 
-export const planKeyword = (slug, plan) => formatPlanKeyword(keywordPrefix(slug), plan)
+export const planKeyword = (slug, plan) => {
+  const consultation = plan.name === '1:1 Consultation' || plan.planId?.includes('consultation')
+  if (consultation && slug !== 'womens-live-classes' && slug !== 'quiz-female') return 'men-live-consultation'
+  if (consultation && slug === 'womens-live-classes') return 'women-live-consultation'
+  return formatPlanKeyword(keywordPrefix(slug), plan)
+}
 const keywordPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const weightKeywords = new Map([
   ['weight-recorded', 'recorded'],

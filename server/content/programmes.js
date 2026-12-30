@@ -19,6 +19,12 @@ function programme({ slug, name, title, subtitle, description, fertility, planCo
     Object.assign(plan, { planId: key, name: planName, description: summary, features, selfPaced: index === 2 })
     if (planKeywords[key]) plan.keyword = planKeywords[key]
   }
+  for (const plan of pricing.starterPlans) {
+    if (plan.name === '1:1 Consultation') {
+      plan.price = 500
+      plan.keyword = 'consultation'
+    }
+  }
   const trialPrice = pricing.starterPlans[1].price
   const explainerAsset = `/media/${slug}-explainer`
   return {

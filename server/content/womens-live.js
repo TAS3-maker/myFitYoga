@@ -65,7 +65,7 @@ export default {
       starterTitle: 'Start Without Risk',
       starterSubtitle: 'Explore our programmes and find what works for your wellness goals.',
       starterPlans: [
-        plan('women-live-consultation', 'consultation', '1:1 Consultation', 511, 999, 'Talk first',
+        plan('women-live-consultation', 'consultation', '1:1 Consultation', 499, 999, 'Talk first',
           'A personal consultation to understand your concerns and find a suitable yoga programme.',
           ['30-minute private call', 'Discuss your health and wellness goals', 'Personalised programme guidance', '100% confidential discussion', 'Flexible timing', 'Expert guidance'], 'Book Now'),
         plan(trialId, 'trial', '6-Day Trial', 97, 599, 'Trial',
