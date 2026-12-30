@@ -17,7 +17,7 @@ export default {
     { label: 'Quiz', href: '/quiz' },
   ],
   subscriberForm: { id: '4yNxREAglfUCkKr85Hfb', name: 'YogaSatu Subscribe Form' },
-  popupForm: { id: 'eViJGvlpAbbFVkiwDQ3i', name: 'YogaSetu Pop Form' },
+  popupForm: { id: 'eViJGvlpAbbFVkiwDQ3i', name: 'myfityoga Pop Form' },
   popup: {
     badge: '100% Private & Confidential',
     title: 'Get a Free Call from',

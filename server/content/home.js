@@ -156,7 +156,7 @@ export default {
       ],
     },
     why: {
-      eyebrow: 'Why YOGASETU',
+      eyebrow: 'Why myfityoga',
       title: 'A premium wellness platform, built for real life',
       description: 'Not every person needs the same yoga plan. Book a consultation and receive a personalized roadmap based on your health goals.',
       cards: [
@@ -186,7 +186,7 @@ export default {
     stories: {
       eyebrow: 'Success Stories',
       title: 'Real people. Real transformations.',
-      description: 'Thousands of students have improved their health through consistent yoga practice with YOGASETU.',
+      description: 'Thousands of students have improved their health through consistent yoga practice with myfityoga.',
       videos: [
         testimonial('6afc3cc13589612e6896410f/1d4a3ded0e6f48deabb5fd963656ce98.mov'),
         testimonial('6afc3cc177a01e46224cf3ab/774f33ffdae24d4bb0d64f4efba59fd0.mov'),
