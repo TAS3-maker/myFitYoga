@@ -208,7 +208,7 @@ function Coaches({ content }) {
       <div className="mx-auto mt-[35px] grid max-w-[1102px] gap-[25px] text-left md:grid-cols-4 md:gap-[30px]">
         {content.cards.map(card => (
           <article key={card.name} className="overflow-hidden rounded-[30px] bg-white card-shadow">
-            <Photo src={card.image} alt={card.name} width="335" height="250" className="h-[250px] w-full object-cover object-top" />
+            <Photo src={card.image} alt={card.name} width="335" height="250" className="h-auto w-full object-contain md:h-[250px] md:object-cover md:object-top" />
             <div className="px-[15px] pt-5 pb-[15px] md:min-h-[200px] md:pr-0 md:pl-5">
               <h3 className="flex justify-between text-lg leading-7 font-medium text-ink md:pr-5">{card.name}
                 <span className="inline-flex items-center gap-1 text-sm"><Icon name="star" className="text-pink" />{card.rating}</span>
