@@ -190,6 +190,22 @@ export async function getPage(slug) {
   if (saved?.type === 'condition' && defaultPage(slug)?.content.hero.courseHref) {
     saved.content.hero.courseHref ??= coursePath
   }
+  if (saved?.type === 'condition') {
+    const gender = slug === 'womens-live-classes' ? 'women' : 'men'
+    const shared = databaseReady() ? await Setting.findOne({ key: `shared-consultation-${gender}` }).lean() : null
+    const original = defaultPage(slug)?.content.pricing
+    const canonical = shared?.value ?? [...(original?.plans ?? []), ...(original?.starterPlans ?? [])].find(plan => plan.name === '1:1 Consultation')
+    if (canonical) {
+      for (const group of ['plans', 'starterPlans']) {
+        for (const plan of saved.content.pricing?.[group] ?? []) {
+          if (plan.name !== '1:1 Consultation') continue
+          for (const field of ['name', 'price', 'originalPrice', 'badge', 'description', 'features', 'button', 'featured', 'keyword']) {
+            if (canonical[field] !== undefined) plan[field] = structuredClone(canonical[field])
+          }
+        }
+      }
+    }
+  }
   if (saved?.type === 'condition' && saved.content.footer) {
     const footer = saved.content.footer
     footer.privacyUrl = localPolicyUrl(footer.privacyUrl)

@@ -181,11 +181,13 @@ adminApi.get('/pages', async (_request, response) => {
 })
 
 adminApi.get('/consultations', async (_request, response) => {
+  const saved = await Setting.find({ key: { $in: ['shared-consultation-men', 'shared-consultation-women'] } }).lean()
+  const shared = Object.fromEntries(saved.map(item => [item.key.endsWith('-women') ? 'women' : 'men', item.value]))
   const pages = await Page.find({ type: 'condition' }).lean()
   const findConsultation = page => [...(page.content.pricing?.plans ?? []), ...(page.content.pricing?.starterPlans ?? [])].find(plan => plan.name === '1:1 Consultation')
   const men = pages.find(page => page.slug === 'men-wellness-course')
   const women = pages.find(page => page.slug === 'womens-live-classes')
-  response.json({ men: findConsultation(men), women: findConsultation(women) })
+  response.json({ men: shared.men ?? findConsultation(men), women: shared.women ?? findConsultation(women) })
 })
 
 adminApi.put('/consultations/:group', async (request, response) => {
@@ -194,6 +196,7 @@ adminApi.put('/consultations/:group', async (request, response) => {
   const plan = request.body
   if (!plan || plan.name !== '1:1 Consultation' || !Number.isFinite(plan.price) || plan.price < 1 || !Array.isArray(plan.features))
     return response.status(400).json({ error: 'Enter valid consultation details.' })
+  await Setting.findOneAndUpdate({ key: `shared-consultation-${request.params.group}` }, { value: plan }, { upsert: true })
   const pages = await Page.find({ type: 'condition', slug: women ? 'womens-live-classes' : { $nin: ['womens-live-classes'] } })
   for (const page of pages) {
     let changed = false
@@ -205,7 +208,7 @@ adminApi.put('/consultations/:group', async (request, response) => {
         changed = true
       }
     }
-    if (changed) await page.save()
+    if (changed) await Page.updateOne({ _id: page._id }, { $set: { 'content.pricing': page.content.pricing } })
   }
   clearCache()
   response.json({ ok: true })
@@ -262,7 +265,7 @@ adminApi.put('/pages/:slug', async (request, response) => {
           changed = true
         }
       }
-      if (changed) await otherPage.save()
+      if (changed) await Page.updateOne({ _id: otherPage._id }, { $set: { 'content.pricing': otherPage.content.pricing } })
     }
   }
   clearCache()
