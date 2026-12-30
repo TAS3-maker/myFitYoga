@@ -187,7 +187,7 @@ export default function Editor({ slug, coupons = false, pricing = false }) {
       </div>
       {pricing ? (
         <fieldset disabled={busy} className="mt-5 grid min-w-0 gap-3">
-          {['plans', 'starterPlans', 'recordedPlans'].flatMap(group => (content.pricing?.[group] ?? []).map((plan, index) => (
+          {['plans', 'starterPlans', 'recordedPlans'].flatMap(group => (content.pricing?.[group] ?? []).map((plan, index) => ({ plan, index, group })).filter(({ plan }) => plan.name !== '1:1 Consultation').map(({ plan, index, group }) => (
             <PlanPricing key={plan.planId} plan={plan} keywordPrefix={page.keywordPrefix} onChange={next => update('pricing', { ...content.pricing, [group]: replaceAt(content.pricing[group], index, next) })} />
           )))}
           {content.consultationPlan && <PlanPricing plan={content.consultationPlan} keywordPrefix={page.keywordPrefix} onChange={next => update('consultationPlan', next)} />}

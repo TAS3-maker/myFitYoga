@@ -12,7 +12,7 @@ import Overview from './Overview'
 import Pages from './Pages'
 import Settings from './Settings'
 
-const links = [['/admin', 'Overview'], ['/admin/leads', 'Leads'], ['/admin/pages', 'Pages'], ['/admin/pricing', 'Pricing'], ['/admin/consultations', 'Consultations'], ['/admin/notifications', 'Notifications'], ['/admin/coupons', 'Coupons'], ['/admin/settings', 'Site settings'], ['/admin/account', 'Password']]
+const links = [['/admin', 'Overview'], ['/admin/leads', 'Leads'], ['/admin/pages', 'Pages'], ['/admin/pricing', 'Pricing'], ['/admin/notifications', 'Notifications'], ['/admin/coupons', 'Coupons'], ['/admin/settings', 'Site settings'], ['/admin/account', 'Password']]
 
 function usePath() {
   const [path, setPath] = useState(window.location.pathname)
@@ -55,6 +55,7 @@ function Dashboard() {
   if (path === '/admin/leads') view = <Leads />
   else if (slug) view = <Editor key={slug} slug={slug} />
   else if (path === '/admin/pages') view = <Pages />
+  else if (path === '/admin/pricing/consultations') view = <Consultations />
   else if (pricingSlug) view = <Editor key={path} slug={pricingSlug} pricing />
   else if (path === '/admin/pricing') view = <Pages key="pricing" pricing />
   else if (path === '/admin/consultations') view = <Consultations />

@@ -13,6 +13,13 @@ export default function Pages({ pricing = false }) {
       {error && <p role="alert" className="mt-4 text-red-700">{error}</p>}
       {!pages && !error && <p className="mt-6 text-soft"><Loading>Loading pages…</Loading></p>}
       <ul className="panel mt-6 divide-y divide-line">
+        {pricing && <li className="flex flex-wrap items-center gap-3 p-4">
+          <div className="min-w-0 grow">
+            <p className="font-medium">Consultations</p>
+            <p className="text-xs text-soft">Shared men’s and women’s consultation pricing and Razorpay keywords</p>
+          </div>
+          <a href="/admin/pricing/consultations" data-route className="button-main">Edit consultations</a>
+        </li>}
         {pages?.filter(page => !pricing || page.type === 'condition' || page.type === 'quiz').map(page => (
           <li key={page.slug} className="flex flex-wrap items-center gap-3 p-4">
             <div className="min-w-0 grow">
