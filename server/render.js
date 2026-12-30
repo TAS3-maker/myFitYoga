@@ -123,13 +123,24 @@ export async function getDocument(slug) {
   if (!page) return null
   if (page.type === 'payment') {
     const pages = await Promise.all(defaultPages.filter(checkoutPage).map(item => getPage(item.slug)))
+    const choices = pages.flatMap(item => checkoutPlans(item).map(({ plan, batches, couponEligible }) => ({
+      page: item.slug,
+      plan: { planId: plan.planId, name: plan.name, price: plan.price },
+      keyword: planKeyword(item.slug, plan), batches: batches?.map(({ time }) => ({ time })), couponEligible,
+      consultation: plan.name === '1:1 Consultation', womenConsultation: item.slug === 'womens-live-classes',
+    })))
+    const consultationChoices = [
+      choices.find(choice => choice.consultation && !choice.womenConsultation && pages.find(item => item.slug === choice.page)?.type === 'condition'),
+      choices.find(choice => choice.consultation && choice.womenConsultation && pages.find(item => item.slug === choice.page)?.type === 'condition'),
+    ].filter(Boolean)
+    consultationChoices.forEach(choice => {
+      choice.plan.name = choice.womenConsultation ? 'Women’s Live Consultation' : 'Men’s Live Consultation'
+    })
     const groups = pages.map(item => ({
       page: item.slug, name: item.name,
-      choices: checkoutPlans(item).map(({ plan, batches, couponEligible }) => ({
-        plan: { planId: plan.planId, name: plan.name, price: plan.price },
-        keyword: planKeyword(item.slug, plan), batches: batches?.map(({ time }) => ({ time })), couponEligible,
-      })),
+      choices: choices.filter(choice => choice.page === item.slug && !choice.consultation),
     })).filter(group => group.choices.length)
+    groups.push({ page: '', name: 'Consultations', choices: consultationChoices })
     page.content = { ...page.content, groups }
   }
   const html = await renderPage(page, await getSettings())

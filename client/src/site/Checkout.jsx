@@ -49,7 +49,7 @@ export default function Checkout({ plan: fixedPlan, batches: fixedBatches, close
   const [applyingCoupon, setApplyingCoupon] = useState(false)
   const baseAmount = plan ? Math.round(plan.price * 100) : 0
   const payable = coupon?.amount ?? baseAmount
-  const slug = standalone ? group?.page : window.location.pathname.replace(/^\/|\/$/g, '')
+  const slug = standalone ? selection?.page ?? group?.page : window.location.pathname.replace(/^\/|\/$/g, '')
   const storageKey = plan ? 'checkout:' + slug + ':' + plan.planId : null
   useEffect(() => {
     if (!groups) return
@@ -234,8 +234,8 @@ export default function Checkout({ plan: fixedPlan, batches: fixedBatches, close
           Plan
           <select required value={keyword} onChange={selectPlan} className="w-full min-w-0 rounded-lg border p-3">
             <option value="">Select a plan</option>
-            {groups.map(({ page, name, choices }) => <optgroup key={page} label={name}>
-              {choices.map(({ plan, keyword }) => <option key={keyword} value={keyword}>{plan.name} · ₹{plan.price.toLocaleString('en-IN')}</option>)}
+            {groups.map(({ page, name, choices }) => <optgroup key={page || name} label={name}>
+              {choices.map(({ plan, keyword, page: choicePage }) => <option key={choicePage + ':' + keyword} value={keyword}>{plan.name} · ₹{plan.price.toLocaleString('en-IN')}</option>)}
             </optgroup>)}
           </select>
         </label>}
