@@ -10,7 +10,7 @@ import jwt from 'jsonwebtoken'
 import mongoose from 'mongoose'
 import sharp from 'sharp'
 import { jwtSecret, production, uploadsDir } from '../config.js'
-import { defaultPages, defaultSettings } from '../content/index.js'
+import { defaultPages, defaultSettings, landingPricingPlans } from '../content/index.js'
 import { resolveMedia } from '../media.js'
 import { Admin, Event, Lead, Page, Setting, Upload, leadStatuses } from '../models.js'
 import { clearCache, renderPage } from '../render.js'
@@ -196,6 +196,7 @@ adminApi.put('/pages/:slug', async (request, response) => {
     || ((template.type === 'condition' || template.type === 'quiz') && catalogProblem(content))
   if (problem) return response.status(400).json({ error: problem })
   const page = { slug: template.slug, type: template.type, name: template.name, seo, content }
+  if (page.type === 'condition') content.pricing.plans = landingPricingPlans(content.pricing.plans)
   try {
     await renderPage(page, await getSettings())
   } catch {

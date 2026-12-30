@@ -152,7 +152,7 @@ function PlanCard({ plan, wide, select }) {
 
 function Pricing({ content, batches }) {
   const [selected, select] = useState(null)
-  const plans = content.plans.filter(plan => !plan.selfPaced && plan.badge !== 'Learn anytime')
+  const { plans } = content
   return (
     <section id="plans" aria-labelledby="plans-title" className="bg-section px-5 pt-[30px] pb-10 text-center">
       <div className="mx-auto max-w-[1170px]">

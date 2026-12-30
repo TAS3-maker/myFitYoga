@@ -3,7 +3,7 @@ import { defaultExplainerSources, premature, wellnessStream } from './content/co
 import { cards, coursePath, womensLivePath } from './content/shared.js'
 import mongoose from 'mongoose'
 import { mongoUri } from './config.js'
-import { defaultPages, defaultSettings } from './content/index.js'
+import { defaultPages, defaultSettings, landingPricingPlans } from './content/index.js'
 import { Page, Setting } from './models.js'
 
 mongoose.set('bufferCommands', false)
@@ -50,6 +50,7 @@ const defaultPage = slug => defaultPages.find(page => page.slug === slug)
 
 export async function getPage(slug) {
   const saved = databaseReady() ? await Page.findOne({ slug }).lean() : null
+  if (saved?.type === 'condition') saved.content.pricing.plans = landingPricingPlans(saved.content.pricing.plans)
   if (saved?.type === 'quiz' && defaultPage(slug)?.content.consultationPlan) {
     saved.content.consultationPlan ??= defaultPage(slug).content.consultationPlan
   }
