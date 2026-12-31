@@ -9,10 +9,11 @@ import Leads from './Leads'
 import Login from './Login'
 import Notifications from './Notifications'
 import Overview from './Overview'
+import Orders from './Orders'
 import Pages from './Pages'
 import Settings from './Settings'
 
-const links = [['/admin', 'Overview'], ['/admin/leads', 'Leads'], ['/admin/pages', 'Pages'], ['/admin/pricing', 'Pricing'], ['/admin/notifications', 'Notifications'], ['/admin/coupons', 'Coupons'], ['/admin/settings', 'Site settings'], ['/admin/account', 'Password']]
+const links = [['/admin', 'Overview'], ['/admin/leads', 'Leads'], ['/admin/orders', 'Orders'], ['/admin/pages', 'Pages'], ['/admin/pricing', 'Pricing'], ['/admin/notifications', 'Notifications'], ['/admin/coupons', 'Coupons'], ['/admin/settings', 'Site settings'], ['/admin/account', 'Password']]
 
 function usePath() {
   const [path, setPath] = useState(window.location.pathname)
@@ -53,6 +54,7 @@ function Dashboard() {
   const pricingSlug = path.match(/^\/admin\/pricing\/(.+)$/)?.[1]
   let view = <Overview />
   if (path === '/admin/leads') view = <Leads />
+  else if (path === '/admin/orders') view = <Orders />
   else if (slug) view = <Editor key={slug} slug={slug} />
   else if (path === '/admin/pages') view = <Pages />
   else if (path === '/admin/pricing/consultations') view = <Consultations />

@@ -16,6 +16,7 @@ const { rm } = await import('node:fs/promises')
 const { createApp } = await import('../app.js')
 const { uploadsDir } = await import('../config.js')
 const { Admin, Lead } = await import('../models.js')
+const { CheckoutOrder } = await import('../payment-models.js')
 const { connect, slugs } = await import('../store.js')
 
 let server
@@ -62,7 +63,7 @@ test('every page is sent as finished HTML', async () => {
 })
 
 test('the dashboard API is closed to visitors', async () => {
-  for (const path of ['/stats', '/leads', '/leads.csv', '/pages', '/settings', '/me']) {
+  for (const path of ['/stats', '/leads', '/leads.csv', '/orders', '/pages', '/settings', '/me']) {
     assert.equal((await call(`/api/admin${path}`)).status, 401, path)
   }
   assert.equal((await call('/api/admin/settings', { method: 'PUT', body: {} })).status, 401)
@@ -76,6 +77,28 @@ test('signing in works', async () => {
   assert.match(result.headers.get('set-cookie'), /HttpOnly.*SameSite=Strict/)
   cookie = result.headers.get('set-cookie').split(';')[0]
   assert.equal((await call('/api/admin/me')).json.email, 'admin@example.com')
+})
+
+test('orders are paginated and can be filtered by status and search', async () => {
+  const buyer = new mongoose.Types.ObjectId()
+  await CheckoutOrder.insertMany(Array.from({ length: 27 }, (_, index) => ({
+    intent: 'test-order-' + index, buyer, gatewayOrder: 'order_test_' + index,
+    customerSnapshot: { name: 'Customer ' + index, email: 'customer' + index + '@example.com' },
+    amount: 39900, currency: 'INR', status: index === 0 ? 'PAID' : 'PENDING',
+    ...(index === 0 && { paymentId: 'pay_test_paid' }),
+  })))
+  const first = (await call('/api/admin/orders')).json
+  const second = (await call('/api/admin/orders?p=2')).json
+  assert.equal(first.total, 27)
+  assert.equal(first.pages, 2)
+  assert.equal(first.items.length, 25)
+  assert.equal(second.items.length, 2)
+  assert.equal(new Set([...first.items, ...second.items].map(order => order._id)).size, 27)
+  const paid = (await call('/api/admin/orders?status=PAID&search=pay_test_paid')).json
+  assert.equal(paid.total, 1)
+  assert.equal(paid.items[0].customer.name, 'Customer 0')
+  assert.equal((await call('/api/admin/orders?p=999')).json.page, 2)
+  await CheckoutOrder.deleteMany({ buyer })
 })
 
 test('both catalogue pages publish dashboard edits', async () => {

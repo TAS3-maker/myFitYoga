@@ -13,6 +13,7 @@ import { jwtSecret, production, uploadsDir } from '../config.js'
 import { defaultPages, defaultSettings, landingPricingPlans } from '../content/index.js'
 import { resolveMedia } from '../media.js'
 import { Admin, Event, Lead, Page, Setting, Upload, leadStatuses } from '../models.js'
+import { CheckoutOrder } from '../payment-models.js'
 import { clearCache, renderPage } from '../render.js'
 import { publicPagePath, databaseReady, getPage, getSettings, slugs } from '../store.js'
 import { findProblem } from '../validate.js'
@@ -132,6 +133,36 @@ function leadFilter({ status, page, search }) {
   }
   return filter
 }
+
+adminApi.get('/orders', async (request, response) => {
+  const size = 25
+  const filter = {}
+  const statuses = ['CREATED', 'PENDING', 'PAID', 'FAILED', 'CANCELLED']
+  if (statuses.includes(request.query.status)) filter.status = request.query.status
+  if (typeof request.query.search === 'string' && request.query.search.trim()) {
+    const term = new RegExp(escapeRegex(request.query.search.trim().slice(0, 80)), 'i')
+    filter.$or = [
+      { gatewayOrder: term }, { paymentId: term }, { 'customerSnapshot.name': term },
+      { 'customerSnapshot.email': term }, { 'customerSnapshot.phone': term }, { planName: term },
+    ]
+  }
+  const total = await CheckoutOrder.countDocuments(filter)
+  const pages = Math.max(1, Math.ceil(total / size))
+  const page = Math.min(pages, Math.max(1, Number.parseInt(request.query.p, 10) || 1))
+  const orders = await CheckoutOrder.find(filter)
+    .select('createdAt paidAt gatewayOrder paymentId status amount currency method page planName classTime customerSnapshot buyer')
+    .populate('buyer', 'name email phone')
+    .sort({ createdAt: -1, _id: -1 }).skip((page - 1) * size).limit(size).lean()
+  const items = orders.map(({ buyer, customerSnapshot, ...order }) => ({
+    ...order,
+    customer: {
+      name: customerSnapshot?.name || buyer?.name || '',
+      email: customerSnapshot?.email || buyer?.email || '',
+      phone: customerSnapshot?.phone || buyer?.phone || '',
+    },
+  }))
+  response.json({ items, total, page, pages })
+})
 
 adminApi.get('/leads', async (request, response) => {
   const size = 25

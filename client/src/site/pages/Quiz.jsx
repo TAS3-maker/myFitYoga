@@ -81,7 +81,7 @@ export default function Quiz({ content }) {
   }
 
   return <div className="font-poppins">
-    <SiteHeader offer={content.offer} landing={false} />
+    <SiteHeader offer={content.offer} />
     <main className="quiz-landing px-5 py-12 font-inter md:pt-[90px] md:pb-20">
       <div className="mx-auto grid max-w-[1140px] items-center gap-8 md:grid-cols-2 md:gap-[60px]">
         <div>
